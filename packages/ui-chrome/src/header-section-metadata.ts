@@ -1,5 +1,9 @@
 import type { NavTopLevelSectionMetadata } from "./nav-types";
 
+/*
+ * The dropdown sections of the solana.com header, in order. "Developers" is a
+ * plain link after Ecosystem (developers-link.tsx), not a section.
+ */
 export const HEADER_SECTION_METADATA: Array<
   Omit<NavTopLevelSectionMetadata, "mobileIcon" | "Content">
 > = [
@@ -13,16 +17,6 @@ export const HEADER_SECTION_METADATA: Array<
       { type: "includes", value: "/learn" },
       { type: "equals", value: "/staking" },
       { type: "equals", value: "/solutions/consumer" },
-    ],
-    contentAlign: "left",
-  },
-  {
-    id: "build",
-    titleKey: "nav.build.title",
-    matchRules: [
-      { type: "includes", value: "/developers" },
-      { type: "includes", value: "/docs", exclude: ["/docs/tools"] },
-      { type: "equals", value: "/hackathon" },
     ],
     contentAlign: "left",
   },
@@ -44,7 +38,6 @@ export const HEADER_SECTION_METADATA: Array<
       { type: "equals", value: "/privacy" },
     ],
     contentAlign: "left",
-    contentClassName: "xl:overflow-y-auto xl:max-h-[90vh]",
   },
   {
     id: "products",
@@ -54,7 +47,8 @@ export const HEADER_SECTION_METADATA: Array<
       { type: "equals", value: "/solutions/sdp" },
       { type: "equals", value: "/solutions/ai" },
       { type: "equals", value: "/rpc" },
-      { type: "includes", value: "/docs/tools" },
+      { type: "includes", value: "/developers/docs/tools" },
+      { type: "equals", value: "/developers/docs/payments/developer-tools" },
       { type: "equals", value: "/solutions/payments-tooling" },
       { type: "equals", value: "/solutions/token-extensions" },
       { type: "equals", value: "/solutions/digital-assets" },
@@ -63,7 +57,7 @@ export const HEADER_SECTION_METADATA: Array<
       { type: "equals", value: "/agent-registry" },
       { type: "includes", value: "/agent-registry/" },
       { type: "equals", value: "/skills" },
-      { type: "equals", value: "/solutions/actions" },
+      { type: "equals", value: "/agents" },
     ],
     contentAlign: "center",
   },
@@ -92,6 +86,5 @@ export const HEADER_SECTION_METADATA: Array<
       { type: "equals", value: "/solutions/request-for-startups" },
     ],
     contentAlign: "center",
-    contentClassName: "xl:overflow-y-auto xl:max-h-[90vh]",
   },
 ];

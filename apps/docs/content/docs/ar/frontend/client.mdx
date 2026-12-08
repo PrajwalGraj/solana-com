@@ -1,116 +1,251 @@
 ---
-title: "@solana/client"
+title: عميل Kit
 description:
-  قم ببناء واجهات سولانا خفيفة باستخدام بيئة تشغيل عميل سولانا بدون واجهة.
+  أنشئ عميل سولانا من إضافات Kit للاتصال عبر RPC والتوقيع وإرسال المعاملات.
 ---
 
-`@solana/client` يحافظ على سطح بيئة التشغيل خفيفاً. مخزن واحد، ومجموعة RPC
-واحدة، وسجل محفظة واحد يشغّلون المساعدات المختلفة بحيث يمكن للنسخة نفسها دعم
-واجهات سطر الأوامر أو البرامج النصية أو واجهات المستخدم الكاملة. تتشارك
-الإجراءات والمراقبات والمساعدات جميعها في ذاكرة التخزين المؤقت والاشتراكات
-وجلسات المحفظة من خلال هذا العميل الواحد.
+تتضمن الحزمة `@solana/kit` الدالة `createClient`، وهي نواة صغيرة توسّعها بالإضافات. تضيف كل
+إضافة قدرة جديدة — مثل اتصال RPC أو موقِّع أو تخطيط المعاملات —
+ويدعم العميل المركّب السكربتات ومسارات الخادم وواجهات المستخدم على حد سواء.
 
-<Callout type="info">
-  عندما تقوم ببناء تجربة React بحتة، عادةً ما يكون من الأسرع البدء بـ
-  [`@solana/react-hooks`](/docs/frontend/react-hooks). حزمة الخطافات تغلف بيئة
-  تشغيل العميل نفسها وتعرض خطافات جاهزة بحيث تنتقل فقط إلى العميل بدون واجهة
-  عندما تحتاج إلى تحكم إضافي.
-</Callout>
+<Info>
+  هل تبني تطبيق React؟ يغلّف [دليل React](/developers/docs/frontend/react-hooks) هذا
+  العميل نفسه باستخدام `@solana/react` بحيث تقرأ المكوّنات حالة المحفظة وبيانات RPC
+  عبر الـ hooks. ابدأ من هناك وعُد إلى هنا عندما تحتاج إلى تحكم أدق.
+</Info>
 
 ## التثبيت
 
-```terminal
-$ npm install @solana/client
+```bash Terminal
+npm install @solana/kit @solana/kit-plugin-rpc @solana/kit-plugin-signer @solana-program/system
 ```
 
-استخدم أي مدير حزم؛ يعمل العميل في المتصفحات أو العمال أو React أو Svelte أو
-بيئات التشغيل من جانب الخادم.
+استخدم أي مدير حزم. الإصدار v7 أو أحدث من Kit، والحزم `@solana/kit-plugin-*` بإصدار
+0.13 أو أحدث. توفّر `@solana-program/system` تعليمة التحويل في
+[إرسال معاملة](#send-a-transaction).
 
-## إنشاء عميل مرة واحدة
+<Security title="Lock your dependency versions">
+  - ثبّت ملف القفل (lockfile) في نظام التحكم بالإصدارات، وثبّت الحزم باستخدام `npm ci` أو
+    `pnpm install --frozen-lockfile` في CI وعند النشر.
+  - راجع تغييرات ملف القفل في طلبات الدمج كما تراجع أي تغيير آخر في الشيفرة.
+  - أجّل الإصدارات الجديدة لبضعة أيام عبر إعداد عمر الإصدار في مدير الحزم لديك،
+    مثل `minimumReleaseAge` في pnpm.
+  - فعّل Dependabot أو تنبيهات الأمان في GitHub، وحدّث عندما يؤثر تنبيه
+    على حزمة تستخدمها.
+  - انسخ أسماء الحزم من هذه الوثائق. تُنشر Kit وإضافاتها
+    ضمن `@solana`، وعملاء البرامج ضمن `@solana-program`.
+  - اسمح بتشغيل سكربتات التثبيت للتبعيات فقط للحزم التي تحتاج إليها.
+</Security>
 
-اختر موصلات Wallet Standard (الاكتشاف التلقائي هو أسرع طريقة للبدء)، ثم قم
-بإنشاء العميل. يعرض هذا الكائن الواحد المخزن والإجراءات والمراقبات والمساعدات.
+## إنشاء عميل
+
+ركّب الإضافات باستخدام `.use(...)`. عيّن الموقِّع أولًا، ثم اتصال RPC.
+تضيف `solanaDevnetRpc()` كلًا من `client.rpc` والاشتراكات ومخطِّط/منفِّذ
+المعاملات والدالة المساعدة `client.sendTransaction` — لذا نادرًا ما يحتاج
+التطبيق إلى ربط هذه المكوّنات بنفسه.
 
 ```ts
-import { autoDiscover, createClient } from "@solana/client";
+import { createClient, generateKeyPairSigner } from "@solana/kit";
+import { solanaDevnetRpc } from "@solana/kit-plugin-rpc";
+import { signer } from "@solana/kit-plugin-signer";
 
-const client = createClient({
-  endpoint: "https://api.devnet.solana.com",
-  websocketEndpoint: "wss://api.devnet.solana.com",
-  walletConnectors: autoDiscover()
-});
+const payer = await generateKeyPairSigner();
 
-await client.actions.connectWallet("wallet-standard:phantom");
-const balance = await client.actions.fetchBalance("Fke...address");
-console.log(balance.lamports?.toString());
+const client = createClient().use(signer(payer)).use(solanaDevnetRpc());
+
+const slot = await client.rpc.getSlot().send();
+console.log("current slot", slot);
 ```
 
-يتتبع مخزن العميل إعدادات الكتلة والاشتراكات والمعاملات المعلقة وجلسات المحفظة.
-يمكنك توفير مخزن Zustand الخاص بك إذا كنت بحاجة إلى الاستمرارية أو التنسيق متعدد
-علامات التبويب.
+تعيّن إضافة `signer` كلًا من دافع الرسوم وهوية التطبيق. تتطلب حزمة RPC
+وجود دافع رسوم مسبقًا، ولهذا السبب يهمّ الترتيب.
 
-## تنسيق المحفظة
+### أنواع الموقِّع
 
-تغلف الموصلات بيانات Wallet Standard الوصفية بالإضافة إلى منطق الاتصال/قطع
-الاتصال. سجّل المساعدات المدمجة `phantom()`، `solflare()`، `backpack()`، أو
-`autoDiscover()`، أو قم بتغليف مزودين مخصصين باستخدام
-`createWalletStandardConnector`. تتدفق جميع إجراءات المحفظة (الاتصال، قطع
-الاتصال، التوقيع، الإرسال) عبر سجل العميل بحيث يبقى كل مستهلك متزامناً.
+تعرض `@solana/kit-plugin-signer` ثلاثة أدوار لتمنح العميل فقط ما
+يحتاج إليه:
 
-## الإجراءات والمراقبات والمساعدات
+- `signer(x)` — تعيّن كلًا من `client.payer` و`client.identity`.
+- `payer(x)` — دافع الرسوم فقط.
+- `identity(x)` — صلاحية التطبيق فقط.
 
-- **الإجراءات** تغلف عمليات القراءة والكتابة الشائعة لـ RPC أثناء تحديث المخزن
-  (مثل `fetchAccount`، `requestAirdrop`، `setCluster`).
-- **المراقبات** تقوم بتعدد إرسال اشتراكات websocket، وبث التحديثات إلى المخزن،
-  وتمنحك مقابض إيقاف للتنظيف.
-- **المساعدات** تعرض تدفقات عالية المستوى مثل تحويلات SOL، ومساعدات رموز SPL،
-  واستطلاع التوقيعات، ومجموعات المعاملات.
+لكل منها صيغ `*FromFile(path)` (في Node) و`generated*()` و`generated*WithSol(amount)`
+و`airdrop*()` للاختبارات والسكربتات. تستدعي الصيغتان `*WithSol` و`airdrop*`
+الدالة `client.airdrop`، لذا استخدمهما على validator محلي.
+
+## إرسال معاملة
+
+أنشئ التعليمات باستخدام عميل برنامج مولَّد، ثم مرّرها إلى
+`client.sendTransaction`. يحدّد المخطِّط الـ blockhash، ويقدّر الحوسبة،
+ويوقّع باستخدام دافع الرسوم الخاص بالعميل، ثم يرسل المعاملة.
+
+دافع الرسوم من [إنشاء عميل](#create-a-client) هو keypair جديد بلا SOL،
+ولذلك لا يستطيع بعد دفع الرسوم أو التحويل. تستدعي `client.airdrop`
+صنبور RPC الخاص بالشبكة، ولم تعد devnet العامة توفّره، لذا موّل دافع الرسوم على
+validator محلي أو حمّل keypair خاصًا بـ devnet موّلته بنفسك:
+
+<Tabs>
+<Tab title="Local validator">
+
+شغّل validator محليًا باستخدام `surfpool start` (ثبّت
+[Surfpool CLI](/developers/docs/tools/surfpool/toolchain/getting-started)) أو
+`solana-test-validator`. تستبدل هذه النسخة `solanaDevnetRpc()` بـ
+`solanaLocalRpc()` وترسل 1 SOL إلى دافع الرسوم عبر airdrop قبل التحويل:
 
 ```ts
-const abortWatcher = client.watchers.watchBalance(
-  { address: "Fke...address" },
-  (lamports) => {
-    console.log("live balance", lamports.toString());
-  }
-);
+import { address, createClient, generateKeyPairSigner, lamports } from "@solana/kit";
+import { solanaLocalRpc } from "@solana/kit-plugin-rpc";
+import { signer } from "@solana/kit-plugin-signer";
+import { getTransferSolInstruction } from "@solana-program/system";
 
-// Later when the component unmounts or the flow ends
-abortWatcher.abort();
+const payer = await generateKeyPairSigner();
+
+const client = createClient().use(signer(payer)).use(solanaLocalRpc());
+
+await client.airdrop(payer.address, lamports(1_000_000_000n)); // 1 SOL
+
+const transfer = getTransferSolInstruction({
+  source: client.payer,
+  destination: address("GDDMwNyyx8uB6zrqwBFHjLLG3TBYk2F8Az4yrQC5RzMp"), // replace with the recipient
+  amount: lamports(10_000_000n) // 0.01 SOL
+});
+
+const { context } = await client.sendTransaction([transfer]);
+console.log("submitted", context.signature);
 ```
 
-## نمط مساعد المعاملات
+</Tab>
+<Tab title="Devnet">
 
-يمتلك مساعد المعاملات تحديث blockhash، وتحديد دافع الرسوم، والتوقيع. يمكنك
-الإعداد والفحص والإرسال بأي تجربة مستخدم تفضلها.
+أنشئ ملف keypair واطبع عنوانه:
+
+```bash Terminal
+solana-keygen new --no-bip39-passphrase --outfile payer.json
+solana-keygen pubkey payer.json
+```
+
+الصق العنوان في [صنبور سولانا](https://faucet.solana.com/) للحصول على
+SOL لشبكة devnet. تحمّل هذه النسخة الملف باستخدام `signerFromFile` بدلًا من
+إنشاء موقِّع جديد:
 
 ```ts
-const prepared = await client.helpers.transaction.prepare({
-  authority: client.store.getState().wallet.session!,
-  instructions: [instructionA, instructionB]
+import { address, createClient, lamports } from "@solana/kit";
+import { solanaDevnetRpc } from "@solana/kit-plugin-rpc";
+import { signerFromFile } from "@solana/kit-plugin-signer";
+import { getTransferSolInstruction } from "@solana-program/system";
+
+const client = await createClient()
+  .use(signerFromFile("payer.json"))
+  .use(solanaDevnetRpc());
+
+const transfer = getTransferSolInstruction({
+  source: client.payer,
+  destination: address("GDDMwNyyx8uB6zrqwBFHjLLG3TBYk2F8Az4yrQC5RzMp"), // replace with the recipient
+  amount: lamports(10_000_000n) // 0.01 SOL
 });
 
-await client.helpers.transaction.simulate(prepared, {
-  commitment: "processed"
-});
-const signature = await client.helpers.transaction.send(prepared);
-console.log("submitted", signature.toString());
+const { context } = await client.sendTransaction([transfer]);
+console.log("submitted", context.signature);
 ```
 
-استخدم `prepareAndSend` للحصول على تدفق جاهز (محاكاة بالإضافة إلى التسجيل) أو
-استدعِ `sign` / `toWire` لجمع التوقيعات يدويًا قبل نقل التنسيق السلكي بنفسك.
+ملف المفتاح هو مفتاح خاص. أبقِه خارج نظام التحكم بالإصدارات.
 
-## الأنماط الشائعة لمطوري سولانا
+</Tab>
+</Tabs>
 
-- **آلات الحالة بدون واجهة**: قم بتشغيل العميل داخل مسارات API أو البرامج النصية
-  أو العمال لإعادة استخدام نفس منطق تنسيق المحفظة + RPC الذي يشغل واجهة المستخدم
-  الخاصة بك.
-- **لوحات المعلومات في الوقت الفعلي**: ادمج المراقبين (الأرصدة والحسابات
-  والتوقيعات) مع مكتبة واجهة المستخدم المفضلة لديك؛ يتعامل العميل مع توزيع
-  websocket وإبطال ذاكرة التخزين المؤقت.
-- **مخازن مخصصة**: قم بحقن مخزن Zustand الخاص بك للترطيب من
-  IndexedDB/localStorage، أو عكس الحالة إلى جلسات الخادم، أو التنسيق بين علامات
-  تبويب المتصفح.
-- **الجسر إلى خطافات React**: مرر نسخة عميل مكونة إلى `@solana/react-hooks`
-  عندما تريد خطافات مريحة فوق نفس وقت التشغيل.
-- **قابلية الاختبار**: يمكن محاكاة واجهة العميل الواحدة في اختبارات الوحدة، مما
-  يسهل محاكاة استجابات RPC أو جلسات المحفظة دون وجود محفظة متصفح.
+تُرجع `sendTransaction` كائن نتيجة؛ ويوجد توقيع المعاملة في
+`result.context.signature`. تتحقق الدالة من أن الخطة تتسع في معاملة واحدة
+وتُطلق خطأً إن لم تتسع — استخدم `sendTransactions` عندما قد تمتد الدفعة على عدة
+معاملات.
+
+## اختيار حزمة RPC
+
+توفّر `@solana/kit-plugin-rpc` إعدادات مسبقة للمجموعات (clusters):
+
+- `solanaDevnetRpc()` — الإعدادات الافتراضية لشبكة devnet. تضيف `client.airdrop`، لكن
+  RPC العام لـ devnet لم يعد يوفّر airdrop؛ احصل على SOL لشبكة devnet من
+  [صنبور سولانا](https://faucet.solana.com/).
+- `solanaMainnetRpc({ rpcUrl: "https://..." })` — للشبكة الرئيسية mainnet؛ المعامل `rpcUrl`
+  مطلوب، واستخدام airdrop يسبّب خطأً عند الترجمة.
+- `solanaLocalRpc()` — العنوان `http://127.0.0.1:8899` لـ validator محلي، مع
+  `client.airdrop` يعمل بشكل صحيح.
+- `solanaRpc({ rpcUrl })` — أي نقطة اتصال.
+
+تحدّد الإعدادات المسبقة لـ devnet وtestnet والشبكة المحلية عنوان URL افتراضيًا فقط؛ أما
+إعداد mainnet فيُطلق خطأً إذا استدعيته دون تهيئة.
+
+```ts
+import { solanaRpc } from "@solana/kit-plugin-rpc";
+
+const client = createClient()
+  .use(signer(payer))
+  .use(solanaRpc({ rpcUrl: "https://your-rpc-provider.example" }));
+```
+
+<Security title="Keep RPC API keys out of the browser">
+  عنوان RPC URL الذي تمرره إلى `solanaRpc` في شيفرة المتصفح يُشحن ضمن حزمة JavaScript
+  الخاصة بك، مع أي مفتاح API فيه. في المتصفح، استخدم نقطة اتصال
+  يقيّدها مزوّدك بنطاقك وحدّد لها حدودًا للاستخدام، أو أرسل
+  الطلبات عبر مسار خادم يحدّ من معدل الطلبات لكل عميل. طبّق القيد نفسه
+  على `rpcSubscriptionsUrl`، الذي يكون افتراضيًا `rpcUrl` مع مخطط `ws`
+  أو `wss`. راجع
+  [أمان RPC](/developers/docs/tools/security#rpc-security).
+</Security>
+
+### التركيب التفصيلي
+
+تجمع الإعدادات المسبقة اتصال RPC والمخطِّط والمنفِّذ ودوال الإرسال المساعدة، لذا
+لا تحتاج معظم التطبيقات إلى المكوّنات منفردة. انتقل إلى الإضافات التفصيلية فقط
+لتخصيص أحدها — مثل مخطِّط مخصص أو قناة اشتراك مختلفة. يتطلب هذا المسار أيضًا `@solana/kit-plugin-instruction-plan`، التي
+تتضمنها الإعدادات المسبقة عادةً:
+
+```ts
+import {
+  solanaRpcConnection,
+  rpcAirdrop,
+  rpcTransactionPlanner,
+  rpcTransactionPlanExecutor
+} from "@solana/kit-plugin-rpc";
+import { planAndSendTransactions } from "@solana/kit-plugin-instruction-plan";
+
+const client = createClient()
+  .use(signer(payer))
+  .use(solanaRpcConnection({ rpcUrl: "https://api.devnet.solana.com" }))
+  .use(rpcAirdrop())
+  .use(rpcTransactionPlanner())
+  .use(rpcTransactionPlanExecutor())
+  .use(planAndSendTransactions());
+```
+
+## إضافة عملاء البرامج
+
+تعرض حزم `@solana-program/*` المولَّدة إضافات للعميل بحيث تُستدعى البرامج
+مباشرة من العميل. ثبّت البرنامج الذي تحتاج إليه واستخدم إضافته عبر `.use()`:
+
+```ts
+import { tokenProgram } from "@solana-program/token";
+
+const client = createClient()
+  .use(signer(payer))
+  .use(solanaDevnetRpc())
+  .use(tokenProgram()); // adds client.token
+```
+
+## التوقيع دون محفظة متصفح
+
+هل تعمل دون واجهة في مسار API أو worker أو سكربت؟ وقّع باستخدام خدمة إدارة مفاتيح
+في الواجهة الخلفية بدلًا من keypair خام. راجع
+[Keychain](/developers/docs/tools/keychain) و
+[التوقيع في بيئة الإنتاج](/developers/docs/core/transactions/signing-in-production).
+
+## أنماط شائعة لمطوّري سولانا
+
+- **إعداد مشترك**: أنشئ العميل مرة واحدة في وحدة أساسية واستورده في
+  السكربتات ومسارات الخادم وواجهة المستخدم.
+- **القراءة من جهة الخادم**: عميل يضم `signer` و`solanaRpc` فقط (دون إضافة
+  محفظة) يقرأ الحسابات ويحاكي المعاملات من الخادم.
+- **الاختبار المحلي**: استبدل حزمة RPC بـ `.use(litesvm())` من
+  `@solana/kit-plugin-litesvm` للتشغيل على validator في الذاكرة (على Node
+  فقط).
+- **سهولة الاختبار**: يسهل عمل mock للعميل المركّب — يمكنك محاكاة استجابات RPC أو
+  الموقِّعين دون وجود محفظة متصفح.

@@ -1,13 +1,15 @@
 ---
 title: Ενσωμάτωση QR Code
-description:
-  Δημιουργήστε και προσαρμόστε QR codes για πληρωμές μέσω κινητού πορτοφολιού
+description: Δημιουργήστε και προσαρμόστε QR codes για πληρωμές μέσω κινητού πορτοφολιού
 ---
 
 Τα QR codes είναι ο πιο συνηθισμένος τρόπος για να γεφυρώσετε το χάσμα μεταξύ
 εφαρμογών web και κινητών πορτοφολιών. Το Solana Pay περιλαμβάνει μια
 ενσωματωμένη συνάρτηση `createQR` που υποστηρίζεται από το
 `@solana/qr-code-styling` — δεν χρειάζονται επιπλέον πακέτα QR code.
+
+Τα παραδείγματα σε αυτή τη σελίδα που χρησιμοποιούν `await` ανώτατου επιπέδου πρέπει να εκτελούνται ως ES modules. Δείτε
+[Χρήση των ES Modules](/developers/docs/tools/solana-pay/quickstart/installation#use-es-modules).
 
 ## Βασική Δημιουργία QR Code
 
@@ -62,7 +64,7 @@ import { address } from "@solana/kit";
 import { createMerchantClient } from "@solana/pay";
 
 const merchant = createMerchantClient({
-  rpcUrl: "https://api.mainnet-beta.solana.com"
+  rpcUrl: "https://api.mainnet.solana.com"
 });
 
 const recipient = address("FvJ8k8HhXp4a3zQyFMZd4FvEqcYdYE7gSZWxrEBRfBsB");
@@ -162,7 +164,7 @@ function PaymentQRWithStatus({ recipient, amount, label }) {
 
       // Start monitoring
       const merchant = createMerchantClient({
-        rpcUrl: "https://api.mainnet-beta.solana.com"
+        rpcUrl: "https://api.mainnet.solana.com"
       });
 
       interval = setInterval(async () => {
@@ -297,7 +299,7 @@ class POSTerminal {
 // Usage
 const pos = new POSTerminal(
   "FvJ8k8HhXp4a3zQyFMZd4FvEqcYdYE7gSZWxrEBRfBsB",
-  "https://api.mainnet-beta.solana.com"
+  "https://api.mainnet.solana.com"
 );
 
 const { qr, reference, total } = await pos.createOrder(
@@ -386,7 +388,7 @@ function AccessiblePaymentQR({ paymentUrl, amount, label }) {
           value={paymentUrl.toString()}
           readOnly
           className="w-full mt-1 p-2 border rounded text-xs"
-          onClick={(e) => e.target.select()}
+          onClick={(e) => e.currentTarget.select()}
         />
       </details>
     </div>

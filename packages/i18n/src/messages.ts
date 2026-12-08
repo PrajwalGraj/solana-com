@@ -10,9 +10,15 @@ export type AppId =
   | "accelerate"
   | "media"
   | "breakpoint"
+  | "builder"
   | "templates";
 
 type MessageLoader = (locale: string) => Promise<MessageModule>;
+type DeepPartial<T> = {
+  [K in keyof T]?: T[K] extends Record<string, unknown>
+    ? DeepPartial<T[K]>
+    : T[K];
+};
 
 const appMessageLoaders: Partial<Record<AppId, MessageLoader>> = {
   web: (locale) => import(`../messages/web/${locale}/common.json`),
@@ -22,6 +28,7 @@ const appMessageLoaders: Partial<Record<AppId, MessageLoader>> = {
   breakpoint: (locale) =>
     import(`../messages/breakpoint/${locale}/breakpoint.json`),
   templates: (locale) => import(`../messages/templates/${locale}/common.json`),
+  builder: (locale) => import(`../messages/builder/${locale}/common.json`),
 };
 
 const appInheritance: Record<AppId, AppId[]> = {
@@ -30,6 +37,7 @@ const appInheritance: Record<AppId, AppId[]> = {
   accelerate: ["web"],
   media: ["web"],
   breakpoint: ["web"],
+  builder: ["web"],
   templates: ["web"],
 };
 
@@ -43,7 +51,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export function deepMergeMessages<T extends Record<string, unknown>>(
   base: T,
-  override: Partial<T>,
+  override: DeepPartial<T>,
 ): T {
   const result = { ...base } as T;
 

@@ -1,72 +1,99 @@
 ---
-title: Token di Solana
-description: Pelajari tentang Token Programs Solana.
+title: Token
+description:
+  Pelajari cara aset digital direpresentasikan di Solana menggunakan Token Programs, mint account, token account, dan ekstensi Token-2022.
+"og:title": Solana Tokens, Token Accounts, and Token Extensions
+"twitter:title": Solana Tokens, Token Accounts, and Token Extensions
 ---
 
-Token adalah aset digital yang mewakili kepemilikan atas berbagai kategori aset.
-Tokenisasi memungkinkan digitalisasi hak properti. Token di Solana disebut
-sebagai SPL ([Solana Program Library](https://github.com/solana-program)) Token.
+Token adalah aset digital yang merepresentasikan kepemilikan atas apa pun, mulai dari dolar hingga
+saham dana. Di Solana, token ini disebut token SPL (Solana Program Library).
 
-Bagian ini mencakup konsep dasar tentang bagaimana token direpresentasikan di
-Solana. Lihat bagian [SPL Token Basics](/docs/tokens/basics) untuk contoh kode.
+<Frame caption="Setiap perubahan saldo diproses melalui Token Program, yang memperbarui mint dan token account miliknya.">
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/diagrams/assets-overview-light.svg" alt="The Token Program updates a mint and its token accounts while owners authorize balance changes" />
 
-## Poin-poin kunci
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/diagrams/assets-overview.svg" alt="The Token Program updates a mint and its token accounts while owners authorize balance changes" />
 
-- [Token Programs](#token-program) berisi semua logika instruksi untuk
-  berinteraksi dengan token di jaringan (baik fungible maupun non-fungible).
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/diagrams/assets-overview-sm-light.svg" alt="The Token Program updates a mint and its token accounts while owners authorize balance changes" />
 
-- [Mint Account](#mint-account) mewakili token tertentu dan menyimpan metadata
-  global tentang token seperti total pasokan dan mint authority (alamat yang
-  berwenang membuat unit baru dari sebuah token).
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/diagrams/assets-overview-sm.svg" alt="The Token Program updates a mint and its token accounts while owners authorize balance changes" />
+</Frame>
 
-- [Token Account](#token-account) melacak kepemilikan individu token untuk mint
-  account tertentu untuk pemilik tertentu.
+<Card title="Buat token dengan CLI" href="/developers/docs/tokens/quickstart">
+  Buat mint, cetak suplai, dan transfer token di devnet langsung dari browser Anda.
+</Card>
 
-- [Associated Token Account](#associated-token-account) adalah token account
-  yang dibuat dengan alamat yang diturunkan dari alamat pemilik dan alamat mint
-  account.
+Halaman ini membahas cara token direpresentasikan. Untuk kode, lihat
+[Dasar-dasar token](/developers/docs/tokens/basics).
+
+## Poin Penting
+
+- **Token program** menyimpan seluruh logika instruksi untuk token, baik fungible maupun
+  non-fungible.
+- Sebuah **mint account** merepresentasikan satu token dan menyimpan suplai, desimal, dan
+  otoritasnya.
+- Sebuah **token account** menyimpan saldo satu pemilik untuk satu mint.
+- Sebuah **associated token account** adalah token account pada alamat yang diturunkan dari
+  pemilik dan mint.
 
 ## Token Programs
 
-Ekosistem Solana memiliki dua Token Programs utama. Kode sumber untuk kedua
-program di bawah ini.
+Solana memiliki dua token program:
 
-<Cards>
+<Columns cols={2}>
   <Card title="Token Program (Original)" href="https://github.com/solana-program/token">
    - Kemampuan token dasar (mint, transfer, dll.)
-   - Immutable dan banyak digunakan
+   - Tidak dapat diubah dan banyak digunakan
   </Card>
 
   <Card title="Token Extension Program (Token 2022)" href="https://github.com/solana-program/token-2022">
-   - Mencakup semua fitur Token Program original
-   - Menambahkan fitur melalui "extensions"
+   - Mencakup semua fitur Token Program asli
+   - Menambahkan fitur melalui "extension"
   </Card>
-</Cards>
+</Columns>
 
-Token Programs berisi semua logika instruksi untuk berinteraksi dengan token di
-jaringan (baik fungible maupun non-fungible). Semua token di Solana pada
-dasarnya adalah [data accounts](/docs/core/accounts#data-account) yang dimiliki
-oleh Token Program.
+Setiap mint dan token account adalah
+[akun data](/developers/docs/core/accounts/account-types#data-accounts) yang dimiliki oleh
+sebuah token program.
 
-![Token Program](/assets/docs/core/tokens/token-program.svg)
+<Frame caption="Setiap token program adalah akun yang dapat dieksekusi dan dimiliki oleh upgradeable loader. Datanya menyimpan alamat program data account, yang menyimpan kode program.">
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/token-program-light.svg" alt="Each token program is an executable account owned by the upgradeable loader. Its data stores the address of a program data account, which holds the program code." />
+
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/token-program.svg" alt="Each token program is an executable account owned by the upgradeable loader. Its data stores the address of a program data account, which holds the program code." />
+
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/token-program-sm-light.svg" alt="Each token program is an executable account owned by the upgradeable loader. Its data stores the address of a program data account, which holds the program code." />
+
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/token-program-sm.svg" alt="Each token program is an executable account owned by the upgradeable loader. Its data stores the address of a program data account, which holds the program code." />
+</Frame>
+
 
 ### Mint Account
 
-Token di Solana diidentifikasi secara unik oleh alamat
-[Mint Account](https://github.com/solana-program/token/blob/6d18ff73b1dd30703a30b1ca941cb0f1d18c2b2a/program/src/state.rs#L16-L30)
-yang dimiliki oleh Token Program. Account ini bertindak sebagai penghitung
-global untuk token tertentu dan menyimpan data seperti:
+Sebuah token diidentifikasi melalui alamat
+[mint account](https://github.com/solana-program/token/blob/6d18ff73b1dd30703a30b1ca941cb0f1d18c2b2a/program/src/state.rs#L16-L30)-nya,
+yang menyimpan:
 
-- **Supply**: Total supply token
+- **Supply**: Total suplai token
 - **Decimals**: Presisi desimal token
-- **Mint authority**: Akun yang berwenang membuat unit baru dari token,
-  meningkatkan supply
-- **Freeze authority**: Akun yang berwenang membekukan token dalam token
-  account, mencegahnya untuk ditransfer atau dibakar
+- **Mint authority**: Akun yang berwenang membuat unit token baru,
+  sehingga menambah suplai
+- **Freeze authority**: Akun yang berwenang membekukan token di sebuah Token
+  Account, sehingga token tidak dapat ditransfer atau dibakar
 
-![Mint Account](/assets/docs/core/tokens/mint-account.svg)
+Mint authority ditetapkan saat mint diinisialisasi, dan tidak harus berupa
+akun yang membuat atau membayar mint tersebut.
 
-Detail lengkap yang disimpan pada setiap mint account mencakup hal-hal berikut:
+<Frame caption="Sebuah mint dimiliki oleh Token Program dan mencatat suplai, desimal, dan otoritas.">
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/mint-account-light.svg" alt="A mint is owned by the Token Program and records supply, decimals, and authorities." />
+
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/mint-account.svg" alt="A mint is owned by the Token Program and records supply, decimals, and authorities." />
+
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/mint-account-sm-light.svg" alt="A mint is owned by the Token Program and records supply, decimals, and authorities." />
+
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/mint-account-sm.svg" alt="A mint is owned by the Token Program and records supply, decimals, and authorities." />
+</Frame>
+
+Detail lengkap yang disimpan pada setiap Mint Account mencakup hal berikut:
 
 ```rust title="Mint Account State"
 pub struct Mint {
@@ -86,23 +113,30 @@ pub struct Mint {
 }
 ```
 
-Sebagai referensi, berikut adalah link Solana Explorer ke
-[USDC Mint Account](https://explorer.solana.com/address/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v).
+Sebagai contoh, lihat
+[USDC mint account](https://explorer.solana.com/address/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v)
+di Solana Explorer.
 
 ### Token Account
 
-Token Program membuat
-[token account](https://github.com/solana-program/token/blob/6d18ff73b1dd30703a30b1ca941cb0f1d18c2b2a/program/src/state.rs#L87-L108)
-untuk melacak kepemilikan individual dari setiap unit token. Token account
-menyimpan data seperti:
+Sebuah [token account](https://github.com/solana-program/token/blob/6d18ff73b1dd30703a30b1ca941cb0f1d18c2b2a/program/src/state.rs#L87-L108)
+melacak saldo satu pemilik untuk satu token. Akun ini menyimpan:
 
-- **Mint**: Token yang dipegang oleh token account dalam bentuk unit
-- **Owner**: Akun yang berwenang mentransfer token dari token account
-- **Amount**: Jumlah token yang saat ini dipegang oleh token account
+- **Mint**: Token yang unitnya disimpan oleh Token Account
+- **Owner**: Akun yang berwenang mentransfer token dari Token Account
+- **Amount**: Jumlah token yang saat ini disimpan oleh Token Account
 
-![Token Account](/assets/docs/core/tokens/token-account.svg)
+<Frame caption="Sebuah token account mencatat mint, pemilik, dan saldonya.">
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/token-account-light.svg" alt="A token account records its mint, its owner, and its balance." />
 
-Detail lengkap yang disimpan pada setiap token account mencakup hal-hal berikut:
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/token-account.svg" alt="A token account records its mint, its owner, and its balance." />
+
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/token-account-sm-light.svg" alt="A token account records its mint, its owner, and its balance." />
+
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/token-account-sm.svg" alt="A token account records its mint, its owner, and its balance." />
+</Frame>
+
+Detail lengkap yang disimpan pada setiap Token Account mencakup hal berikut:
 
 ```rust title="Token Account State"
 pub struct Account {
@@ -129,331 +163,62 @@ pub struct Account {
 }
 ```
 
-Sebuah dompet memerlukan token account untuk setiap token (mint) yang ingin
-dipegangnya, dengan alamat dompet ditetapkan sebagai pemilik token account.
-Setiap dompet dapat memiliki beberapa token account untuk token (mint) yang
-sama, tetapi token account hanya dapat memiliki satu pemilik dan menyimpan unit
-dari satu token (mint).
+Sebuah wallet memerlukan token account, dengan dirinya sendiri sebagai pemilik, untuk setiap mint yang dipegangnya. Sebuah
+wallet dapat memiliki beberapa token account untuk mint yang sama, tetapi setiap token account
+hanya memiliki satu pemilik dan satu mint.
 
-![Account Relationship](/assets/docs/core/tokens/token-account-relationship.svg)
+<Frame caption="Token Program memiliki mint dan token account; sebuah token account menunjuk ke mint dan pemiliknya.">
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/token-account-relationship-light.svg" alt="The Token Program owns mints and token accounts; a token account points to its mint and its owner." />
 
-<Callout type="info">
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/token-account-relationship.svg" alt="The Token Program owns mints and token accounts; a token account points to its mint and its owner." />
 
-Perhatikan bahwa data setiap token account mencakup field `owner` yang
-mengidentifikasi siapa yang memiliki otoritas atas token account. Ini berbeda
-dari program owner yang ditentukan dalam tipe
-[Account](/docs/core/accounts#account-type) dasar, yang merupakan Token Program
-untuk semua token account.
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/token-account-relationship-sm-light.svg" alt="The Token Program owns mints and token accounts; a token account points to its mint and its owner." />
 
-</Callout>
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/token-account-relationship-sm.svg" alt="The Token Program owns mints and token accounts; a token account points to its mint and its owner." />
+</Frame>
+
+<Info>
+
+Kolom `owner` pada token account menyebutkan siapa yang mengendalikan saldo. Itu
+berbeda dari pemilik program akun tersebut, yang selalu berupa token
+program.
+
+</Info>
 
 ### Associated Token Account
 
-Associated Token Account menyederhanakan proses pencarian alamat token account
-untuk mint dan pemilik tertentu. Anggap Associated Token Account sebagai token
-account "default" untuk mint dan pemilik tertentu.
+Sebuah associated token account (ATA) adalah token account "default" untuk sebuah pemilik
+dan sebuah mint. Akun ini adalah token account biasa pada alamat yang diturunkan dari
+alamat pemilik dan alamat mint, sehingga siapa pun dapat menemukannya.
 
-Associated Token Account dibuat dengan alamat yang diturunkan dari alamat
-pemilik dan alamat mint account. Penting untuk memahami bahwa Associated Token
-Account hanyalah token account dengan alamat tertentu.
+Pembuatan ATA memerlukan saldo minimum yang dapat dikembalikan untuk penyimpanan akunnya.
+Pembayar instruksi yang mendanai saldo tersebut, meskipun wallet lain yang memiliki
+ATA. Lihat
+[Biaya ATA dan pembayar](/developers/docs/tokens/basics/create-token-account#cost-and-payer)
+untuk biaya terkini dan perbedaan ukuran pada Token-2022.
 
-Ini memperkenalkan konsep kunci dalam pengembangan Solana:
-[Program Derived Address (PDA)](/docs/core/pda). PDA menurunkan alamat secara
-deterministik menggunakan input yang telah ditentukan, sehingga memudahkan
-pencarian alamat akun.
+Alamat ATA adalah [program-derived address (PDA)](/developers/docs/core/pda):
+diturunkan secara deterministik dari input yang tetap.
 
-![Associated Token Account](/assets/docs/core/tokens/associated-token-account.svg)
+<Frame caption="Alamat sebuah associated token account diturunkan dari wallet dan mint.">
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/associated-token-account-light.svg" alt="An associated token account's address is derived from the wallet and the mint." />
 
-Perhatikan bahwa setiap dompet memerlukan token account sendiri untuk menyimpan
-token dari mint yang sama.
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/associated-token-account.svg" alt="An associated token account's address is derived from the wallet and the mint." />
 
-![Hubungan Akun Diperluas](/assets/docs/core/tokens/token-account-relationship-ata.svg)
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/associated-token-account-sm-light.svg" alt="An associated token account's address is derived from the wallet and the mint." />
 
-## Contoh Token CLI
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/associated-token-account-sm.svg" alt="An associated token account's address is derived from the wallet and the mint." />
+</Frame>
 
-_sh`spl-token`_ CLI membantu Anda bereksperimen dengan token SPL. Contoh di
-bawah ini menggunakan terminal [Solana Playground](https://beta.solpg.io/) untuk
-menjalankan perintah CLI langsung di browser tanpa instalasi lokal.
+Setiap wallet memerlukan associated token account tersendiri untuk setiap mint yang dipegangnya.
 
-Membuat token dan akun memerlukan SOL untuk deposit rent akun dan biaya
-transaksi. Untuk pengguna Solana Playground pertama kali, buat dompet Playground
-dan jalankan perintah _sh`solana airdrop`_ di terminal Playground. Anda juga
-bisa mendapatkan devnet SOL dari [web faucet](https://faucet.solana.com/)
-publik.
+<Frame caption="Dua wallet dan dua mint menghasilkan empat associated token account, satu untuk setiap pasangan wallet dan mint.">
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/token-account-relationship-ata-light.svg" alt="Two wallets and two mints give four associated token accounts, one for each wallet and mint pair." />
 
-```terminal
-$ solana airdrop 2
-```
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/token-account-relationship-ata.svg" alt="Two wallets and two mints give four associated token accounts, one for each wallet and mint pair." />
 
-Jalankan _sh`spl-token --help`_ untuk melihat semua perintah yang tersedia.
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/token-account-relationship-ata-sm-light.svg" alt="Two wallets and two mints give four associated token accounts, one for each wallet and mint pair." />
 
-```terminal
-$ spl-token --help
-```
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/token-account-relationship-ata-sm.svg" alt="Two wallets and two mints give four associated token accounts, one for each wallet and mint pair." />
+</Frame>
 
-Untuk menginstal _sh`spl-token`_ CLI secara lokal, jalankan:
-
-```terminal
-$ cargo install spl-token-cli
-```
-
-Temukan lebih banyak contoh di
-[dokumentasi](https://www.solana-program.com/docs/token) _sh`spl-token`_.
-
-<Callout type="info">
-
-Alamat akun yang ditampilkan di output terminal Anda berbeda dari contoh di
-bawah ini. Gunakan alamat dari terminal Playground Anda saat mengikuti.
-Misalnya, perintah _sh`create-token`_ menghasilkan alamat mint account dengan
-dompet Playground Anda sebagai mint authority.
-
-</Callout>
-
-### Membuat token baru
-
-Untuk membuat token baru (mint account), jalankan:
-
-```terminal
-$ spl-token create-token
-```
-
-Outputnya terlihat seperti:
-
-```sh title="Terminal Output"
-Creating token 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg
-
-Address:  99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg
-Decimals:  9
-
-Signature: 44fvKfT1ezBUwdzrCys3fvCdFxbLMnNvBstds76QZyE6cXag5NupBprSXwxPTzzjrC3cA6nvUZaLFTvmcKyzxrm1
-```
-
-Mint account baru dimulai dengan supply nol. Periksa supply saat ini dengan:
-
-```terminal
-$ spl-token supply <TOKEN_ADDRESS>
-```
-
-Perintah _sh`supply`_ untuk token baru mengembalikan `0`:
-
-```sh title="Example"
-spl-token supply 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg
-```
-
-Membuat Mint Account baru memerlukan transaksi dengan dua instruksi. Berikut
-contoh Javascript di
-[Solana Playground](https://beta.solpg.io/660ce32ecffcf4b13384d00f).
-
-1. System Program membuat akun baru dengan ruang untuk data Mint Account dan
-   mentransfer kepemilikan ke Token Program.
-
-2. Token Program menginisialisasi data akun baru sebagai Mint Account
-
-### Membuat token account
-
-Untuk menyimpan token dari mint tertentu, buat token account:
-
-```terminal
-$ spl-token create-account <TOKEN_ADDRESS>
-```
-
-Contoh perintah:
-
-```sh title="Example"
-spl-token create-account 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg
-```
-
-Output:
-
-```sh title="Terminal Output"
-Creating account AfB7uwBEsGtrrBqPTVqEgzWed5XdYfM1psPNLmf7EeX9
-
-Signature: 2BtrynuCLX9CNofFiaw6Yzbx6hit66pup9Sk7aFjwU2NEbFz7NCHD9w9sWhrCfEd73XveAGK1DxFpJoQZPXU9tS1
-```
-
-Perintah _sh`create-account`_ membuat associated token account dengan alamat
-wallet Anda sebagai owner.
-
-Untuk membuat token account dengan owner yang berbeda:
-
-```terminal
-$ spl-token create-account --owner <OWNER_ADDRESS> <TOKEN_ADDRESS>
-```
-
-Catatan: `<TOKEN_ADDRESS>` menentukan mint account untuk token account.
-
-Contoh perintah:
-
-```sh title="Example"
-spl-token create-account --owner 2i3KvjDCZWxBsqcxBHpdEaZYQwQSYE6LXUMx5VjY5XrR 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg
-```
-
-Output:
-
-```shell title="Terminal Output" /Hmyk3FSw4cfsuAes7sanp2oxSkE9ivaH6pMzDzbacqmt/
-Creating account Hmyk3FSw4cfsuAes7sanp2oxSkE9ivaH6pMzDzbacqmt
-
-Signature: 44vqKdfzspT592REDPY4goaRJH3uJ3Ce13G4BCuUHg35dVUbHuGTHvqn4ZjYF9BGe9QrjMfe9GmuLkQhSZCBQuEt
-```
-
-Membuat associated token account memerlukan satu instruksi yang memanggil
-[Associated Token Program](https://github.com/solana-program/associated-token-account).
-Berikut adalah contoh Javascript di
-[Solana Playground](https://beta.solpg.io/660ce868cffcf4b13384d011).
-
-Associated Token Program menggunakan [Cross Program Invocations](/docs/core/cpi)
-untuk:
-
-- [Memanggil System Program](https://github.com/solana-program/associated-token-account/blob/9d94201e8158f06015ff80ad47fefac62a2ec450/program/src/tools/account.rs#L19)
-  untuk membuat akun baru menggunakan PDA yang disediakan sebagai alamat
-- [Memanggil Token Program](https://github.com/solana-program/associated-token-account/blob/9d94201e8158f06015ff80ad47fefac62a2ec450/program/src/processor.rs#L138-L161)
-  untuk menginisialisasi data token account
-
-Untuk membuat token account baru dengan keypair baru alih-alih alamat associated
-token account, kirim transaksi dengan dua instruksi. Berikut adalah contoh
-Javascript di
-[Solana Playground](https://beta.solpg.io/660ce716cffcf4b13384d010).
-
-1. System Program membuat akun baru dengan ruang untuk data token account dan
-   mentransfer kepemilikan ke Token Program.
-
-2. Token Program menginisialisasi data sebagai token account
-
-### Mint token
-
-Untuk membuat unit baru dari sebuah token, mint token ke token account:
-
-```terminal
-$ spl-token mint [OPTIONS] <TOKEN_ADDRESS> <TOKEN_AMOUNT> [--] [RECIPIENT_TOKEN_ACCOUNT_ADDRESS]
-```
-
-Contoh perintah:
-
-```sh title="Example"
-spl-token mint 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg 100
-```
-
-Output:
-
-```shell title="Terminal Output"
-Minting 100 tokens
-  Token: 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg
-  Recipient: AfB7uwBEsGtrrBqPTVqEgzWed5XdYfM1psPNLmf7EeX9
-
-Signature: 2NJ1m7qCraPSBAVxbr2ssmWZmBU9Jc8pDtJAnyZsZJRcaYCYMqq1oRY1gqA4ddQno3g3xcnny5fzr1dvsnFKMEqG
-```
-
-Untuk mint token ke token account yang berbeda:
-
-```sh title="Example"
-spl-token mint 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg 100 -- Hmyk3FSw4cfsuAes7sanp2oxSkE9ivaH6pMzDzbacqmt
-```
-
-Output:
-
-```shell title="Terminal Output"
-Minting 100 tokens
-  Token: 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg
-  Recipient: Hmyk3FSw4cfsuAes7sanp2oxSkE9ivaH6pMzDzbacqmt
-
-Signature: 3SQvNM3o9DsTiLwcEkSPT1Edr14RgE2wC54TEjonEP2swyVCp2jPWYWdD6RwXUGpvDNUkKWzVBZVFShn5yntxVd7
-```
-
-Instruksi _rs`MintTo`_ pada Token Program membuat token baru. Mint authority
-harus menandatangani transaksi. Instruksi ini mint token ke token account dan
-meningkatkan total supply pada mint account. Berikut adalah contoh Javascript di
-[Solana Playground](https://beta.solpg.io/660cea45cffcf4b13384d012).
-
-### Transfer token
-
-Untuk mentransfer token antar token account:
-
-```sh title="Terminal"
-spl-token transfer [OPTIONS] <TOKEN_ADDRESS> <TOKEN_AMOUNT> <RECIPIENT_ADDRESS or RECIPIENT_TOKEN_ACCOUNT_ADDRESS>
-```
-
-Contoh perintah:
-
-```sh title="Example"
-spl-token transfer 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg 100 Hmyk3FSw4cfsuAes7sanp2oxSkE9ivaH6pMzDzbacqmt
-```
-
-Output:
-
-```shell title="Terminal Output"
-Transfer 100 tokens
-  Sender: AfB7uwBEsGtrrBqPTVqEgzWed5XdYfM1psPNLmf7EeX9
-  Recipient: Hmyk3FSw4cfsuAes7sanp2oxSkE9ivaH6pMzDzbacqmt
-
-Signature: 5y6HVwV8V2hHGLTVmTmdySRiEUCZnWmkasAvJ7J6m7JR46obbGKCBqUFgLpZu5zQGwM4Xy6GZ4M5LKd1h6Padx3o
-```
-
-Instruksi _rs`Transfer`_ pada Token Program menangani transfer token. Pemilik
-token account pengirim harus menandatangani transaksi. Instruksi ini memindahkan
-token antar token account. Berikut contoh Javascript di
-[Solana Playground](https://beta.solpg.io/660ced84cffcf4b13384d013).
-
-Baik pengirim maupun penerima memerlukan token account untuk token (mint)
-tertentu. Pengirim dapat menyertakan instruksi untuk membuat token account
-penerima dalam transaksi yang sama.
-
-### Membuat metadata token
-
-Ada dua cara untuk menambahkan metadata (nama, simbol, gambar) ke token di
-Solana:
-
-1. **[Metaplex Token Metadata](/docs/tokens/metaplex)** - Membuat akun metadata
-   terpisah yang terhubung dengan mint Anda. Bekerja dengan Token Program asli
-   dan Token-2022 serta didukung secara luas oleh dompet dan marketplace.
-
-2. **[Token Extensions Metadata](/docs/tokens/extensions/metadata)** - Menyimpan
-   metadata langsung pada mint account menggunakan Token-2022. Pendekatan yang
-   lebih baru dengan dukungan bawaan. Ekstensi metadata hanya tersedia untuk
-   mint account yang dibuat dengan Token-2022. Untuk menambahkan metadata ke
-   mint account yang dibuat dengan Token Program asli, gunakan Metaplex Token
-   Metadata Program.
-
-#### Contoh SPL Token CLI
-
-Token Extensions Program memungkinkan Anda menyimpan metadata langsung pada Mint
-Account. Untuk membuat token dengan ekstensi metadata:
-
-```sh title="Example"
-spl-token create-token --program-id TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb --enable-metadata
-```
-
-Output:
-
-```shell title="Terminal Output"
-Creating token BdhzpzhTD1MFqBiwNdrRy4jFo2FHFufw3n9e8sVjJczP under program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb
-To initialize metadata inside the mint, please run `spl-token initialize-metadata BdhzpzhTD1MFqBiwNdrRy4jFo2FHFufw3n9e8sVjJczP <YOUR_TOKEN_NAME> <YOUR_TOKEN_SYMBOL> <YOUR_TOKEN_URI>`, and sign with the mint authority.
-
-Address:  BdhzpzhTD1MFqBiwNdrRy4jFo2FHFufw3n9e8sVjJczP
-Decimals:  9
-
-Signature: 5iQofFeXdYhMi9uTzZghcq8stAaa6CY6saUwcdnELST13eNSifiuLbvR5DnRt311frkCTUh5oecj8YEvZSB3wfai
-```
-
-Untuk menginisialisasi metadata:
-
-```sh title="Terminal"
-spl-token initialize-metadata <TOKEN_MINT_ADDRESS> <YOUR_TOKEN_NAME> <YOUR_TOKEN_SYMBOL> <YOUR_TOKEN_URI>
-```
-
-URI token menautkan ke metadata off-chain. Lihat contoh format JSON
-[di sini](https://raw.githubusercontent.com/solana-developers/opos-asset/main/assets/DeveloperPortal/metadata.json).
-
-Contoh perintah:
-
-```sh title="Example"
-spl-token initialize-metadata BdhzpzhTD1MFqBiwNdrRy4jFo2FHFufw3n9e8sVjJczP "TokenName" "TokenSymbol" "https://raw.githubusercontent.com/solana-developers/opos-asset/main/assets/DeveloperPortal/metadata.json"
-```
-
-Lihat metadata di
-[Solana Explorer](https://explorer.solana.com/address/BdhzpzhTD1MFqBiwNdrRy4jFo2FHFufw3n9e8sVjJczP?cluster=devnet).
-
-Pelajari lebih lanjut di
-[bagian Token Extensions](/docs/tokens/extensions/metadata). Untuk detail
-tentang Token Extensions, lihat
-[bagian Token Extensions](/docs/tokens/extensions) dan
-[dokumentasi SPL](https://www.solana-program.com/docs/token-2022/extensions).

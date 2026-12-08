@@ -18,33 +18,15 @@ export const SOLUTION_LINKS = [
 export const TECHNICAL_GUIDES = [
   {
     key: "dvp",
-    href: "/developers/guides/advanced/dvp",
+    href: "/developers/docs/tokenization/dvp",
   },
   {
     key: "nav-strikes",
-    href: "/developers/guides/advanced/nav-strikes",
+    href: "/developers/docs/tokenization/nav-strikes",
   },
   {
     key: "acl",
-    href: "/developers/guides/advanced/acl",
-  },
-];
-
-// FAQ items
-export const FAQ_ITEMS = [
-  {
-    key: "tokenization",
-    link: "/solutions/tokenization",
-  },
-  {
-    key: "custody",
-    link: "/docs/tools/keychain",
-  },
-  {
-    key: "compliance",
-    link: "/docs/tokens/extensions",
-    secondaryLink: "https://github.com/solana-foundation/token-acl",
-    secondaryLinkLabel: "Token ACL",
+    href: "/developers/docs/tokenization/token-acl",
   },
 ];
 
@@ -52,7 +34,7 @@ export const FAQ_ITEMS = [
 export const RESOURCES = [
   {
     key: "docs",
-    href: "/docs",
+    href: "/developers/docs",
     external: false,
   },
   {
@@ -62,12 +44,12 @@ export const RESOURCES = [
   },
   {
     key: "token-extensions",
-    href: "/docs/tokens/extensions",
+    href: "/developers/docs/tokens/extensions",
     external: false,
   },
   {
     key: "keychain",
-    href: "/docs/tools/keychain",
+    href: "/developers/docs/tools/keychain",
     external: false,
   },
   {
@@ -76,3 +58,10 @@ export const RESOURCES = [
     external: true,
   },
 ];
+
+/** Registry keys for the hero stats, in display order. */
+export const HERO_METRICS = [
+  "network.successful-transactions-30d",
+  "network.slot-time",
+  "network.average-fee-30d",
+] as const;

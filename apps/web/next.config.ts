@@ -1,42 +1,25 @@
 // trigger preview build
 import createNextIntlPlugin from "next-intl/plugin";
+import { withBotId } from "botid/next/config";
 import rewritesAndRedirectsJson from "./rewrites-redirects";
 import type { NextConfig } from "next";
 import type { Redirect, Rewrite } from "next/dist/lib/load-custom-routes";
 import withBundleAnalyzer from "@next/bundle-analyzer";
 import { withSentryConfig } from "@sentry/nextjs";
-
-const securityHeaders: Array<{ key: string; value: string }> = [
-  {
-    key: "X-Frame-Options",
-    value: "SAMEORIGIN",
-  },
-  {
-    key: "X-XSS-Protection",
-    value: "1; mode=block",
-  },
-  {
-    key: "X-Content-Type-Options",
-    value: "nosniff",
-  },
-  {
-    key: "Content-Security-Policy",
-    value: "frame-ancestors 'self'",
-  },
-];
-
-if (process.env.NEXT_PUBLIC_VERCEL_ENV === "preview") {
-  securityHeaders.push({
-    key: "X-Robots-Tag",
-    value: "noindex",
-  });
-}
+import { securityHeadersRoute } from "@workspace/security-headers";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
   productionBrowserSourceMaps: false,
   trailingSlash: false,
   transpilePackages: ["gsap"],
+  // The epoch1000 OG card reads font files from disk at request time
+  outputFileTracingIncludes: {
+    "/api/epoch1000/og": ["./assets/fonts/epoch1000/*.woff"],
+    // The Markdown endpoint reads localized Learn MDX from disk at request time.
+    "/api/markdown/[...slug]": ["./content/learn/**/*.mdx"],
+  },
 
   async rewrites() {
     const baseRewrites = rewritesAndRedirectsJson.rewrites as {
@@ -44,18 +27,6 @@ const nextConfig: NextConfig = {
       afterFiles: Rewrite[];
       fallback: Rewrite[];
     };
-
-    // TODO: In production, add rewrite for /templates/* to templates app
-    // This allows the templates app to be deployed separately while maintaining
-    // the same domain for SEO and UX (prefetching, etc.)
-    // Example:
-    // if (process.env.TEMPLATES_APP_URL) {
-    //   baseRewrites.beforeFiles.push({
-    //     source: '/templates/:path*',
-    //     destination: `${process.env.TEMPLATES_APP_URL}/:path*`,
-    //     locale: false,
-    //   });
-    // }
 
     return baseRewrites;
   },
@@ -82,12 +53,10 @@ const nextConfig: NextConfig = {
         destination: `/news`,
         permanent: true,
       },
-      ...rewritesAndRedirectsJson.redirects.map(
-        (redirect): Redirect => ({
-          ...redirect,
-          permanent: redirect.permanent ?? true,
-        }),
-      ),
+      ...rewritesAndRedirectsJson.redirects.map((redirect): Redirect => ({
+        ...redirect,
+        permanent: redirect.permanent ?? true,
+      })),
     ];
 
     return existingRedirects;
@@ -126,6 +95,9 @@ const nextConfig: NextConfig = {
   },
 
   images: {
+    // Every host here is one whose content we control or that is not
+    // user-registrable; multi-tenant hosts carry a pathname so the optimizer
+    // cannot be pointed at arbitrary third-party images.
     remotePatterns: [
       {
         protocol: "https",
@@ -153,15 +125,7 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "images.unsplash.com",
-      },
-      {
-        protocol: "https",
-        hostname: "assets.getriver.io",
-      },
-      {
-        protocol: "https",
-        hostname: "placehold.co",
+        hostname: "solana-com-media.vercel.app",
       },
       {
         protocol: "https",
@@ -171,20 +135,11 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "res.cloudinary.com",
+        pathname: "/resourcefulmind-inc/**",
       },
-      {
-        protocol: "https",
-        hostname: "**.cloudfront.net",
-      },
-      {
-        protocol: "http",
-        hostname: "localhost",
-      },
-      {
-        protocol: "https",
-        hostname: "*.vercel.app",
-        port: "",
-      },
+      ...(process.env.NODE_ENV === "development"
+        ? [{ protocol: "http" as const, hostname: "localhost" }]
+        : []),
     ],
   },
 
@@ -203,10 +158,7 @@ const nextConfig: NextConfig = {
           },
         ],
       },
-      {
-        source: "/:path*",
-        headers: securityHeaders,
-      },
+      securityHeadersRoute(),
     ];
   },
 
@@ -241,7 +193,7 @@ const moduleExports = (): NextConfig => {
   return plugins.reduce<NextConfig>((acc, next) => next(acc), nextConfig);
 };
 
-export default withSentryConfig(moduleExports, {
+export default withSentryConfig(withBotId(moduleExports), {
   org: "solana-fndn",
   project: "javascript-nextjs",
   silent: !process.env.CI,

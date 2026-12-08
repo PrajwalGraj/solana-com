@@ -8,6 +8,9 @@ mobili. Solana Pay include una funzione `createQR` integrata basata su
 `@solana/qr-code-styling` — non sono necessari pacchetti aggiuntivi per codici
 QR.
 
+Gli esempi in questa pagina che utilizzano `await` di primo livello devono essere eseguiti come moduli ES. Consulta
+[Usare i moduli ES](/developers/docs/tools/solana-pay/quickstart/installation#use-es-modules).
+
 ## Generazione Base di Codici QR
 
 ### Generare e Visualizzare un Codice QR
@@ -61,7 +64,7 @@ import { address } from "@solana/kit";
 import { createMerchantClient } from "@solana/pay";
 
 const merchant = createMerchantClient({
-  rpcUrl: "https://api.mainnet-beta.solana.com"
+  rpcUrl: "https://api.mainnet.solana.com"
 });
 
 const recipient = address("FvJ8k8HhXp4a3zQyFMZd4FvEqcYdYE7gSZWxrEBRfBsB");
@@ -161,7 +164,7 @@ function PaymentQRWithStatus({ recipient, amount, label }) {
 
       // Start monitoring
       const merchant = createMerchantClient({
-        rpcUrl: "https://api.mainnet-beta.solana.com"
+        rpcUrl: "https://api.mainnet.solana.com"
       });
 
       interval = setInterval(async () => {
@@ -296,7 +299,7 @@ class POSTerminal {
 // Usage
 const pos = new POSTerminal(
   "FvJ8k8HhXp4a3zQyFMZd4FvEqcYdYE7gSZWxrEBRfBsB",
-  "https://api.mainnet-beta.solana.com"
+  "https://api.mainnet.solana.com"
 );
 
 const { qr, reference, total } = await pos.createOrder(
@@ -385,7 +388,7 @@ function AccessiblePaymentQR({ paymentUrl, amount, label }) {
           value={paymentUrl.toString()}
           readOnly
           className="w-full mt-1 p-2 border rounded text-xs"
-          onClick={(e) => e.target.select()}
+          onClick={(e) => e.currentTarget.select()}
         />
       </details>
     </div>

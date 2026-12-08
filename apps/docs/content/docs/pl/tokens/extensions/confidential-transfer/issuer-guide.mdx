@@ -1,70 +1,55 @@
 ---
-title: Przewodnik wydawcy Confidential Transfer
+title: Przewodnik dla emitentów Confidential Balances
+sidebarTitle: "Przewodnik dla emitentów Confidential Balances"
 description:
-  Dowiedz się, jak wydawać tokeny korzystające z rozszerzenia Confidential
-  Transfer i nimi zarządzać, w tym konfigurować politykę zatwierdzania,
-  audytorów, opłaty oraz poufne bicie i spalanie tokenów.
+  Dowiedz się, jak wyemitować i obsługiwać token korzystający z Confidential Balances, w tym politykę zatwierdzania, audytorów, opłaty oraz poufne tworzenie (mint) i spalanie (burn) tokenów.
 ---
 
-# Wydawanie tokenów Confidential Transfer na Solanie
+Ten przewodnik jest przeznaczony dla **emitentów**: zespołów, które tworzą i obsługują mint Token-2022
+korzystający z Confidential Balances. Opisuje decyzje podejmowane podczas tworzenia
+minta oraz operacje wykonywane przez cały okres jego działania. Informacje o przepływie po stronie
+posiadacza (wpłata, zastosowanie, transfer, wypłata) znajdziesz na stronach z instrukcjami krok po kroku,
+a o obsłudze tych tokenów w produkcie – w
+[Przewodniku integracji](/developers/docs/tokens/extensions/confidential-transfer/integration-guide).
 
-Ten przewodnik jest przeznaczony dla **wydawców**: zespołów tworzących i
-obsługujących mint Token-2022 korzystający z rozszerzenia Confidential Transfer.
-Omawia decyzje podejmowane podczas tworzenia mintu oraz operacje wykonywane
-przez cały jego okres użytkowania. Informacje o przepływie po stronie posiadacza
-(depozyt, zastosowanie, transfer, wypłata) znajdziesz na stronach krok po kroku,
-a informacje o obsłudze tych tokenów w produkcie — w
-[Przewodniku integracji](/docs/tokens/extensions/confidential-transfer/integration-guide).
-
-Poufne transfery utrzymują kwoty przelewów i salda kont w postaci zaszyfrowanej,
-pozostawiając adresy kont, mint i właścicieli publicznymi. Opierają się na
-programie ZK ElGamal Proof Program do weryfikacji dowodów w łańcuchu, dlatego
-mint jest używalny w klastrach, w których ten program jest włączony.
-
-<Callout type="warn" title="Dostępność">
-  Poufne transfery wymagają Token-2022
-  [`program@v11.0.0`](https://github.com/solana-program/token-2022/releases/tag/program%40v11.0.0)
-  lub nowszego. Są już dostępne w sieci devnet i mają zostać włączone w sieci
-  mainnet w czerwcu 2026 roku. Token Extensions Program jest wdrażany oddzielnie
-  w każdym klastrze, dlatego należy potwierdzić wdrożenie w docelowym klastrze.
-</Callout>
+Confidential Balances utrzymuje kwoty transferów i salda kont w postaci zaszyfrowanej,
+pozostawiając publicznie widoczne adresy kont, mint oraz właścicieli. To rozszerzenie
+opiera się na programie ZK ElGamal Proof Program do weryfikacji dowodów onchain, więc
+mint można stosować w klastrach, w których ten program jest włączony.
 
 ## Decyzje podejmowane podczas tworzenia
 
-Rozszerzenie Confidential Transfer musi zostać zainicjalizowane przed
-inicjalizacją mintu i nie można go dodać później. Podczas tworzenia podejmujesz
-następujące decyzje:
+Rozszerzenie Confidential Balances musi zostać zainicjalizowane przed zainicjalizowaniem
+minta i nie można go dodać później. Podczas tworzenia decydujesz o następujących kwestiach:
 
-- **Polityka zatwierdzania**: czy konta mogą dobrowolnie przystąpić do poufnych
-  transferów bez wymaganych uprawnień (`auto`), czy też muszą zostać
-  zatwierdzone przez organ autoryzacyjny poufnych transferów mintu (`manual`).
+- **Polityka zatwierdzania**: czy konta mogą włączać Confidential Balances
+  bez dodatkowej zgody (`auto`), czy muszą zostać zatwierdzone przez uprawnionego do Confidential
+  Balances dla danego minta (`manual`).
 - **Audytor**: czy ustawić globalny klucz publiczny ElGamal audytora, aby
-  wyznaczona strona mogła odszyfrowywać każdą kwotę transferu dla danego mintu.
-  Opcjonalne i można to zmienić później.
-- **Opcjonalne rozszerzenia towarzyszące**: opłaty za poufne transfery (w
-  połączeniu z rozszerzeniem opłat transferowych) oraz poufne bicie/spalanie
-  tokenów — oba omówione poniżej. Również te rozszerzenia muszą zostać
-  zainicjalizowane podczas tworzenia.
+  wyznaczona strona mogła odszyfrować kwotę każdego transferu dla danego minta. Opcjonalne i
+  można to zmienić później.
+- **Opcjonalne rozszerzenia dodatkowe**: poufne opłaty transferowe (w parze z rozszerzeniem
+  opłat transferowych) oraz poufny mint/burn, omówione poniżej. Je również
+  trzeba zainicjalizować podczas tworzenia.
 
-## Utwórz poufny mint
+## Tworzenie poufnego minta
 
-CLI ustawia politykę zatwierdzania za pomocą
-`--enable-confidential-transfers auto` lub `manual`; `auto` pozwala każdemu
-posiadaczowi skonfigurować własne konto, natomiast `manual` uzależnia to od
-zatwierdzenia przez organ ds. poufnych transferów (który domyślnie jest organem
-mint). Ścieżki klienta przyjmują te same ustawienia przez parametry
-`ConfidentialTransferMint`: organ, flagę automatycznego zatwierdzania oraz
-opcjonalny klucz audytora. Zarówno politykę zatwierdzania, jak i audytora można
-zmienić później (zob. [Konfiguracja audytora](#configure-an-auditor)); jedynie
-obecność samego rozszerzenia jest ustalona w momencie tworzenia.
+W CLI politykę zatwierdzania ustawia się za pomocą `--enable-confidential-transfers auto` lub
+`manual`; `auto` pozwala każdemu posiadaczowi skonfigurować własne konto, a `manual`
+wymaga do tego zatwierdzenia przez uprawnionego do Confidential Balances (domyślnie
+jest nim uprawniony do minta). Ścieżki klienckie przyjmują te same ustawienia w parametrach
+`ConfidentialTransferMint`: uprawniony, flaga automatycznego zatwierdzania
+oraz opcjonalny klucz audytora. Zarówno politykę zatwierdzania, jak i audytora można
+zmienić później (zobacz [Konfiguracja audytora](#configure-an-auditor)); stałe od momentu utworzenia jest tylko
+samo istnienie rozszerzenia.
 
-<CodeTabs>
+<CodeGroup>
 
-```terminal !! title="create-confidential-mint.sh"
-$ spl-token --program-id TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb create-token --enable-confidential-transfers auto
+```bash create-confidential-mint.sh
+spl-token --program-id TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb create-token --enable-confidential-transfers auto
 ```
 
-```rust !! title="create-confidential-mint.rs"
+```rust create-confidential-mint.rs
 use spl_token_client::token::ExtensionInitializationParams;
 
 let extensions = vec![ExtensionInitializationParams::ConfidentialTransferMint {
@@ -78,7 +63,7 @@ token
     .await?;
 ```
 
-```ts !! title="create-confidential-mint.ts"
+```ts create-confidential-mint.ts
 import { getCreateAccountInstruction } from "@solana-program/system";
 import {
   extension,
@@ -88,7 +73,7 @@ import {
   TOKEN_2022_PROGRAM_ADDRESS
 } from "@solana-program/token-2022";
 
-// Size the mint account to include the confidential transfer extension.
+// Size the mint account to include the Confidential Balances extension.
 const space = BigInt(
   getMintSize([
     extension("ConfidentialTransferMint", {
@@ -126,35 +111,32 @@ const instructions = [
 // Sign with the payer and mint keypair, then send.
 ```
 
-</CodeTabs>
+</CodeGroup>
 
 ## Konfiguracja audytora
 
-Globalny audytor to klucz publiczny ElGamal przechowywany w mincie. Po
-ustawieniu każdy poufny transfer dodatkowo szyfruje swoją kwotę tym kluczem,
-dzięki czemu osoby posiadające odpowiedni klucz prywatny mogą odszyfrować
-wszystkie kwoty transferów dla mintu. W ten sposób poufne transfery pozostają
-zgodne z wymogami audytu i compliance: publiczność nie widzi niczego, audytor
-widzi wszystko.
+Globalny audytor to klucz publiczny ElGamal zapisany w mincie. Gdy jest ustawiony, każdy
+poufny transfer dodatkowo szyfruje swoją kwotę tym kluczem, więc
+posiadacz odpowiadającego mu klucza tajnego może odszyfrować wszystkie kwoty transferów dla
+minta. Dzięki temu Confidential Balances pozostaje zgodne z wymogami audytu
+i zgodności: opinia publiczna nie widzi nic, audytor widzi wszystko.
 
-Organ ds. poufnych transferów może ustawić, wymienić lub usunąć audytora w
-dowolnym momencie. Ta sama operacja aktualizuje również politykę zatwierdzania.
-W CLI klucz audytora jest zakodowanym w base64 kluczem publicznym ElGamal; podaj
-`--auditor-pubkey none`, aby go usunąć, oraz `--approve-policy auto|manual`, aby
-zmienić politykę.
+Uprawniony do Confidential Balances może w dowolnym momencie ustawić, zmienić lub usunąć audytora.
+Ta sama operacja aktualizuje też politykę zatwierdzania. W CLI klucz
+audytora jest zakodowanym w base64 kluczem publicznym ElGamal; użyj `--auditor-pubkey none`,
+aby go usunąć, oraz `--approve-policy auto|manual`, aby zmienić politykę.
 
-Rotacja dotyczy wyłącznie przyszłych transferów. Kwoty w transakcjach już
-zapisanych w łańcuchu pozostają zaszyfrowane kluczem audytora aktywnym w
-momencie ich wykonania, dlatego przechowuj stare klucze audytora, jeśli
-potrzebujesz odszyfrować historyczną aktywność.
+Rotacja wpływa tylko na przyszłe transfery. Kwoty w transakcjach, które są już onchain,
+pozostają zaszyfrowane kluczem audytora aktywnym w chwili ich wykonania, więc zachowaj
+stare klucze audytora, jeśli potrzebujesz odszyfrować historyczną aktywność.
 
-<CodeTabs>
+<CodeGroup>
 
-```terminal !! title="update-confidential-settings.sh"
-$ spl-token update-confidential-transfer-settings <MINT_PUBKEY> --auditor-pubkey <AUDITOR_ELGAMAL_PUBKEY>
+```bash update-confidential-settings.sh
+spl-token update-confidential-transfer-settings <MINT_PUBKEY> --auditor-pubkey <AUDITOR_ELGAMAL_PUBKEY>
 ```
 
-```rust !! title="update-confidential-settings.rs"
+```rust update-confidential-settings.rs
 token
     .confidential_transfer_update_mint(
         &authority,
@@ -165,38 +147,44 @@ token
     .await?;
 ```
 
-```ts !! title="update-confidential-settings.ts"
+```ts update-confidential-settings.ts
 import { getUpdateConfidentialTransferMintInstruction } from "@solana-program/token-2022";
 
 const ix = getUpdateConfidentialTransferMintInstruction({
   mint,
-  authority, // confidential transfer authority (signer)
+  authority, // Confidential Balances authority (signer)
   autoApproveNewAccounts: true,
   auditorElgamalPubkey // an ElGamal pubkey Address, or null to clear
 });
 ```
 
-</CodeTabs>
+</CodeGroup>
 
-<Callout type="warn">
-  Klucz prywatny audytora umożliwia odszyfrowanie każdej kwoty transferu w
-  mincie. Przechowuj go z taką samą starannością jak klucz podpisujący i
-  zaplanuj jego rotację. Ustawienie audytora na `None` wyłącza widoczność kwot
-  dla wszystkich z wyjątkiem właścicieli kont.
-</Callout>
+<Warning>
+  Klucz tajny audytora może odszyfrować każdą kwotę transferu dla minta. Przechowuj
+  go z taką samą starannością jak klucz podpisujący i zaplanuj jego rotację. Ustawienie
+  audytora na `None` wyłącza widoczność kwot dla wszystkich poza samymi
+  właścicielami kont.
+</Warning>
 
-## Zatwierdzanie kont (ręczna polityka)
+## Zatwierdzanie kont (polityka manual)
 
-W przypadku ręcznej polityki zatwierdzania konto skonfigurowane do poufnych
-transferów nie może przeprowadzać poufnych transakcji do momentu, gdy organ ds.
-poufnych transferów je zatwierdzi. Daje to emitentom możliwość kontroli nad
-uczestnikami z listy dozwolonych lub przeszłymi weryfikację KYC. Interfejs CLI
-nie udostępnia polecenia zatwierdzania, dlatego zatwierdzanie odbywa się za
-pośrednictwem klienta.
+Przy polityce zatwierdzania manual konto skonfigurowane pod Confidential Balances
+nie może wykonywać poufnych transakcji, dopóki uprawniony do Confidential Balances
+nie zatwierdzi go. Daje to emitentom bramkę dla uczestników z listy dozwolonych lub zweryfikowanych w procesie KYC.
+spl-token-cli w wersji 5.7 i nowszych ma polecenie `approve-confidential-transfer-account`,
+podpisywane przez uprawnionego do Confidential Balances (keypair CLI, chyba że
+podasz `--confidential-transfer-authority`). Wcześniejsze wersje CLI nie mają polecenia
+zatwierdzania, więc zatwierdzaj za pomocą klienta.
 
-<CodeTabs>
+<CodeGroup>
 
-```rust !! title="approve-account.rs"
+```bash approve-account.sh
+# Requires spl-token-cli 5.7 or later.
+spl-token approve-confidential-transfer-account --address <TOKEN_ACCOUNT_ADDRESS>
+```
+
+```rust approve-account.rs
 token
     .confidential_transfer_approve_account(
         &token_account,
@@ -206,42 +194,51 @@ token
     .await?;
 ```
 
-```ts !! title="approve-account.ts"
+```ts approve-account.ts
 import { getApproveConfidentialTransferAccountInstruction } from "@solana-program/token-2022";
 
 const ix = getApproveConfidentialTransferAccountInstruction({
   token, // the token account to approve
   mint,
-  authority // confidential transfer authority (signer)
+  authority // Confidential Balances authority (signer)
 });
 ```
 
-</CodeTabs>
+</CodeGroup>
 
-## Opłaty za poufne transfery
+## Poufne opłaty transferowe
 
-Jeśli Twój mint pobiera
-[opłatę transferową](/docs/tokens/extensions/transfer-fees) i transakcje są
-poufne, opłata również musi być pobierana w sposób poufny. Rozszerzenie
-`ConfidentialTransferFeeConfig` obsługuje tę funkcję i jest inicjowane podczas
-tworzenia mintu razem z rozszerzeniami opłaty transferowej i poufnego transferu.
+Jeśli Twój mint pobiera [opłatę transferową](/developers/docs/tokens/extensions/transfer-fees), a
+transfery są poufne, opłata również musi być zatrzymywana w sposób poufny. Obsługuje to rozszerzenie
+`ConfidentialTransferFeeConfig`, które jest inicjalizowane podczas tworzenia
+minta razem z rozszerzeniami opłaty transferowej i Confidential Balances.
 
-Zatrzymane opłaty są szyfrowane na kontach odbiorców, następnie zbierane do
-mintu i wypłacane przez organ ds. wypłaty zatrzymanych środków. Każda kwota
-opłaty pozostaje zaszyfrowana przez cały czas. Żadna z tych operacji nie jest
-dostępna przez CLI. Klucz prywatny ElGamal organu ds. wypłaty zatrzymanych
-środków może odszyfrować kwoty zatrzymanych opłat, co w połączeniu z publicznymi
-parametrami opłat może ujawnić informacje o kwotach transferów — traktuj więc
-ten klucz jako poufny.
+Zatrzymane opłaty gromadzą się w postaci zaszyfrowanej na kontach odbiorców, są zbierane do minta,
+a następnie wypłacane przez uprawnionego do wypłaty zatrzymanych opłat. Każda kwota opłaty pozostaje
+zaszyfrowana przez cały czas. W CLI `create-token` konfiguruje opłatę, a
+spl-token-cli w wersji 5.7 i nowszych potrafi też zbierać i wypłacać poufne opłaty;
+wcześniejsze wersje nie. Klucz tajny ElGamal uprawnionego do wypłaty
+zatrzymanych opłat może odszyfrować zatrzymane kwoty opłat, co
+w połączeniu z publicznymi parametrami opłaty może ujawnić informacje o kwotach
+transferów, więc traktuj ten klucz jako wrażliwy.
 
 ### Inicjalizacja konfiguracji opłat
 
-Dodaj to razem z `ConfidentialTransferMint` i konfiguracją opłaty transferowej w
-tym samym tworzeniu mintu.
+Dodaj to razem z `ConfidentialTransferMint` i konfiguracją opłaty transferowej przy
+tym samym tworzeniu minta. W CLI `create-token` dodaje
+`ConfidentialTransferFeeConfig` za każdym razem, gdy podasz opłatę transferową razem z
+`--enable-confidential-transfers`, i wyprowadza klucz ElGamal do wypłaty zatrzymanych opłat
+z keypair CLI.
 
-<CodeTabs>
+<CodeGroup>
 
-```rust !! title="init-confidential-fee.rs"
+```bash init-confidential-fee.sh
+spl-token --program-id TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb create-token \
+  --transfer-fee-basis-points 100 --transfer-fee-maximum-fee 50 \
+  --enable-confidential-transfers auto
+```
+
+```rust init-confidential-fee.rs
 use spl_token_client::token::ExtensionInitializationParams;
 
 ExtensionInitializationParams::ConfidentialTransferFeeConfig {
@@ -250,7 +247,7 @@ ExtensionInitializationParams::ConfidentialTransferFeeConfig {
 };
 ```
 
-```ts !! title="init-confidential-fee.ts"
+```ts init-confidential-fee.ts
 import { getInitializeConfidentialTransferFeeInstruction } from "@solana-program/token-2022";
 
 const ix = getInitializeConfidentialTransferFeeInstruction({
@@ -260,25 +257,44 @@ const ix = getInitializeConfidentialTransferFeeInstruction({
 });
 ```
 
-</CodeTabs>
+</CodeGroup>
 
-### Zbieranie i wypłacanie zatrzymanych opłat
+### Zbieranie i wypłata zatrzymanych opłat
 
-Zbieranie przenosi zaszyfrowane zatrzymane opłaty z kont do mintu; wypłacanie
-przenosi je z mintu na wybrane konto. Zaangażowane są dwa organy, z których
-każdy może różnić się od organu mintu:
+Zbieranie przenosi zaszyfrowane zatrzymane opłaty z kont do minta;
+wypłata przenosi je z minta na wybrane konto. Zaangażowani są dwaj uprawnieni,
+i każdy z nich może różnić się od uprawnionego do minta:
 
-- **Organ ds. poufnych opłat transferowych** (`authority` ustawiony w
-  `ConfidentialTransferFeeConfig`) włącza lub wyłącza zbieranie opłat.
-- **Organ ds. wypłaty zatrzymanych środków** (z `TransferFeeConfig` rozszerzenia
-  opłaty transferowej) wypłaca zebrane opłaty z mintu.
+- **Uprawniony do poufnych opłat transferowych** (`authority` ustawiony w
+  `ConfidentialTransferFeeConfig`) włącza lub wyłącza zbieranie.
+- **Uprawniony do wypłaty zatrzymanych opłat** (z `TransferFeeConfig` rozszerzenia
+  opłaty transferowej) wypłaca zebrane opłaty z minta.
 
-Wypłaty wymagają dowodu równości i dowodu zakresu, dostarczonych inline lub
-zweryfikowanych do kont stanu kontekstu.
+Wypłaty wymagają dowodu równości i dowodu zakresu, przekazanych w treści transakcji lub zweryfikowanych
+w kontach stanu kontekstu.
 
-<CodeTabs>
+W CLI poufny transfer na mincie z opłatą transferową wymaga
+`--expected-fee <AMOUNT>`. Bez tego CLI wysyła zwykłą poufną instrukcję
+`Transfer`, którą program odrzuca z błędem `InvalidInstructionData`.
 
-```rust !! title="harvest-withdraw-fees.rs"
+<CodeGroup>
+
+```bash harvest-withdraw-fees.sh
+# Requires spl-token-cli 5.7 or later.
+
+# Confidential transfer fee authority: allow (or stop) harvesting to the mint.
+spl-token enable-confidential-fee-harvesting <MINT_ADDRESS>
+
+# Permissionless: move withheld fees from accounts into the mint.
+spl-token harvest-withheld-confidential-tokens <MINT_ADDRESS> <TOKEN_ACCOUNT_ADDRESS>
+
+# Withdraw withheld authority: move the harvested fees into a token account
+# configured for Confidential Balances (--owner signs for that account if it
+# isn't the CLI keypair).
+spl-token withdraw-withheld-tokens <RECIPIENT_TOKEN_ACCOUNT> --include-mint --confidential
+```
+
+```rust harvest-withdraw-fees.rs
 // Permissionless: move withheld fees from accounts into the mint.
 token
     .confidential_transfer_harvest_withheld_tokens_to_mint(&[&source_account])
@@ -299,7 +315,7 @@ token
     .await?;
 ```
 
-```ts !! title="harvest-withdraw-fees.ts"
+```ts harvest-withdraw-fees.ts
 import {
   getEnableHarvestToMintInstruction,
   getHarvestWithheldTokensToMintForConfidentialTransferFeeInstruction
@@ -317,42 +333,61 @@ const harvestIx =
   });
 ```
 
-</CodeTabs>
+</CodeGroup>
 
 W kliencie JS wypłata zebranych opłat z minta
 (`getWithdrawWithheldTokensFromMintForConfidentialTransferFeeInstruction`)
-dodatkowo wymaga dowodu równości i dowodu zakresu zweryfikowanych na kontach
-stanu kontekstu, w związku z czym stosuje ten sam wzorzec kont dowodowych co
-poufny przelew.
+dodatkowo wymaga dowodu równości i dowodu zakresu zweryfikowanych w kontach stanu
+kontekstu, więc obowiązuje ten sam wzorzec kont dowodów co przy poufnym
+transferze.
 
-## Poufne bicie i spalanie tokenów
+## Poufny mint i burn
 
-Rozszerzenie `ConfidentialMintBurn` umożliwia organowi minta emisję i spalanie
-podaży bezpośrednio na poufnych saldach, utrzymując całkowitą podaż
-zaszyfrowaną. Mint z tym rozszerzeniem wyłącza publiczną ścieżkę wpłat i wypłat,
-ponieważ tokeny istnieją wyłącznie w formie poufnej. Zapoznaj się z
-[dokumentacją protokołu](https://www.solana-program.com/docs/confidential-balances)
-dla pełnego modelu.
+Rozszerzenie `ConfidentialMintBurn` pozwala uprawnionemu do minta emitować i spalać
+podaż bezpośrednio na poufnych saldach, utrzymując łączną podaż
+w postaci zaszyfrowanej. Mint z tym rozszerzeniem wyłącza publiczną ścieżkę wpłaty i wypłaty,
+ponieważ tokeny istnieją wyłącznie w sposób poufny. Pełny model opisano w
+[dokumentacji protokołu](https://www.solana-program.com/docs/confidential-balances).
 
-<Callout type="info">
-  Poufne bicie/spalanie tokenów jest najłatwiejsze przez Rust
-  `spl-token-client`, który generuje wymagane dowody i sekwencjonuje transakcje
-  za Ciebie. Klient JS `@solana-program/token-2022` dostarcza niskopoziomowe
-  konstruktory instrukcji (`getConfidentialMintInstruction`,
-  `getConfidentialBurnInstruction` i podobne), ale nie zawiera wysokopoziomowego
-  pomocnika budującego dowody, ani poleceń CLI, więc poniższe przykłady dotyczą
-  wyłącznie Rust.
-</Callout>
+<Info>
+  Poufny mint/burn najłatwiej wykonać za pomocą Rustowego `spl-token-client` lub
+  spl-token-cli w wersji 5.7 i nowszych, które generują wymagane dowody i porządkują
+  kolejność transakcji za Ciebie. Klient JS `@solana-program/token-2022` zawiera
+  niskopoziomowe konstruktory instrukcji (`getConfidentialMintInstruction`,
+  `getConfidentialBurnInstruction` i pokrewne), ale nie ma wysokopoziomowego narzędzia, które
+  buduje dowody, więc poniższe przykłady dotyczą wyłącznie CLI i Rusta.
+</Info>
 
-Zainicjuj rozszerzenie podczas tworzenia minta, a następnie emituj, spalaj i
-uzgadniaj podaż w czasie. Emisja tokenów wprowadza zaszyfrowaną kwotę na poufne
-saldo odbiorcy; spalanie usuwa zaszyfrowaną kwotę do oczekującego spalenia,
-które jest później włączane do podaży. Oba procesy generują dowody podobnie jak
-poufny przelew.
+Zainicjalizuj rozszerzenie podczas tworzenia minta, a potem twórz (mint), spalaj (burn) i uzgadniaj
+podaż w miarę upływu czasu. Mint wystawia zaszyfrowaną kwotę na poufne saldo
+odbiorcy; burn usuwa zaszyfrowaną kwotę do oczekującego spalenia,
+które później jest włączane do podaży. Obie operacje generują dowody tak jak poufny
+transfer.
 
-<CodeTabs>
+<CodeGroup>
 
-```rust !! title="confidential-mint-burn.rs"
+```bash confidential-mint-burn.sh
+# Requires spl-token-cli 5.7 or later. The CLI derives the supply encryption
+# keys from the CLI keypair, so create the mint, mint, and apply the pending
+# burn with the same keypair (here it is also the holder).
+spl-token --program-id TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb create-token \
+  --enable-confidential-transfers auto --enable-confidential-mint-burn
+
+# The holder configures an account, as for any confidential mint.
+spl-token create-account <MINT_ADDRESS>
+spl-token configure-confidential-transfer-account <MINT_ADDRESS>
+
+# Mint into the account's pending balance, then apply it.
+spl-token mint <MINT_ADDRESS> 100
+spl-token apply-pending-balance <MINT_ADDRESS>
+
+# Burn from the available balance into the mint's pending burn, then fold the
+# pending burn into the confidential supply.
+spl-token burn <TOKEN_ACCOUNT_ADDRESS> 10
+spl-token apply-pending-burn <MINT_ADDRESS>
+```
+
+```rust confidential-mint-burn.rs
 use spl_token_client::token::ExtensionInitializationParams;
 
 // 1. Initialize at creation (alongside ConfidentialTransferMint).
@@ -404,29 +439,27 @@ token
     .await?;
 ```
 
-</CodeTabs>
+</CodeGroup>
 
-Obróć klucz szyfrowania podaży za pomocą
+Zmień klucz szyfrowania podaży za pomocą
 `confidential_transfer_rotate_supply_elgamal_pubkey` (oczekujące spalenie musi
-najpierw wynosić zero), a następnie odśwież czytelny szyfrogram podaży za pomocą
+wcześniej wynosić zero) i odśwież czytelny szyfrogram podaży za pomocą
 `confidential_transfer_update_decrypt_supply`.
 
-## Kwestie operacyjne i compliance
+## Aspekty operacyjne i zgodności
 
-- **Przechowywanie klucza audytora.** Jeśli ustawisz audytora, tajny klucz
-  audytora jest kluczem deszyfrującym wysokiej wartości. Przechowuj go i rotuj
-  ostrożnie, i zdecyduj, kto w Twojej organizacji (lub który regulator) go
-  posiada.
-- **Podejście do compliance.** Weryfikacja adresów i analiza grafu kontrahentów
-  nadal działają, ponieważ adresy pozostają publiczne. Monitorowanie oparte na
-  kwotach zależy od klucza audytora lub selektywnego ujawniania przez
-  właścicieli kont. Zdecyduj o swoim podejściu przed uruchomieniem.
-- **Wdrażanie posiadaczy.** Konfiguracja poufnego konta wymaga podpisu
-  właściciela. Aby sprawnie zakładać konta dla użytkowników, poproś ich o
-  jednorazową rejestrację klucza ElGamal i skorzystaj ze ścieżki rejestru,
-  opisanej w
-  [Przewodniku integracji](/docs/tokens/extensions/confidential-transfer/integration-guide#creating-and-configuring-accounts).
-- **Liczba transakcji.** Poufny przelew obejmuje obecnie kilka zależnych
-  transakcji, ponieważ dowody przekraczają obecny limit rozmiaru transakcji.
-  Format transakcji v1 (wprowadzany wraz z Agave v4.2) podnosi ten limit i ma
-  umożliwić przeprowadzenie pojedynczej transakcji on-chain.
+- **Przechowywanie klucza audytora.** Jeśli ustawisz audytora, jego klucz tajny jest
+  cennym kluczem deszyfrującym. Przechowuj go i rotuj ostrożnie oraz zdecyduj, kto
+  w Twojej organizacji (lub który regulator) go posiada.
+- **Podejście do zgodności.** Screening adresów i analiza grafu kontrahentów nadal
+  działają, ponieważ adresy pozostają publiczne. Monitorowanie oparte na kwotach zależy od
+  klucza audytora lub od selektywnego ujawniania przez właścicieli kont.
+  Określ swoje podejście przed startem.
+- **Onboarding posiadaczy.** Skonfigurowanie konta poufnego wymaga podpisu właściciela.
+  Aby sprawnie przygotowywać konta dla użytkowników, poproś ich o jednorazową rejestrację
+  klucza ElGamal i skorzystaj ze ścieżki rejestru opisanej w
+  [Przewodniku integracji](/developers/docs/tokens/extensions/confidential-transfer/integration-guide#creating-and-configuring-accounts).
+- **Liczba transakcji.** Poufny transfer obejmuje obecnie kilka zależnych
+  transakcji, ponieważ dowody przekraczają limit rozmiaru transakcji w formacie legacy. Format
+  transakcji v1 podnosi ten limit i pozwala na pojedynczą transakcję
+  onchain.

@@ -1,83 +1,55 @@
 ---
-title: "@solana/web3-compat"
+title: Kit への移行
 description:
-  レガシーの@solana/web3.jsコードをKit
-  primitivesで実行できるドロップイン互換性レイヤー。
+  "@solana/web3.js と wallet-adapter の概念が @solana/kit にどう対応するかを解説します。"
 ---
 
-`@solana/web3-compat`は、長期運用されている`@solana/web3.js`アプリと新しいKitランタイムの橋渡しです。importを切り替えるだけで、アプリが既に知っているインターフェースを維持しながら、すべてのヘルパーやinstructionを書き直すことなく、段階的にKit機能を採用できます。
+`@solana/web3.js`(レガシー)、`@solana/wallet-adapter-*`、または以前の framework-kit パッケージ(`@solana/client`、`@solana/react-hooks`、`@solana/web3-compat`)をお使いの場合は、`@solana/kit` プラグインまたは `@solana/web3.js` v3(以降)への移行をおすすめします。
 
-## Kitピア依存関係と共にインストール
+このページでは、すでにご存じの概念を Kit の対応するものにマッピングして紹介します。
 
-```terminal
-$ npm install @solana/web3-compat @solana/kit @solana/client
-```
+## 概念の対応表
 
-互換性レイヤーは、クラシックWeb3型(`Connection`、`PublicKey`、`Transaction`など)を再エクスポートしながら、内部的にKitのネットワーキングとコーデックに委譲します。既存のRPCエンドポイントを維持しながら、Kitのより予測可能なblockhash処理とウォレット抽象化の恩恵を受けられます。
+| web3.js(レガシー)/ wallet-adapter      | Kit                                                                  |
+| -------------------------------------- | -------------------------------------------------------------------- |
+| `new Connection(url)`                  | `createSolanaRpc(url)`、またはクライアントで `.use(solanaRpc({ rpcUrl }))` |
+| `PublicKey`                            | `Address` — 文字列は `address("...")` で変換します                    |
+| `Keypair`                              | `generateKeyPairSigner()` または `@solana/kit-plugin-signer` のプラグイン |
+| `SystemProgram.transfer(...)`          | `@solana-program/system` の `getTransferSolInstruction(...)`       |
+| `LAMPORTS_PER_SOL` を使った計算                | `@solana/kit` の `lamports(...)`                                   |
+| `Transaction` / `VersionedTransaction` | トランザクションプランナーが構築・パックするトランザクションメッセージ     |
+| `sendAndConfirmTransaction(...)`       | `client.sendTransaction([...])`(プランナーが署名、送信、確認を実行) |
+| `@solana/wallet-adapter-*`             | `@solana/kit-plugin-wallet` + Wallet Standard によるウォレット検出              |
 
-## importを置き換える(他のコード変更は不要)
+web3.js v3 では、上記のクラスベースの名前(`Connection`、`Keypair`、`Transaction`、`PublicKey`)が Kit の内部実装を包む薄いラッパーとして引き続き提供されます。そのため、Kit の列は v3 におけるこれらのクラスの内部動作も表しています。
 
-ほとんどのプロジェクトは、importソースを切り替えることでファイル単位で移行できます。名前付きimportと名前空間importの両方が、旧パッケージを反映しています。
+## web3.js からの移行をお考えですか?
 
-```ts title="Before"
-import { Connection, PublicKey } from "@solana/web3.js";
-```
+大規模な `@solana/web3.js`(レガシー)のコードベースを保守しており、Kit への全面的な書き換えが現実的でない場合は、web3.js v3 が橋渡しとなります。`@solana/web3.js` でインストールできます。`Connection`、`Keypair`、`Transaction`、`PublicKey` といった従来のクラスベース API を、`@solana/kit` の内部実装の上に再構築したものです。Kit を土台としているため、相互運用性が高く、`PublicKey` が主要なアドレス型となり、その `.toBase58()` は Kit のブランド型 `Address` 文字列を返します。また、v3 の `Keypair` は Kit の `KeyPairSigner` を実装しているため、Kit の API、プラグイン、Codama が生成したクライアントにそのまま渡せます。
 
-```ts title="After"
-import { Connection, PublicKey } from "@solana/web3-compat";
-```
+<Warning>
+  **v1 トランザクションと web3.js(レガシー)**
 
-CommonJSも動作します:
+  web3.js で v1 トランザクションを送信する場合は、v3 以降を使用する必要があります。
+</Warning>
 
-```js
-const solanaWeb3 = require("@solana/web3-compat");
-const connection = new solanaWeb3.Connection("https://api.devnet.solana.com");
-```
+移行の手順については、公式の
+[web3.js v1 → v3 移行ガイド](https://github.com/solana-foundation/solana-web3.js/blob/main/docs/web3js-v1-to-v3-migration.md)をご覧ください。
 
-内部的には`Connection`が`@solana/client`を通じて読み書きを転送するため、`sendAndConfirmTransaction`、`simulateTransaction`、`getProgramAccounts`などのヘルパーは、ビジネスロジックに触れることなく新しいランタイムの恩恵を受けられます。
+## ウォレット
 
-## Kit型が必要な場合のブリッジヘルパー
+Kit は wallet-adapter を使用しません。`@solana/kit-plugin-wallet` が Wallet Standard 対応のウォレットを検出し、`client.wallet` と [React フック](/developers/docs/frontend/react-hooks)を通じて公開します。Phantom、Solflare、Backpack などの最新のウォレットは Wallet Standard を通じて自身を通知するため、ウォレットごとのアダプターパッケージは不要です。
 
-Kitを直接採用する際(`@solana/client`や`@solana/react-hooks`を使用する新しいコンポーネントなど)、compatパッケージに同梱されているブリッジヘルパーを使用して、2つのエコシステム間で変換できます:
+[@solana/connector](https://www.npmjs.com/package/@solana/connector) のような構築済みのツールを利用することもできます。これは Kit のプリミティブを直接使用してウォレットに接続します。
 
-```ts
-import {
-  PublicKey,
-  toAddress,
-  toPublicKey,
-  toWeb3Instruction,
-  toKitSigner
-} from "@solana/web3-compat";
+<Info>
+  **まだ wallet-adapter をお使いですか?**
 
-const legacyKey = new PublicKey("11111111111111111111111111111111");
-const kitAddress = toAddress(legacyKey);
-const backToWeb3 = toPublicKey(kitAddress);
-```
+  `@solana/wallet-adapter-*` で構築したアプリを保守していて、まだ移行の準備ができていない場合は、[wallet-adapter リポジトリ](https://github.com/anza-xyz/wallet-adapter)が引き続きそのスタックのリファレンスとなります。新規開発では、Kit のウォレットプラグインの利用をおすすめします。
+</Info>
 
-ランタイムの混在が安全になります:新しいフックがKit
-instructionsを発行し、`toWeb3Instruction`がプロジェクト全体が移行するまでレガシーフロー用にラップします。
+## 次のステップ
 
-## 段階的な移行パターン
-
-- **段階的なロールアウト**: 一度に1つの機能フォルダを更新します。モジュールが互換性を必要としなくなったら、ツリーの残りに触れることなく、`@solana/client`/`@solana/react-hooks`を直接指定します。
-- **共有RPCチューニング**: 互換性はKit接続に依存しているため、コミットメントレベル、優先手数料、またはRPC
-  URLのチューニングは単一の設定オブジェクトを通じて行われます。
-- **SPL + トランザクションヘルパー**: 今のところレガシートランザクションビルダーを保持しますが、準備ができたら`client.helpers.transaction.prepare`を使用してください。互換性は同じ署名済みペイロードを送信できます。
-- **テスト**: パブリックサーフェスは同一のままなので、既存のWeb3モックを再利用できますが、テスト中にKitクライアントをスタブ化してより豊富なシミュレーションを行うことができます。
-
-## フェーズ0で提供されるもの
-
-- `Connection`と`getLatestBlockhash`、`getBalance`、`getAccountInfo`、
-  `getProgramAccounts`、`getSignatureStatuses`、`sendRawTransaction`、
-  `confirmTransaction`、および`simulateTransaction`。
-- `LAMPORTS_PER_SOL`、`sendAndConfirmTransaction`、および
-  `compileFromCompat`などのユーティリティ。
-- `SystemProgram.transfer`とすべてのコアWeb3プリミティブ(`Keypair`、
-  `Transaction`、`VersionedTransaction`、`TransactionInstruction`)。
-
-<Callout type="warn" title="カバレッジは引き続き拡大中">
-  上記のリスト以外のメソッドは、現在レガシー`@solana/web3.js`にフォールバックします。
-  サーフェスの残りが互換性に対応するまで古い依存関係を保持し、サブスクリプションサポートとより広範なRPCカバレッジについては今後のリリースを追跡してください。
-</Callout>
-
-準備ができたら、このガイドを[@solana/clientの概要](/docs/frontend/client)および[@solana/react-hooksガイド](/docs/frontend/react-hooks)と組み合わせて、同じKitランタイム上に新しいUIの構築を開始してください。
+- [Kit クライアント](/developers/docs/frontend/client) — プラグインからクライアントを組み立てます。
+- [React](/developers/docs/frontend/react-hooks) — `@solana/react` のバインディングとウォレットフック。
+- [Next.js チュートリアル](/developers/docs/frontend/nextjs-solana) — アプリ全体をエンドツーエンドで解説します。

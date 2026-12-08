@@ -1,7 +1,4 @@
-import NewspaperIcon from "./assets/nav/build/newspaper.inline.svg";
 import ApiConnectionBuildIcon from "./assets/nav/build/api-connection.inline.svg";
-import TemplatesIcon from "./assets/nav/build/templates.inline.svg";
-import SchoolIcon from "./assets/nav/build/school.inline.svg";
 import HandIcon from "./assets/nav/build/hand.inline.svg";
 import MaintenanceIcon from "./assets/nav/build/maintenance.inline.svg";
 import BankIcon from "./assets/nav/solutions/bank.inline.svg";
@@ -17,7 +14,6 @@ import MoneyIcon from "./assets/nav/solutions/money.inline.svg";
 import RootingIcon from "./assets/nav/solutions/rooting.inline.svg";
 import SparklesIcon from "./assets/nav/solutions/sparkles.inline.svg";
 import StoreIcon from "./assets/nav/solutions/store.inline.svg";
-import WalletSolutionsIcon from "./assets/nav/solutions/wallet.inline.svg";
 import WalletLearnIcon from "./assets/nav/learn/wallet.inline.svg";
 import DocumentsIcon from "./assets/nav/learn/documents.inline.svg";
 import EducationIcon from "./assets/nav/learn/education.inline.svg";
@@ -44,14 +40,6 @@ export const useSolanaWalletItems: NavItemDefinition[] = [
     descriptionKey: "nav.useSolana.wallets.items.wallets.description",
     href: "/wallets",
     icon: WalletLearnIcon,
-    variant: "large",
-  },
-  {
-    id: "use-solana-wallet-directory",
-    titleKey: "nav.useSolana.wallets.items.directory.title",
-    descriptionKey: "nav.useSolana.wallets.items.directory.description",
-    href: "/solana-wallets",
-    icon: WalletSolutionsIcon,
     variant: "large",
   },
   {
@@ -120,113 +108,6 @@ export const useSolanaSafetyItems: NavItemDefinition[] = [
     titleKey: "nav.useSolana.safety.items.consumer.title",
     href: "/solutions/consumer",
     icon: StoreIcon,
-  },
-];
-
-export const buildStartItems: NavItemDefinition[] = [
-  {
-    id: "build-docs",
-    titleKey: "nav.build.start.items.docs.title",
-    descriptionKey: "nav.build.start.items.docs.description",
-    href: "/docs",
-    icon: NewspaperIcon,
-    variant: "large",
-  },
-  {
-    id: "build-quickstart",
-    titleKey: "nav.build.start.items.quickstart.title",
-    descriptionKey: "nav.build.start.items.quickstart.description",
-    href: "/docs/intro/quick-start",
-    icon: HandIcon,
-    variant: "large",
-  },
-  {
-    id: "build-installation",
-    titleKey: "nav.build.start.items.installation.title",
-    descriptionKey: "nav.build.start.items.installation.description",
-    href: "/docs/intro/installation",
-    icon: MaintenanceIcon,
-    variant: "large",
-  },
-  {
-    id: "build-hub",
-    titleKey: "nav.build.start.items.hub.title",
-    descriptionKey: "nav.build.start.items.hub.description",
-    href: "/developers",
-    icon: SchoolIcon,
-    variant: "large",
-  },
-];
-
-export const buildResourceItems: NavItemDefinition[] = [
-  {
-    id: "build-guides",
-    titleKey: "nav.build.resources.items.guides.title",
-    href: "/developers/guides",
-    icon: DocumentsIcon,
-  },
-  {
-    id: "build-cookbook",
-    titleKey: "nav.build.resources.items.cookbook.title",
-    href: "/developers/cookbook",
-    icon: NewspaperIcon,
-  },
-  {
-    id: "build-templates",
-    titleKey: "nav.build.resources.items.templates.title",
-    href: "/developers/templates",
-    icon: TemplatesIcon,
-  },
-  {
-    id: "build-rpc-docs",
-    titleKey: "nav.build.resources.items.rpcDocs.title",
-    href: "/docs/rpc",
-    icon: ApiConnectionBuildIcon,
-  },
-  {
-    id: "build-rpc-providers",
-    titleKey: "nav.build.resources.items.rpcProviders.title",
-    href: "/rpc",
-    icon: ApiConnectionNetworkIcon,
-  },
-  {
-    id: "build-tokens-docs",
-    titleKey: "nav.build.resources.items.tokensDocs.title",
-    href: "/docs/tokens",
-    icon: CoinsIcon,
-  },
-];
-
-export const buildUseCaseItems: NavItemDefinition[] = [
-  {
-    id: "build-payments",
-    titleKey: "nav.build.useCases.items.payments.title",
-    href: "/developers/payments",
-    icon: MoneyIcon,
-  },
-  {
-    id: "build-defi",
-    titleKey: "nav.build.useCases.items.defi.title",
-    href: "/developers/defi",
-    icon: TradingViewIcon,
-  },
-  {
-    id: "build-gaming",
-    titleKey: "nav.build.useCases.items.gaming.title",
-    href: "/developers/gaming",
-    icon: GlobusIcon,
-  },
-  {
-    id: "build-token-extensions",
-    titleKey: "nav.build.useCases.items.tokenExtensions.title",
-    href: "/solutions/token-extensions",
-    icon: CoinsAddIcon,
-  },
-  {
-    id: "build-ai",
-    titleKey: "nav.build.useCases.items.ai.title",
-    href: "/solutions/ai",
-    icon: RootingIcon,
   },
 ];
 
@@ -349,6 +230,14 @@ export const productSurfaceItems: NavItemDefinition[] = [
     variant: "large",
   },
   {
+    id: "products-agents",
+    titleKey: "nav.products.surfaces.items.agents.title",
+    descriptionKey: "nav.products.surfaces.items.agents.description",
+    href: "/agents",
+    icon: RootingIcon,
+    variant: "large",
+  },
+  {
     id: "products-x402",
     titleKey: "nav.products.surfaces.items.x402.title",
     descriptionKey: "nav.products.surfaces.items.x402.description",
@@ -373,14 +262,6 @@ export const productSurfaceItems: NavItemDefinition[] = [
     variant: "large",
   },
   {
-    id: "products-actions",
-    titleKey: "nav.products.surfaces.items.actions.title",
-    descriptionKey: "nav.products.surfaces.items.actions.description",
-    href: "/solutions/actions",
-    icon: SparklesIcon,
-    variant: "large",
-  },
-  {
     id: "products-ai",
     titleKey: "nav.products.surfaces.items.ai.title",
     descriptionKey: "nav.products.surfaces.items.ai.description",
@@ -392,21 +273,27 @@ export const productSurfaceItems: NavItemDefinition[] = [
 
 export const productToolItems: NavItemDefinition[] = [
   {
-    id: "products-commerce-kit",
-    titleKey: "nav.products.tools.items.commerceKit.title",
-    href: "/docs/tools/commerce-kit",
-    icon: StoreIcon,
+    id: "products-developer-tools",
+    titleKey: "nav.products.tools.items.developerTools.title",
+    href: "/developers/docs/tools",
+    icon: MaintenanceIcon,
+  },
+  {
+    id: "products-payment-developer-tools",
+    titleKey: "nav.products.tools.items.paymentDeveloperTools.title",
+    href: "/developers/docs/payments/developer-tools",
+    icon: MoneyIcon,
   },
   {
     id: "products-kora",
     titleKey: "nav.products.tools.items.kora.title",
-    href: "/docs/tools/kora",
+    href: "/developers/docs/tools/kora",
     icon: ApiConnectionBuildIcon,
   },
   {
     id: "products-solana-pay",
     titleKey: "nav.products.tools.items.solanaPay.title",
-    href: "/docs/tools/solana-pay",
+    href: "/developers/docs/tools/solana-pay",
     icon: MoneyIcon,
   },
   {
@@ -515,6 +402,14 @@ export const ecosystemCommunityItems: NavItemDefinition[] = [
     href: "/podcasts",
     icon: ApiConnectionCommunityIcon,
     partiallyActive: true,
+  },
+  {
+    id: "ecosystem-superteam",
+    titleKey: "community.superteam.title",
+    descriptionKey: "community.superteam.description",
+    href: "https://superteam.fun/",
+    icon: GlobusIcon,
+    external: true,
   },
 ];
 

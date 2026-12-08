@@ -1,0 +1,181 @@
+---
+date: 2026-07-15T00:00:00Z
+difficulty: intro
+title: "How to verify a token and make it appear in Solana Explorer"
+description: "How token verification works in Solana Explorer. Name and symbol search lists Jupiter-verified tokens, and a token's page shows what CoinGecko, Jupiter, Solflare, and RugCheck report."
+tags:
+  - token
+  - explorer
+keywords:
+  - verify token
+  - token verification
+  - solana explorer
+  - verified token
+  - rugcheck
+  - jupiter verified
+  - coingecko
+  - solflare
+"og:title": How to verify a Solana token (Explorer search & verified status)
+"twitter:title": How to verify a Solana token (Explorer search & verified status)
+anchorAliases:
+  2-jupiter: 2-jupiter-required-for-explorer-search
+---
+
+A common question from token creators is: _"Why doesn't my token show up when I
+search for it on Solana Explorer, and how do I get it verified?"_
+
+The short answer: Solana Explorer does not run its own verification process. It
+relies on independent providers, and it uses them in two separate places:
+
+- **Search.** When you search for a token by name or symbol, Explorer looks it
+  up through [Jupiter's](https://jup.ag) token search and lists only the tokens
+  Jupiter has verified. To make your token appear in Explorer search, get it
+  verified by Jupiter.
+- **Verification panel.** A token's page on mainnet shows what four providers
+  report about it: CoinGecko, Jupiter, Solflare, and RugCheck. CoinGecko,
+  Jupiter, and Solflare show a check mark when they have verified the token and
+  a cross when they haven't, and RugCheck shows its risk score. Providers that
+  have no data on the token are listed under "Apply for verification", with a
+  link to each one's application process.
+
+Searching for a token's mint address always finds its Explorer page, whether or
+not the token is verified.
+
+This guide explains each provider, what "verified" does (and does not) mean, and
+how to get your token verified.
+
+## What "verified" means (and what it doesn't)
+
+Verification confirms that a token is the **canonical / correct token** for a
+given name, symbol, and mint address. It helps users avoid impersonators and
+duplicate tokens, since anyone can mint a token with any name on Solana.
+
+Verification is **not** an endorsement of a project, and it is **not** a
+guarantee of a token's value, safety, or legitimacy. Always do your own
+research.
+
+## The verification providers behind Solana Explorer
+
+Solana Explorer's verification panel checks the following independent
+providers. RugCheck is automatic; the others require action. Only Jupiter
+verification also adds your token to Explorer's name and symbol search.
+
+### 1. RugCheck (automatic)
+
+[RugCheck](https://rugcheck.xyz) performs automated onchain analysis and
+automatically tracks tokens. Because it is automatic, you generally do not need
+to submit anything — RugCheck evaluates onchain risk signals (mint/freeze
+authority, holder distribution, liquidity, etc.) and tracks the token on its
+own.
+
+RugCheck reports a risk score out of 100, where lower is better. Explorer counts
+a score of 25 or lower as verified ("Good"), shows 26 to 65 as "Warning", and
+shows anything higher as "Danger".
+
+There is special handling for certain stablecoins, where projects can contact
+the RugCheck team directly for appropriate treatment. Explorer's application
+link for RugCheck is
+[rugcheck.xyz/verify/token](https://rugcheck.xyz/verify/token).
+
+Example token page:
+[`rugcheck.xyz/tokens/<mint>`](https://rugcheck.xyz/tokens/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v)
+
+### 2. Jupiter (required for Explorer search)
+
+[Jupiter](https://jup.ag) maintains a verified token list (VRFD) that is widely
+integrated across the Solana ecosystem — DEXes, wallets, and screeners. A
+verified token receives a green checkmark across Jupiter products and partner
+platforms.
+
+Explorer's search uses Jupiter's token search and lists only Jupiter-verified
+tokens, so Jupiter verification is what makes your token appear when people
+search for its name or symbol.
+
+To get verified, submit your token for review:
+
+- Submit at [verified.jup.ag/tokens](https://verified.jup.ag/tokens)
+- Anyone can submit a token (not just the project team)
+- You can optionally connect the project's X account to link the token's mint
+  address to a specific account
+- Jupiter runs a holistic review (liquidity, metadata standards compliance, and
+  other signals) rather than checking a single metric
+
+Example token page:
+[`jup.ag/tokens/<mint>`](https://jup.ag/tokens/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v)
+
+### 3. CoinGecko
+
+[CoinGecko](https://www.coingecko.com) verification lists your token with market
+data. When you verify with CoinGecko, be sure to include the token's **mint
+address** (CoinGecko's form labels this the "contract address") so downstream
+integrations can resolve prices correctly.
+
+Follow the official CoinGecko listing/update guide:
+
+- [Verification guide for listing & update requests on CoinGecko](https://support.coingecko.com/hc/en-us/articles/23725417857817-Verification-Guide-for-Listing-Update-Requests-on-CoinGecko)
+
+Example coin page:
+[`coingecko.com/en/coins/<token>`](https://www.coingecko.com/en/coins/usdc)
+
+### 4. Solflare
+
+[Solflare](https://solflare.com) is one of the providers in Solana Explorer's
+verification panel. In practice its token-listing criteria
+overlap heavily with Jupiter's, because Solflare's in-app swap list is powered
+by the Jupiter aggregator. For a new token to appear, it typically must:
+
+- Be a valid token on the Solana blockchain with metadata that follows the
+  Metaplex Token Metadata standard
+- Have sufficient liquidity (a minimum USD value of the token available for
+  trading)
+- Keep price impact within acceptable limits for typical swaps
+
+Because of this overlap, tokens that complete Jupiter verification are often
+already eligible on Solflare without a separate submission — so you usually do
+not need to treat Solflare as an extra manual step. Once the criteria are met,
+tokens usually appear within a few minutes. See:
+
+- [I cannot find a token in Solflare](https://help.solflare.com/en/articles/9260147-i-cannot-find-a-token-in-solflare)
+
+Example token page:
+[`solflare.com/prices/<name>/<mint>`](https://www.solflare.com/prices/usd-coin/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/)
+
+## How it all comes together
+
+- **Explorer search** lists tokens that **Jupiter** has verified. Submit your
+  token at [verified.jup.ag/tokens](https://verified.jup.ag/tokens) to make it
+  searchable by name or symbol.
+- **RugCheck** scores your token automatically from onchain analysis — no
+  submission needed. Explorer counts a score of 25 or lower as verified and
+  shows it as "Good".
+- **Jupiter, CoinGecko, and Solflare** each require you to meet their criteria
+  or complete their process. Solflare usually follows from Jupiter
+  verification. Each one that verifies your token shows a check mark in the
+  verification panel on the token's Explorer page (mainnet).
+
+If your token is not appearing in Explorer search yet, submit it for Jupiter
+verification. CoinGecko verification adds another check mark in the
+verification panel, but it doesn't add the token to search.
+
+## Prerequisites that help verification succeed
+
+Regardless of the provider, these onchain fundamentals make verification much
+more likely to succeed:
+
+- **Valid metadata**: your token should have onchain metadata that follows the
+  Metaplex Token Metadata standard (name, symbol, logo URI).
+- **Liquidity**: provide enough liquidity on a supported DEX so the token can be
+  traded and evaluated.
+- **Correct mint address**: whenever you submit to a provider, always use your
+  token's **mint address** (labeled the "contract address" in some provider
+  forms).
+
+## Summary
+
+Solana Explorer relies on independent providers rather than its own
+verification. Name and symbol search lists tokens that **Jupiter** has
+verified. The verification panel on a token's page shows what **CoinGecko**,
+**Jupiter**, **Solflare**, and **RugCheck** (automatic; a risk score of 25 or
+lower counts as verified) report. Verification confirms the canonical token
+identity; it is not an endorsement, so users should always do their own
+research.

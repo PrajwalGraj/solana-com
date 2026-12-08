@@ -1,48 +1,50 @@
 ---
-title: Plan de Suscripción
+title: Plan de suscripción
+sidebarTitle: "Plan de suscripción"
 description: Guía para configurar transacciones de planes de suscripción.
 ---
 
-Un plan de suscripción permite a un comerciante publicar términos de facturación
-que los usuarios pueden aceptar. Después de que un usuario se suscribe, el
-comerciante o un extractor aprobado puede cobrar hasta el monto del plan en cada
-período de facturación.
+Un plan de suscripción permite a un comerciante publicar condiciones de facturación que los usuarios pueden aceptar.
+Tras la suscripción de un usuario, el comerciante o un puller autorizado puede cobrar hasta
+el importe del plan en cada periodo de facturación.
 
-Esta guía muestra el flujo completo como bloques de construcción. El comerciante
-crea un plan, el suscriptor lo acepta, y el comerciante o extractor cobra los
-pagos desde el PDA de suscripción resultante.
+Esta guía muestra el flujo completo como bloques de construcción. El comerciante crea un plan,
+el suscriptor lo acepta y el comerciante o el puller cobra los pagos desde el
+PDA de suscripción resultante.
+
+Para ejecutar estos fragmentos en una red local, primero
+[configura un entorno local](/developers/docs/payments/subscriptions/overview#set-up-a-local-environment).
 
 ## Instalación
 
-<Tabs items={["TypeScript", "Rust"]}>
-  <Tab value="TypeScript">
-
+<Tabs>
+  <Tab title="TypeScript">
     ```bash
-    pnpm add @solana/subscriptions @solana/kit @solana/kit-plugin-rpc @solana/kit-plugin-signer @solana-program/token
+    npm install @solana/subscriptions @solana/kit@^7 @solana/kit-plugin-rpc@^0.15 @solana/kit-plugin-signer@^0.13 @solana-program/token@^0.15
     ```
-
   </Tab>
 
-  <Tab value="Rust">
-
+  <Tab title="Rust">
     ```toml
     [dependencies]
-    subscriptions = "^0.1"
-    solana-instruction = "^2"
+    subscriptions = "0.5.0"
+    solana-instruction = "^3"
     solana-address = { version = "^2", features = ["curve25519"] }
     ```
-
   </Tab>
 </Tabs>
 
-## Crear un Plan
+## Crear un plan
 
-El comerciante es propietario del plan. El PDA del plan se deriva de la
-dirección del comerciante y `planId`.
+El comerciante es el propietario del plan. El PDA del plan se deriva de la dirección del comerciante
+y de `planId`.
 
-<Tabs items={["TypeScript", "Rust"]}>
-  <Tab value="TypeScript">
+Un patrocinador puede financiar el rent del plan pasando el parámetro opcional `payer`, mientras
+el comerciante sigue siendo el propietario del plan. Al eliminar el plan se reembolsa al propietario, no al
+pagador, así que controla el patrocinio fuera de la cadena (offchain).
 
+<Tabs>
+  <Tab title="TypeScript">
     ```ts
     import { address, createClient } from '@solana/kit';
     import { solanaLocalRpc } from '@solana/kit-plugin-rpc';
@@ -83,8 +85,7 @@ dirección del comerciante y `planId`.
 
   </Tab>
 
-  <Tab value="Rust">
-
+  <Tab title="Rust">
     ```rust
     use solana_address::{address, Address};
     use subscriptions::{generated::{instructions::*, types::*}, SUBSCRIPTIONS_ID};
@@ -134,15 +135,31 @@ dirección del comerciante y `planId`.
   </Tab>
 </Tabs>
 
-## Actualizar un Plan
+## Actualizar un plan
 
-El comerciante puede actualizar los campos mutables del plan después de su
-creación. Los suscriptores existentes mantienen los términos que aceptaron,
-mientras que los nuevos suscriptores aceptan los términos actuales del plan.
+El comerciante puede actualizar los campos modificables del plan tras crearlo. Los suscriptores existentes
+conservan las condiciones que aceptaron, mientras que los nuevos suscriptores aceptan las condiciones
+vigentes del plan.
 
-<Tabs items={["TypeScript", "Rust"]}>
-  <Tab value="TypeScript">
+Se aplican algunas reglas:
 
+- Un `endTs` finito solo se puede acortar, nunca ampliar ni eliminar
+  (`PlanEndTsCannotExtend`).
+- En un plan `Sunset` puedes eliminar pullers (el nuevo conjunto debe ser un subconjunto del
+  actual) para revocar un puller comprometido; el estado, `endTs` y los metadatos
+  permanecen congelados.
+- Las ediciones funcionan durante el último periodo de facturación de un plan siempre que `endTs`
+  no cambie.
+- La instrucción incluye el estado del plan observado en el momento de la firma
+  (`expectedCreatedAt`, `expectedEndTs`, `expectedPullers`,
+  `expectedMetadataUri`). Si el plan actual ya no coincide, la actualización se
+  rechaza (`StalePlanApproval`), de modo que una actualización firmada obsoleta no puede restaurar
+  pullers eliminados ni revertir ediciones posteriores. El método `updatePlan` del cliente del plugin
+  obtiene el estado actual por ti; si construyes la transacción manualmente, obtén el plan y
+  pasa los campos tú mismo.
+
+<Tabs>
+  <Tab title="TypeScript">
     ```ts
     import { PlanStatus } from '@solana/subscriptions';
 
@@ -163,8 +180,7 @@ mientras que los nuevos suscriptores aceptan los términos actuales del plan.
 
   </Tab>
 
-  <Tab value="Rust">
-
+  <Tab title="Rust">
     ```rust
     let new_puller: Address = address!("NEW_PULLER_WALLET_ADDRESS_HERE");
     let mut updated_pullers = [Address::default(); 4];
@@ -174,14 +190,25 @@ mientras que los nuevos suscriptores aceptan los términos actuales del plan.
     let updated_metadata_bytes = b"https://example.com/updated-plan.json";
     updated_metadata_uri[..updated_metadata_bytes.len()].copy_from_slice(updated_metadata_bytes);
 
+    let (event_authority, _) =
+        Address::find_program_address(&[b"event_authority"], &SUBSCRIPTIONS_ID);
+
+    // Fetch and decode the live plan account before building UpdatePlanData.
+    let fetched_plan: Plan = fetched_plan;
+
     let update_plan_ix = UpdatePlanBuilder::new()
         .owner(merchant)
         .plan_pda(plan_pda)
+        .event_authority(event_authority)
         .update_plan_data(UpdatePlanData {
             status: PlanStatus::Active as u8,
             end_ts: 0,
             pullers: updated_pullers,
             metadata_uri: updated_metadata_uri,
+            expected_created_at: fetched_plan.data.terms.created_at,
+            expected_end_ts: fetched_plan.data.end_ts,
+            expected_pullers: fetched_plan.data.pullers,
+            expected_metadata_uri: fetched_plan.data.metadata_uri,
         })
         .instruction();
     ```
@@ -191,12 +218,19 @@ mientras que los nuevos suscriptores aceptan los términos actuales del plan.
 
 ## Suscribirse
 
-El suscriptor acepta los términos actuales del plan. El PDA de suscripción se
-deriva del PDA del plan y la dirección del suscriptor.
+El suscriptor acepta las condiciones vigentes del plan. El PDA de suscripción se deriva
+del PDA del plan y de la dirección del suscriptor.
 
-<Tabs items={["TypeScript", "Rust"]}>
-  <Tab value="TypeScript">
+Para agrupar la inicialización de la autoridad y la suscripción en una sola transacción, pasa
+el valor centinela `UNKNOWN_INIT_ID` (exportado por el SDK de TypeScript) como
+`expectedSubscriptionAuthorityInitId`. El programa solo acepta la autoridad si
+se creó en el slot actual, por lo que el valor centinela funciona para altas nuevas; un
+usuario recurrente cuya autoridad se creó en un slot anterior debe pasar el
+`initId` real (el cliente del plugin lo obtiene por ti) o la llamada falla con
+`StaleSubscriptionAuthority`.
 
+<Tabs>
+  <Tab title="TypeScript">
     ```ts
     import { createClient } from '@solana/kit';
     import { solanaLocalRpc } from '@solana/kit-plugin-rpc';
@@ -256,12 +290,17 @@ deriva del PDA del plan y la dirección del suscriptor.
 
   </Tab>
 
-  <Tab value="Rust">
-
+  <Tab title="Rust">
     ```rust
-    use subscriptions::{accounts::Plan, generated::{instructions::*, types::*}};
+    use subscriptions::{
+        accounts::{Plan, SubscriptionAuthority},
+        generated::{instructions::*, types::*},
+    };
 
     const SYSTEM_PROGRAM_ID: Address = address!("11111111111111111111111111111111");
+
+    let (event_authority, _) =
+        Address::find_program_address(&[b"event_authority"], &SUBSCRIPTIONS_ID);
 
     let subscriber: Address = address!("SUBSCRIBER_WALLET_ADDRESS_HERE");
     let subscriber_ata: Address = address!("SUBSCRIBER_TOKEN_ACCOUNT_ADDRESS_HERE");
@@ -293,12 +332,17 @@ deriva del PDA del plan y la dirección del suscriptor.
     // Fetch and decode the plan account before building SubscribeData.
     let fetched_plan: Plan = fetched_plan;
 
+    // Read `init_id` from the Subscription Authority account: fetch it once the
+    // init instruction above has landed and decode it.
+    let authority_account: SubscriptionAuthority = authority_account;
+
     let subscribe_ix = SubscribeBuilder::new()
         .subscriber(subscriber)
         .merchant(merchant)
         .plan_pda(plan_pda)
         .subscription_pda(subscription_pda)
         .subscription_authority_pda(subscription_authority)
+        .event_authority(event_authority)
         .subscribe_data(SubscribeData {
             plan_id,
             plan_bump,
@@ -306,6 +350,7 @@ deriva del PDA del plan y la dirección del suscriptor.
             expected_amount: fetched_plan.data.terms.amount,
             expected_period_hours: fetched_plan.data.terms.period_hours,
             expected_created_at: fetched_plan.data.terms.created_at,
+            expected_subscription_authority_init_id: authority_account.init_id,
         })
         .instruction();
     ```
@@ -313,15 +358,14 @@ deriva del PDA del plan y la dirección del suscriptor.
   </Tab>
 </Tabs>
 
-## Cobrar un Pago
+## Cobrar un pago
 
-El comerciante o un extractor autorizado firma la cobranza. Cuando el plan
-utiliza una lista de destinos permitidos, el propietario de la cuenta de tokens
-receptora debe estar incluido en `destinations`.
+El comerciante o un puller incluido en la lista blanca firma el cobro. Cuando el plan utiliza una
+lista de destinos permitidos, el propietario del token account receptor debe estar incluido en
+`destinations`.
 
-<Tabs items={["TypeScript", "Rust"]}>
-  <Tab value="TypeScript">
-
+<Tabs>
+  <Tab title="TypeScript">
     ```ts
     const receiverAta = address('MERCHANT_TOKEN_ACCOUNT_ADDRESS_HERE');
 
@@ -341,10 +385,9 @@ receptora debe estar incluido en `destinations`.
 
   </Tab>
 
-  <Tab value="Rust">
-
+  <Tab title="Rust">
     ```rust
-    use subscriptions::{TransferData, TransferSubscriptionBuilder};
+    use subscriptions::generated::{instructions::TransferSubscriptionBuilder, types::TransferData};
 
     let merchant_or_puller: Address = merchant;
     let receiver_ata: Address = merchant_token_account;
@@ -356,7 +399,9 @@ receptora debe estar incluido en `destinations`.
         .delegator_ata(subscriber_ata)
         .receiver_ata(receiver_ata)
         .caller(merchant_or_puller)
+        .token_mint(token_mint)
         .token_program(TOKEN_PROGRAM_ID)
+        .event_authority(event_authority)
         .transfer_data(TransferData { amount: 200_000, delegator: subscriber, mint: token_mint })
         .instruction();
     ```
@@ -364,15 +409,14 @@ receptora debe estar incluido en `destinations`.
   </Tab>
 </Tabs>
 
-## Cancelar y Revocar
+## Cancelar y revocar
 
-Cancelar marca la suscripción como finalizada. Revocar cierra el PDA de
-suscripción después de que haya transcurrido el período de vencimiento de la
-cancelación. El suscriptor firma ambas transacciones.
+Cancelar marca la suscripción como en proceso de finalización. Revocar cierra el PDA de
+la suscripción una vez transcurrido el plazo de vencimiento de la cancelación. El suscriptor firma ambas
+transacciones.
 
-<Tabs items={["TypeScript", "Rust"]}>
-  <Tab value="TypeScript">
-
+<Tabs>
+  <Tab title="TypeScript">
     ```ts
     await subscriberClient.subscriptions.instructions
       .cancelSubscription({
@@ -394,8 +438,7 @@ cancelación. El suscriptor firma ambas transacciones.
 
   </Tab>
 
-  <Tab value="Rust">
-
+  <Tab title="Rust">
     ```rust
     use solana_instruction::AccountMeta;
     use subscriptions::generated::instructions::*;
@@ -404,6 +447,7 @@ cancelación. El suscriptor firma ambas transacciones.
         .subscriber(subscriber)
         .plan_pda(plan_pda)
         .subscription_pda(subscription_pda)
+        .event_authority(event_authority)
         .instruction();
 
     // Send this after the cancelled subscription's expires_at_ts has elapsed.
@@ -417,16 +461,123 @@ cancelación. El suscriptor firma ambas transacciones.
   </Tab>
 </Tabs>
 
+## Cancelar de inmediato
+
+Cuando firman tanto el suscriptor como el propietario actual del plan,
+`cancelSubscriptionNow` hace que la suscripción expire en el momento de la cancelación en lugar de
+al final del periodo de facturación. También puede acortar una cancelación pendiente con periodo de
+gracia. La aprobación queda vinculada al inicio del periodo observado en el momento de la firma; si
+la suscripción ha cambiado desde entonces, la transacción se rechaza
+(`StaleSubscriptionApproval`).
+
+<Tabs>
+  <Tab title="TypeScript">
+    ```ts
+    import { fetchSubscriptionDelegation } from '@solana/subscriptions';
+
+    const subscription = await fetchSubscriptionDelegation(
+      subscriberClient.rpc,
+      subscriptionPda,
+    );
+
+    await subscriberClient.subscriptions.instructions
+      .cancelSubscriptionNow({
+        subscriber: subscriberSigner,
+        merchant: merchantSigner,
+        planPda,
+        expectedCurrentPeriodStartTs: subscription.data.currentPeriodStartTs,
+      })
+      .sendTransaction();
+    ```
+
+  </Tab>
+
+  <Tab title="Rust">
+    ```rust
+    use subscriptions::{accounts::SubscriptionDelegation, generated::{instructions::*, types::*}};
+
+    // Fetch and decode the subscription account before building the data.
+    let fetched_subscription: SubscriptionDelegation = fetched_subscription;
+
+    let cancel_now_ix = CancelSubscriptionNowBuilder::new()
+        .subscriber(subscriber)
+        .merchant(merchant)
+        .plan_pda(plan_pda)
+        .subscription_pda(subscription_pda)
+        .event_authority(event_authority)
+        .cancel_subscription_now_data(CancelSubscriptionNowData {
+            expected_current_period_start_ts: fetched_subscription.current_period_start_ts,
+        })
+        .instruction();
+    ```
+
+  </Tab>
+</Tabs>
+
+## Reanudar una suscripción
+
+Una suscripción cancelada puede reactivarse antes de ser revocada. Una vez revocada,
+la cuenta de suscripción se cierra y el suscriptor debe
+[suscribirse](#subscribe) de nuevo. Reanudar requiere la `SubscriptionAuthority` del suscriptor
+para el mint del plan, que el programa valida (propietario,
+mint e `init_id`) y rechaza si está obsoleta o se ha reinicializado.
+
+La instrucción incluye el vencimiento que el suscriptor observó en el momento de la firma
+(`expectedExpiresAtTs`); si no coincide, se rechaza (`StaleSubscriptionApproval`),
+de modo que una reanudación firmada obsoleta no puede anular una cancelación posterior que el suscriptor nunca
+aprobó.
+
+<Tabs>
+  <Tab title="TypeScript">
+    ```ts
+    import { fetchSubscriptionDelegation } from '@solana/subscriptions';
+
+    const subscription = await fetchSubscriptionDelegation(
+      subscriberClient.rpc,
+      subscriptionPda,
+    );
+
+    await subscriberClient.subscriptions.instructions
+      .resumeSubscription({
+        subscriber: subscriberSigner,
+        planPda,
+        tokenMint,
+        expectedExpiresAtTs: subscription.data.expiresAtTs,
+      })
+      .sendTransaction();
+    ```
+
+  </Tab>
+
+  <Tab title="Rust">
+    ```rust
+    use subscriptions::generated::instructions::*;
+
+    let (event_authority, _) =
+        Address::find_program_address(&[b"event_authority"], &SUBSCRIPTIONS_ID);
+
+    let resume_ix = ResumeSubscriptionBuilder::new()
+        .subscriber(subscriber)
+        .plan_pda(plan_pda)
+        .subscription_pda(subscription_pda)
+        .subscription_authority(subscription_authority)
+        .event_authority(event_authority)
+        .resume_data(ResumeData {
+            expected_expires_at_ts: fetched_subscription.expires_at_ts,
+        })
+        .instruction();
+    ```
+
+  </Tab>
+</Tabs>
+
 ## Notas
 
-- `amount` está en unidades base. Para un token de 6 decimales, `5_000_000`
-  significa `5` tokens.
-- El SDK de TypeScript obtiene los términos del plan en tiempo real durante
-  `subscribe` cuando los omites.
-- El `SubscribeBuilder` de Rust necesita los términos del plan esperados.
-  Primero obtén y decodifica la cuenta del plan, luego pasa esos campos a través
-  de `SubscribeData`.
-- Solo el comerciante o una billetera listada en `pullers` puede cobrar pagos.
-- El suscriptor firma las transacciones de configuración, cancelación y
-  revocación. El comerciante o el extractor aprobado firma las transacciones de
-  cobro.
+- `amount` está en unidades base. Para un token de 6 decimales, `5_000_000` equivale a `5`
+  tokens.
+- El SDK de TypeScript obtiene las condiciones vigentes del plan durante `subscribe` cuando las omites.
+- El `SubscribeBuilder` de Rust necesita las condiciones esperadas del plan. Obtén y decodifica
+  primero la cuenta del plan y luego pasa esos campos a través de `SubscribeData`.
+- Solo el comerciante o una wallet incluida en `pullers` puede cobrar pagos.
+- El suscriptor firma las transacciones de configuración, cancelación y revocación. El comerciante o el
+  puller autorizado firma las transacciones de cobro.

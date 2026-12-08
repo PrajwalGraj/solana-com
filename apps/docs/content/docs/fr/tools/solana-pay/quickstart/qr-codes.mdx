@@ -1,14 +1,15 @@
 ---
 title: Intégration de code QR
-description:
-  Générez et personnalisez des codes QR pour les paiements par portefeuille
-  mobile
+description: Générez et personnalisez des codes QR pour les paiements par portefeuille mobile
 ---
 
 Les codes QR sont le moyen le plus courant de faire le lien entre les
 applications web et les portefeuilles mobiles. Solana Pay inclut une fonction
 `createQR` intégrée alimentée par `@solana/qr-code-styling` — aucun package de
 code QR supplémentaire n'est nécessaire.
+
+Les exemples de cette page qui utilisent `await` au niveau supérieur doivent être exécutés en tant que modules ES. Consultez
+[Utiliser les modules ES](/developers/docs/tools/solana-pay/quickstart/installation#use-es-modules).
 
 ## Génération de code QR de base
 
@@ -63,7 +64,7 @@ import { address } from "@solana/kit";
 import { createMerchantClient } from "@solana/pay";
 
 const merchant = createMerchantClient({
-  rpcUrl: "https://api.mainnet-beta.solana.com"
+  rpcUrl: "https://api.mainnet.solana.com"
 });
 
 const recipient = address("FvJ8k8HhXp4a3zQyFMZd4FvEqcYdYE7gSZWxrEBRfBsB");
@@ -163,7 +164,7 @@ function PaymentQRWithStatus({ recipient, amount, label }) {
 
       // Start monitoring
       const merchant = createMerchantClient({
-        rpcUrl: "https://api.mainnet-beta.solana.com"
+        rpcUrl: "https://api.mainnet.solana.com"
       });
 
       interval = setInterval(async () => {
@@ -298,7 +299,7 @@ class POSTerminal {
 // Usage
 const pos = new POSTerminal(
   "FvJ8k8HhXp4a3zQyFMZd4FvEqcYdYE7gSZWxrEBRfBsB",
-  "https://api.mainnet-beta.solana.com"
+  "https://api.mainnet.solana.com"
 );
 
 const { qr, reference, total } = await pos.createOrder(
@@ -387,7 +388,7 @@ function AccessiblePaymentQR({ paymentUrl, amount, label }) {
           value={paymentUrl.toString()}
           readOnly
           className="w-full mt-1 p-2 border rounded text-xs"
-          onClick={(e) => e.target.select()}
+          onClick={(e) => e.currentTarget.select()}
         />
       </details>
     </div>

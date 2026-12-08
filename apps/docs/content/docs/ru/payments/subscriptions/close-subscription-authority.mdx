@@ -1,24 +1,28 @@
 ---
-title: Закрытие полномочий подписки
-description: Руководство по закрытию аккаунта полномочий подписки пользователя.
+title: Закрытие Subscription Authority
+sidebarTitle: "Закрытие Subscription Authority"
+description: Руководство по закрытию аккаунта Subscription Authority пользователя.
 ---
 
-Полномочия подписки — это PDA, который программа использует в качестве делегата
-SPL Token для аккаунта токенов пользователя. Закрывайте его, когда у
-пользователя больше нет активных фиксированных делегирований, повторяющихся
-делегирований или делегирований подписки для этого минта.
+Subscription Authority — это PDA, который программа использует как делегата SPL Token
+для token account пользователя. Закройте его, когда у пользователя больше нет активных
+фиксированных, периодических или подписочных делегирований для этого
+mint.
 
-Закрытие аккаунта возвращает его ренту спонсору лампортов аккаунта и отзывает
-одобрение делегата токенов, принадлежащее программе. Спонсором обычно является
-пользователь, но это может быть любой плательщик, который профинансировал
-аккаунт полномочий подписки. Если какое-либо активное делегирование все еще
-зависит от полномочий, сначала закройте эти делегирования.
+При закрытии rent аккаунта возвращается тому, кто его профинансировал (пользователю или любому плательщику,
+оплатившему его создание). Сначала закройте все активные делегирования.
 
-## Закрытие полномочий
+Закрытие **не** снимает одобрение делегата SPL Token. После удаления PDA
+одобрение становится бездействующим, но остаётся на token account, пока не будет отозвано — см.
+[Отзыв одобрения делегата](#revoke-the-delegate-approval).
 
-<Tabs items={["TypeScript", "Rust"]}>
-  <Tab value="TypeScript">
+Чтобы запустить эти фрагменты кода в локальной сети, сначала
+[настройте локальное окружение](/developers/docs/payments/subscriptions/overview#set-up-a-local-environment).
 
+## Закрытие Authority
+
+<Tabs>
+  <Tab title="TypeScript">
     ```ts
     import { address, createClient } from '@solana/kit';
     import { solanaLocalRpc } from '@solana/kit-plugin-rpc';
@@ -51,8 +55,7 @@ SPL Token для аккаунта токенов пользователя. За�
 
   </Tab>
 
-  <Tab value="Rust">
-
+  <Tab title="Rust">
     ```rust
     use solana_address::{address, Address};
     use solana_instruction::AccountMeta;
@@ -78,13 +81,80 @@ SPL Token для аккаунта токенов пользователя. За�
   </Tab>
 </Tabs>
 
+## Отзыв одобрения делегата
+
+`RevokeSubscriptionAuthority` снимает одобрение делегата с token account
+пользователя, вызывая `Revoke` из token program с подписью пользователя. Если
+Subscription Authority всё ещё открыт, инструкция также закрывает его и возвращает rent
+(передайте `receiver`, если его профинансировал спонсор). Это определяет порядок:
+
+- Чтобы завершить всё, сначала отправьте `CloseSubscriptionAuthority`, а затем
+  `RevokeSubscriptionAuthority` — в отдельных транзакциях или в одной
+  транзакции в таком порядке.
+- Отправка только `RevokeSubscriptionAuthority` также закрывает Subscription
+  Authority. Делайте так, только если у пользователя нет активных делегирований или
+  подписок для этого mint: после закрытия они перестанут работать.
+- Никогда не отправляйте `CloseSubscriptionAuthority` после `RevokeSubscriptionAuthority`.
+  Аккаунт уже закрыт, поэтому закрытие завершится ошибкой неверного
+  владельца аккаунта.
+
+Передайте token program, которой принадлежит mint: `TOKEN_PROGRAM_ADDRESS` для mint
+SPL Token или `TOKEN_2022_PROGRAM_ADDRESS` (из `@solana-program/token-2022`) для
+mint Token-2022.
+
+<Tabs>
+  <Tab title="TypeScript">
+    ```ts
+    import { TOKEN_PROGRAM_ADDRESS } from '@solana-program/token';
+
+    await client.subscriptions.instructions
+      .revokeSubscriptionAuthority({
+        user: userSigner,
+        tokenMint,
+        tokenProgram: TOKEN_PROGRAM_ADDRESS,
+      })
+      .sendTransaction();
+    ```
+
+  </Tab>
+
+  <Tab title="Rust">
+    ```rust
+    use solana_address::{address, Address};
+    use subscriptions::{generated::instructions::*, SUBSCRIPTIONS_ID};
+
+    const TOKEN_PROGRAM_ID: Address = address!("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
+
+    let user: Address = address!("USER_WALLET_ADDRESS_HERE");
+    let user_ata: Address = address!("USER_TOKEN_ACCOUNT_ADDRESS_HERE");
+    let token_mint: Address = address!("TOKEN_MINT_ADDRESS_HERE");
+
+    let (subscription_authority, _) = Address::find_program_address(
+        &[b"SubscriptionAuthority", user.as_ref(), token_mint.as_ref()],
+        &SUBSCRIPTIONS_ID,
+    );
+
+    let revoke_ix = RevokeSubscriptionAuthorityBuilder::new()
+        .user(user)
+        .user_ata(user_ata)
+        .token_mint(token_mint)
+        .token_program(TOKEN_PROGRAM_ID)
+        .subscription_authority(subscription_authority)
+        .instruction();
+    ```
+
+  </Tab>
+</Tabs>
+
 ## Примечания
 
-- Пользователь подписывает транзакцию закрытия.
-- Если спонсор профинансировал полномочия подписки, передайте этот аккаунт
-  спонсора как `receiver`, чтобы рента вернулась зарегистрированному
-  плательщику.
-- Закройте PDA фиксированных, повторяющихся и подписных делегирований перед
-  закрытием полномочий подписки.
-- Если пользователь создаст новое делегирование позже, инициализируйте новые
-  полномочия подписки для того же минта.
+- Транзакцию закрытия подписывает пользователь.
+- Если Subscription Authority профинансировал спонсор, передайте аккаунт этого спонсора как
+  `receiver`, чтобы rent вернулся записанному плательщику.
+- Закройте PDA фиксированных, периодических и подписочных делегирований до закрытия
+  Subscription Authority.
+- Если пользователь позже создаст новое делегирование, инициализируйте новый Subscription
+  Authority для того же mint.
+- Закрытие не снимает одобрение делегата токена. Отправьте
+  `RevokeSubscriptionAuthority` после закрытия, чтобы удалить его с token account
+  пользователя.

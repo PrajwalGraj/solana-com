@@ -1,54 +1,51 @@
 ---
 title: Ausgabeberechtigungen
+sidebarTitle: "Ausgabeberechtigungen"
 description:
-  Delegieren Sie Token-Ausgaben an Dritte für automatisierte und treuhänderische
-  Zahlungen
+  Token-Ausgaben an Dritte delegieren – für automatisierte und treuhänderische Zahlungen
 ---
 
-Solanas Token-Programme unterstützen **Delegation** – die Gewährung einer
-Berechtigung an ein anderes Konto, Token von Ihrem Token-Konto bis zu einem
-festgelegten Limit zu übertragen. Dies ermöglicht Anwendungsfälle wie
-automatisierte Zahlungen, Treuhanddienste und Zahlungsabwicklung durch Dritte,
-ohne die Verwahrung Ihrer Mittel aufzugeben.
+Die Token Programs von Solana unterstützen **Delegation** – also die Möglichkeit, anderen Konten die
+Berechtigung zu erteilen, Tokens von deinem token account bis zu einem festgelegten Limit zu übertragen.
+Dadurch sind Anwendungsfälle wie automatisierte Zahlungen, Treuhanddienste und die Zahlungsabwicklung
+durch Dritte möglich, ohne die Verwahrung deiner Gelder abzugeben.
 
-## Wie Delegation funktioniert
+## So funktioniert die Delegation
 
-Wenn Sie einen Delegierten genehmigen, autorisieren Sie ein bestimmtes Konto,
-Token in Ihrem Namen zu übertragen:
+Wenn du einen Delegate genehmigst, autorisierst du ihn, in deinem Namen
+Tokens zu übertragen:
 
-- **Eigentümer behält Verwahrung**: Sie besitzen weiterhin die Token und können
-  diese jederzeit übertragen oder widerrufen
-- **Begrenzte Ausgaben**: Der Delegierte kann nur bis zum genehmigten Betrag
-  übertragen
-- **Ein Delegierter pro Konto**: Jedes Token-Konto kann nur einen aktiven
-  Delegierten haben
-- **Neue Genehmigung ersetzt alte**: Die Genehmigung eines neuen Delegierten
-  widerruft automatisch den vorherigen
+- **Eigentümer behält die Verwahrung**: Die Tokens gehören weiterhin dir, und du kannst sie
+  jederzeit übertragen oder die Genehmigung widerrufen
+- **Begrenzte Ausgaben**: Der Delegate kann nur bis zum genehmigten Betrag übertragen
+- **Nur ein Delegate pro token account**: Jeder token account kann nur einen aktiven
+  Delegate haben
+- **Neue Genehmigung ersetzt die alte**: Die Genehmigung eines neuen Delegate widerruft
+  automatisch den vorherigen
 
-<Callout type="info">
-  Delegation ist nicht-verwahrend. Der Delegierte kann Token bis zum Limit
-  ausgeben, kann aber nicht auf das Konto zugreifen oder es über den genehmigten
-  Betrag hinaus leeren. Der Eigentümer kann jederzeit widerrufen.
-</Callout>
+<Info>
+  Die Delegation ist nicht-verwahrend (non-custodial). Der Delegate kann Tokens bis zum Limit ausgeben,
+  aber über den genehmigten Betrag hinaus nicht auf dein Guthaben zugreifen oder es abziehen. Der Eigentümer
+  kann die Genehmigung jederzeit widerrufen.
+</Info>
 
 ## Geschäftliche Anwendungsfälle
 
-| Anwendungsfall                       | Wie Delegation hilft                                                                   |
-| ------------------------------------ | -------------------------------------------------------------------------------------- |
-| **Zahlungsabwickler**                | Händler gewährt Abwickler Berechtigung zur Abwicklung von Transaktionen                |
-| **Automatisierte Gehaltsabrechnung** | Treasury genehmigt Gehaltsabrechnungsdienst zur Auszahlung von Gehältern               |
-| **Treuhanddienste**                  | Käufer delegiert an Treuhänder für bedingte Freigabe                                   |
-| **Handelsplattformen**               | Benutzer genehmigt Börse zur Ausführung von Trades in seinem Namen                     |
-| **Kartenausgabe**                    | Benutzer genehmigt Kartenaussteller zur Belastung von Einkäufen auf seinem Token-Konto |
+| Anwendungsfall               | Wie die Delegation hilft                                                 |
+| ---------------------- | -------------------------------------------------------------------- |
+| **Zahlungsdienstleister** | Der Händler erteilt dem Dienstleister die Berechtigung, Transaktionen abzuwickeln          |
+| **Automatisierte Gehaltsabrechnung**  | Die Treasury genehmigt den Gehaltsabrechnungsdienst zur Auszahlung von Gehältern               |
+| **Treuhanddienste**    | Der Käufer delegiert an einen Treuhänder für die bedingte Freigabe              |
+| **Handelsplattformen**  | Der Nutzer genehmigt die Börse, Trades in seinem Namen auszuführen             |
+| **Kartenausgabe**      | Der Nutzer genehmigt den Kartenaussteller, Käufe seinem token account zu belasten |
 
-## Genehmigung eines Delegierten
+## Einen Delegate genehmigen
 
-Einem anderen Konten die Berechtigung erteilen, Token von Ihrem Konten
-auszugeben:
+Erlaube anderen Konten, Tokens von deinem Guthaben auszugeben:
 
-<CodeTabs storage="kit-cli">
+<CodeGroup>
 
-```ts !! title="Kit"
+```ts Kit
 import { getApproveCheckedInstruction } from "@solana-program/token";
 
 // Approve delegate to spend up to 1,000 USDC (6 decimals)
@@ -62,33 +59,48 @@ const approveInstruction = getApproveCheckedInstruction({
 });
 ```
 
-```bash !! title="CLI"
+```bash CLI
 spl-token approve <TOKEN_ACCOUNT> <AMOUNT> <DELEGATE_ADDRESS>
 # Example: Approve 1000 USDC to a delegate
 spl-token approve 7v45Foih... 1000 DeLe9ate...
 ```
 
-</CodeTabs>
+</CodeGroup>
 
 **Parameter:**
 
-- `source`: Das Token-Konten, das die Berechtigung erteilt
-- `delegate`: Das Konten, das die Ausgabeberechtigung erhält
-- `owner`: Aktueller Eigentümer des Token-Kontens (muss die Transaktion
-  signieren)
-- `amount`: Maximale Anzahl an Token, die der Delegierte übertragen kann
-- `decimals`: Token-Dezimalstellen zur Validierung (verhindert Dezimalfehler)
+- `source`: Der token account, der die Berechtigung erteilt
+- `delegate`: Der Delegate, der die Ausgabeberechtigung erhält
+- `owner`: Aktueller Eigentümer des token account (muss die Transaktion signieren)
+- `amount`: Maximale Anzahl an Tokens, die der Delegate übertragen kann
+- `decimals`: Token-Dezimalstellen zur Überprüfung (verhindert Dezimalfehler)
 
 ### Demo
 
-<CodeTabs flags="r">
+Um die Demos auf dieser Seite auszuführen, erstelle ein Projekt und installiere die zugehörigen Pakete.
+`"type": "module"` ermöglicht es den Demos, `await` auf oberster Ebene zu verwenden:
 
-```ts !! title="Approve Delegate"
-// !collapse(1:15) collapsed
+```bash
+npm init -y && npm pkg set type=module
+npm install @solana/kit @solana/kit-plugin-rpc @solana/kit-plugin-signer @solana-program/system @solana-program/token-2022
+npm install --save-dev tsx
+```
+
+Starte in einem zweiten Terminal mit der
+[Surfpool CLI](/developers/docs/tools/surfpool/toolchain/getting-started) ein lokales Netzwerk auf `127.0.0.1:8899` und lasse es laufen:
+
+```bash
+surfpool start
+```
+
+Speichere eine Demo als `demo.ts` und führe sie mit `npx tsx demo.ts` aus.
+
+```ts title="Approve Delegate" highlight={36-43,46} expandable
 // Click ">" icon on left to expand demo imports
-import { createClient, lamports } from "@solana/client";
-import { generateKeypair } from "@solana/client/server";
-import type { ServerKeypair } from "@solana/client/server";
+import { createClient, generateKeyPairSigner, lamports } from "@solana/kit";
+import type { KeyPairSigner } from "@solana/kit";
+import { signer } from "@solana/kit-plugin-signer";
+import { solanaLocalRpc } from "@solana/kit-plugin-rpc";
 import { getCreateAccountInstruction } from "@solana-program/system";
 import {
   getCreateAssociatedTokenInstructionAsync,
@@ -102,8 +114,8 @@ import {
 } from "@solana-program/token-2022";
 
 // Generate keypairs for sender and delegate
-const sender = (await generateKeypair()).signer;
-const delegate = (await generateKeypair()).signer;
+const sender = await generateKeyPairSigner();
+const delegate = await generateKeyPairSigner();
 
 console.log("Sender Address:", sender.address);
 console.log("Delegate Address:", delegate.address);
@@ -119,7 +131,6 @@ console.log("Sender ATA:", senderAta);
 // =============================================================================
 
 // Create instruction to approve delegate
-// !mark(1:8)
 const approveInstruction = getApproveCheckedInstruction({
   source: senderAta,
   mint: mint.address,
@@ -130,27 +141,22 @@ const approveInstruction = getApproveCheckedInstruction({
 });
 
 // Send approve transaction
-// !mark(1:4)
-const signature = await client.transaction.prepareAndSend({
-  authority: sender,
-  instructions: [approveInstruction]
-});
+const result = await client.sendTransaction([approveInstruction]);
 
 console.log("\n=== Approve Delegate ===");
-console.log("Transaction Signature:", signature);
+console.log("Transaction Signature:", result.context.signature);
 
 // Fetch token account data to show delegate is set
-const tokenData = await fetchToken(client.runtime.rpc, senderAta);
+const tokenData = await fetchToken(client.rpc, senderAta);
 console.log("\nSender Token Account Data:", tokenData.data);
 
 // =============================================================================
 // Demo Setup Helper Function
 // =============================================================================
-// !collapse(1:1000) collapsed
 
 /**
  * Sets up for a delegate demo:
- * - Creates @solana/client instance
+ * - Creates a @solana/kit client
  * - Airdrops SOL to sender for transaction fees
  * - Generates mint keypair and creates/initializes mint account
  * - Creates associated token account for sender
@@ -159,28 +165,21 @@ console.log("\nSender Token Account Data:", tokenData.data);
  * @param sender - The sender's keypair (will be funded and used as mint authority)
  * @returns Returns client instance, mint, and ATA address
  */
-async function demoSetup(sender: ServerKeypair["signer"]) {
-  // Create @solana/client instance pointing to local validator
-  const client = createClient({
-    endpoint: "http://localhost:8899",
-    websocketEndpoint: "ws://localhost:8900",
-    commitment: "confirmed",
-    logger: () => {} // Disable all logs
-  });
+async function demoSetup(sender: KeyPairSigner) {
+  // Create a @solana/kit client connected to the local validator
+  const client = await createClient().use(signer(sender)).use(solanaLocalRpc());
 
   // Fund sender with SOL for transaction fees
-  await client.actions.requestAirdrop(sender.address, lamports(1_000_000_000n));
+  await client.airdrop(sender.address, lamports(1_000_000_000n));
 
   // Generate keypair to use as address of mint
-  const mint = (await generateKeypair()).signer;
+  const mint = await generateKeyPairSigner();
 
   // Get default mint account size (in bytes), no extensions enabled
   const space = BigInt(getMintSize());
 
   // Get minimum balance for rent exemption
-  const rent = await client.runtime.rpc
-    .getMinimumBalanceForRentExemption(space)
-    .send();
+  const rent = await client.rpc.getMinimumBalanceForRentExemption(space).send();
 
   // Instruction to create new account for mint (token program)
   // Invokes the system program
@@ -212,18 +211,19 @@ async function demoSetup(sender: ServerKeypair["signer"]) {
     await getCreateAssociatedTokenInstructionAsync({
       payer: sender,
       mint: mint.address,
-      owner: sender.address
+      owner: sender.address,
+      tokenProgram: TOKEN_2022_PROGRAM_ADDRESS
     });
 
   // Create instruction to mint initial tokens to sender
   const mintToInstruction = getMintToInstruction({
     mint: mint.address,
     token: senderAta,
-    mintAuthority: sender.address,
+    mintAuthority: sender,
     amount: 2_000_000n // Mint 2.00 tokens (2,000,000 base units with 6 decimals)
   });
 
-  // Combine all instructions and send using @solana/client transaction helper
+  // Combine all instructions and send with the kit client
   const setupInstructions = [
     createAccountInstruction, // Create mint account
     initializeMintInstruction, // Initialize mint
@@ -231,11 +231,8 @@ async function demoSetup(sender: ServerKeypair["signer"]) {
     mintToInstruction // Mint tokens to sender
   ];
 
-  // Prepare and send transaction using @solana/client
-  await client.transaction.prepareAndSend({
-    authority: sender,
-    instructions: setupInstructions
-  });
+  // Send the setup transaction with the kit client
+  await client.sendTransaction(setupInstructions);
 
   return {
     client,
@@ -245,15 +242,13 @@ async function demoSetup(sender: ServerKeypair["signer"]) {
 }
 ```
 
-</CodeTabs>
+## Einen Delegate widerrufen
 
-## Delegierten widerrufen
+Entferne alle Ausgabeberechtigungen des aktuellen Delegate:
 
-Alle Ausgabeberechtigungen vom aktuellen Delegierten entfernen:
+<CodeGroup>
 
-<CodeTabs storage="kit-cli">
-
-```ts !! title="Kit"
+```ts Kit
 import { getRevokeInstruction } from "@solana-program/token";
 
 const revokeInstruction = getRevokeInstruction({
@@ -262,28 +257,25 @@ const revokeInstruction = getRevokeInstruction({
 });
 ```
 
-```bash !! title="CLI"
+```bash CLI
 spl-token revoke <TOKEN_ACCOUNT>
 ```
 
-</CodeTabs>
+</CodeGroup>
 
-<Callout type="caution">
-  Revoke entfernt **alle** Delegiertenberechtigungen – es gibt keinen teilweisen
-  Widerruf. Wenn Sie das Limit reduzieren möchten, genehmigen Sie denselben
-  Delegierten mit einem niedrigeren Betrag.
-</Callout>
+<Danger>
+  Der Widerruf entfernt **alle** Delegate-Berechtigungen – einen teilweisen Widerruf gibt es nicht. Wenn du
+  das Limit verringern möchtest, genehmige denselben Delegate mit einem niedrigeren Betrag.
+</Danger>
 
 ### Demo
 
-<CodeTabs flags="r">
-
-```ts !! title="Revoke Delegate"
-// !collapse(1:16) collapsed
+```ts title="Revoke Delegate" highlight={37-44,47,61-64,67} expandable
 // Click ">" icon on left to expand demo imports
-import { createClient, lamports } from "@solana/client";
-import { generateKeypair } from "@solana/client/server";
-import type { ServerKeypair } from "@solana/client/server";
+import { createClient, generateKeyPairSigner, lamports } from "@solana/kit";
+import type { KeyPairSigner } from "@solana/kit";
+import { signer } from "@solana/kit-plugin-signer";
+import { solanaLocalRpc } from "@solana/kit-plugin-rpc";
 import { getCreateAccountInstruction } from "@solana-program/system";
 import {
   getCreateAssociatedTokenInstructionAsync,
@@ -298,8 +290,8 @@ import {
 } from "@solana-program/token-2022";
 
 // Generate keypairs for sender and delegate
-const sender = (await generateKeypair()).signer;
-const delegate = (await generateKeypair()).signer;
+const sender = await generateKeyPairSigner();
+const delegate = await generateKeyPairSigner();
 
 console.log("Sender Address:", sender.address);
 console.log("Delegate Address:", delegate.address);
@@ -315,7 +307,6 @@ console.log("Sender ATA:", senderAta);
 // =============================================================================
 
 // Create instruction to approve delegate
-// !mark(1:8)
 const approveInstruction = getApproveCheckedInstruction({
   source: senderAta,
   mint: mint.address,
@@ -326,17 +317,13 @@ const approveInstruction = getApproveCheckedInstruction({
 });
 
 // Send approve transaction
-// !mark(1:5)
-const approveSignature = await client.transaction.prepareAndSend({
-  authority: sender,
-  instructions: [approveInstruction]
-});
+const approveResult = await client.sendTransaction([approveInstruction]);
 
 console.log("\n=== Transaction 1: Approve Delegate ===");
-console.log("Transaction Signature:", approveSignature);
+console.log("Transaction Signature:", approveResult.context.signature);
 
 // Fetch token account data to show delegate is set
-const tokenDataAfterApprove = await fetchToken(client.runtime.rpc, senderAta);
+const tokenDataAfterApprove = await fetchToken(client.rpc, senderAta);
 console.log("\nSender Token Account Data:", tokenDataAfterApprove.data);
 
 // =============================================================================
@@ -344,34 +331,28 @@ console.log("\nSender Token Account Data:", tokenDataAfterApprove.data);
 // =============================================================================
 
 // Create instruction to revoke delegate
-// !mark(1:4)
 const revokeInstruction = getRevokeInstruction({
   source: senderAta,
   owner: sender
 });
 
 // Send revoke transaction
-// !mark(1:5)
-const revokeSignature = await client.transaction.prepareAndSend({
-  authority: sender,
-  instructions: [revokeInstruction]
-});
+const revokeResult = await client.sendTransaction([revokeInstruction]);
 
 console.log("\n=== Transaction 2: Revoke Delegate ===");
-console.log("Transaction Signature:", revokeSignature);
+console.log("Transaction Signature:", revokeResult.context.signature);
 
 // Fetch token account data to show delegate is revoked
-const tokenDataAfterRevoke = await fetchToken(client.runtime.rpc, senderAta);
+const tokenDataAfterRevoke = await fetchToken(client.rpc, senderAta);
 console.log("\nSender Token Account Data:", tokenDataAfterRevoke.data);
 
 // =============================================================================
 // Demo Setup Helper Function
 // =============================================================================
-// !collapse(1:1000) collapsed
 
 /**
  * Sets up for a delegate demo:
- * - Creates @solana/client instance
+ * - Creates a @solana/kit client
  * - Airdrops SOL to sender for transaction fees
  * - Generates mint keypair and creates/initializes mint account
  * - Creates associated token account for sender
@@ -380,28 +361,21 @@ console.log("\nSender Token Account Data:", tokenDataAfterRevoke.data);
  * @param sender - The sender's keypair (will be funded and used as mint authority)
  * @returns Returns client instance, mint, and ATA address
  */
-async function demoSetup(sender: ServerKeypair["signer"]) {
-  // Create @solana/client instance pointing to local validator
-  const client = createClient({
-    endpoint: "http://localhost:8899",
-    websocketEndpoint: "ws://localhost:8900",
-    commitment: "confirmed",
-    logger: () => {} // Disable all logs
-  });
+async function demoSetup(sender: KeyPairSigner) {
+  // Create a @solana/kit client connected to the local validator
+  const client = await createClient().use(signer(sender)).use(solanaLocalRpc());
 
   // Fund sender with SOL for transaction fees
-  await client.actions.requestAirdrop(sender.address, lamports(1_000_000_000n));
+  await client.airdrop(sender.address, lamports(1_000_000_000n));
 
   // Generate keypair to use as address of mint
-  const mint = (await generateKeypair()).signer;
+  const mint = await generateKeyPairSigner();
 
   // Get default mint account size (in bytes), no extensions enabled
   const space = BigInt(getMintSize());
 
   // Get minimum balance for rent exemption
-  const rent = await client.runtime.rpc
-    .getMinimumBalanceForRentExemption(space)
-    .send();
+  const rent = await client.rpc.getMinimumBalanceForRentExemption(space).send();
 
   // Instruction to create new account for mint (token program)
   // Invokes the system program
@@ -433,18 +407,19 @@ async function demoSetup(sender: ServerKeypair["signer"]) {
     await getCreateAssociatedTokenInstructionAsync({
       payer: sender,
       mint: mint.address,
-      owner: sender.address
+      owner: sender.address,
+      tokenProgram: TOKEN_2022_PROGRAM_ADDRESS
     });
 
   // Create instruction to mint initial tokens to sender
   const mintToInstruction = getMintToInstruction({
     mint: mint.address,
     token: senderAta,
-    mintAuthority: sender.address,
+    mintAuthority: sender,
     amount: 2_000_000n // Mint 2.00 tokens (2,000,000 base units with 6 decimals)
   });
 
-  // Combine all instructions and send using @solana/client transaction helper
+  // Combine all instructions and send with the kit client
   const setupInstructions = [
     createAccountInstruction, // Create mint account
     initializeMintInstruction, // Initialize mint
@@ -452,11 +427,8 @@ async function demoSetup(sender: ServerKeypair["signer"]) {
     mintToInstruction // Mint tokens to sender
   ];
 
-  // Prepare and send transaction using @solana/client
-  await client.transaction.prepareAndSend({
-    authority: sender,
-    instructions: setupInstructions
-  });
+  // Send the setup transaction with the kit client
+  await client.sendTransaction(setupInstructions);
 
   return {
     client,
@@ -466,12 +438,10 @@ async function demoSetup(sender: ServerKeypair["signer"]) {
 }
 ```
 
-</CodeTabs>
+## Als Delegate übertragen
 
-## Übertragung als Delegierter
-
-Wenn Sie als Delegierter agieren, verwenden Sie eine Standard-Übertragung,
-signieren jedoch mit dem Delegierten-Keypair anstelle des Eigentümers:
+Wenn du als Delegate handelst, verwende eine Standardübertragung, signiere aber mit dem
+keypair des Delegate statt mit dem des Eigentümers:
 
 ```ts title="Transfer as Delegate"
 import { getTransferCheckedInstruction } from "@solana-program/token";
@@ -486,24 +456,22 @@ const transferInstruction = getTransferCheckedInstruction({
 });
 ```
 
-Die Übertragung ist erfolgreich, wenn:
+Die Übertragung ist erfolgreich, wenn Folgendes zutrifft:
 
-- Das Quellkonto über ausreichendes Guthaben verfügt
-- Der Delegierte die Transaktion signiert
+- Der Quell-token account verfügt über ausreichend Guthaben
+- Der Delegate signiert die Transaktion
 
-Jede Übertragung reduziert die verbleibende Zulage. Wenn die Zulage null
-erreicht, kann der Delegierte keine Token mehr übertragen.
+Jede Übertragung verringert das verbleibende Kontingent. Sobald das Kontingent null erreicht,
+kann der Delegate keine Tokens mehr übertragen.
 
 ### Demo
 
-<CodeTabs flags="r">
-
-```ts !! title="Transfer as Delegate"
-// !collapse(1:16) collapsed
+```ts title="Transfer as Delegate" highlight={44-51,77} expandable
 // Click ">" icon on left to expand demo imports
-import { createClient, lamports } from "@solana/client";
-import { generateKeypair } from "@solana/client/server";
-import type { ServerKeypair } from "@solana/client/server";
+import { createClient, generateKeyPairSigner, lamports } from "@solana/kit";
+import type { KeyPairSigner } from "@solana/kit";
+import { payer } from "@solana/kit-plugin-signer";
+import { solanaLocalRpc } from "@solana/kit-plugin-rpc";
 import { getCreateAccountInstruction } from "@solana-program/system";
 import {
   getCreateAssociatedTokenInstructionAsync,
@@ -518,9 +486,9 @@ import {
 } from "@solana-program/token-2022";
 
 // Generate keypairs for sender, delegate, and recipient
-const sender = (await generateKeypair()).signer;
-const delegate = (await generateKeypair()).signer;
-const recipient = (await generateKeypair()).signer;
+const sender = await generateKeyPairSigner();
+const delegate = await generateKeyPairSigner();
+const recipient = await generateKeyPairSigner();
 
 console.log("Sender Address:", sender.address);
 console.log("Delegate Address:", delegate.address);
@@ -542,7 +510,6 @@ console.log("Recipient ATA:", recipientAta);
 // =============================================================================
 
 // Create instruction to approve delegate
-// !mark(1:8)
 const approveInstruction = getApproveCheckedInstruction({
   source: senderAta,
   mint: mint.address,
@@ -553,20 +520,17 @@ const approveInstruction = getApproveCheckedInstruction({
 });
 
 // Send approve transaction
-const approveSignature = await client.transaction.prepareAndSend({
-  authority: sender,
-  instructions: [approveInstruction]
-});
+const approveResult = await client.sendTransaction([approveInstruction]);
 
 console.log("\n=== Transaction 1: Approve Delegate ===");
 console.log("Delegate Address:", delegate.address);
-console.log("Transaction Signature:", approveSignature);
+console.log("Transaction Signature:", approveResult.context.signature);
 
 // =============================================================================
 // Fetch Token Account Data to Demonstrate Delegate is Set
 // =============================================================================
 
-const tokenAccountData = await fetchToken(client.runtime.rpc, senderAta);
+const tokenAccountData = await fetchToken(client.rpc, senderAta);
 console.log("\nSender Token Account Data:", tokenAccountData.data);
 
 // =============================================================================
@@ -579,80 +543,66 @@ const transferInstruction = getTransferCheckedInstruction({
   source: senderAta,
   mint: mint.address,
   destination: recipientAta,
-  // !mark
   authority: delegate, // Delegate signs this transaction
   amount: 500_000n, // 0.5 tokens with 6 decimals
   decimals: 6
 });
 
 // Send transfer transaction
-// Delegate pays for the transaction and authorizes the transfer (sender not needed)
-const transferSignature = await client.transaction.prepareAndSend({
-  // !mark
-  authority: delegate, // Delegate pays fee and signs
-  instructions: [transferInstruction]
-});
+// The delegate is the client payer, so it pays the fee and signs; the owner is not needed
+const transferResult = await client.sendTransaction([transferInstruction]);
 
 // =============================================================================
 // Fetch Final Token Account Balances
 // =============================================================================
 
-const finalSenderToken = await fetchToken(client.runtime.rpc, senderAta);
-const finalRecipientToken = await fetchToken(client.runtime.rpc, recipientAta);
+const finalSenderToken = await fetchToken(client.rpc, senderAta);
+const finalRecipientToken = await fetchToken(client.rpc, recipientAta);
 
 console.log("\n=== Transaction 2: Transfer Using Delegate ===");
-console.log("Transaction Signature:", transferSignature);
+console.log("Transaction Signature:", transferResult.context.signature);
 console.log("\nSender Token Account Data:", finalSenderToken.data);
 console.log("\nRecipient Token Account Data:", finalRecipientToken.data);
 
 // =============================================================================
 // Demo Setup Helper Function
 // =============================================================================
-// !collapse(1:1000) collapsed
 
 /**
  * Sets up for a delegate transfer demo:
- * - Creates @solana/client instance
+ * - Creates a @solana/kit client with the delegate as the fee payer
  * - Airdrops SOL to sender and delegate for transaction fees
  * - Generates mint keypair and creates/initializes mint account
  * - Creates associated token accounts for sender and recipient
  * - Mints initial tokens to sender
  *
  * @param sender - The sender's keypair (will be funded and used as mint authority)
- * @param delegate - The delegate's keypair (will be funded for transaction fees)
+ * @param delegate - The delegate's keypair (funded and used as the client fee payer)
  * @param recipient - The recipient's keypair
  * @returns Returns client instance, mint, and ATA addresses
  */
 async function demoSetup(
-  sender: ServerKeypair["signer"],
-  delegate: ServerKeypair["signer"],
-  recipient: ServerKeypair["signer"]
+  sender: KeyPairSigner,
+  delegate: KeyPairSigner,
+  recipient: KeyPairSigner
 ) {
-  // Create @solana/client instance pointing to local validator
-  const client = createClient({
-    endpoint: "http://localhost:8899",
-    websocketEndpoint: "ws://localhost:8900",
-    commitment: "confirmed",
-    logger: () => {} // Disable all logs
-  });
+  // Create a @solana/kit client with the delegate as the fee payer
+  const client = await createClient()
+    .use(payer(delegate))
+    .use(solanaLocalRpc());
 
   // Fund sender and delegate with SOL for transaction fees
-  await client.actions.requestAirdrop(sender.address, lamports(1_000_000_000n));
-  await client.actions.requestAirdrop(
-    delegate.address,
-    lamports(1_000_000_000n)
-  );
+  await client.airdrop(sender.address, lamports(1_000_000_000n));
+  await client.airdrop(delegate.address, lamports(1_000_000_000n));
 
   // Generate keypair to use as address of mint
-  const mint = (await generateKeypair()).signer;
+  const mint = await generateKeyPairSigner();
 
   // Get default mint account size (in bytes), no extensions enabled
   const space = BigInt(getMintSize());
 
   // Get minimum balance for rent exemption
-  const rent = await client.runtime.rpc
-    .getMinimumBalanceForRentExemption(space)
-    .send();
+  const rent = await client.rpc.getMinimumBalanceForRentExemption(space).send();
 
   // Instruction to create new account for mint (token program)
   // Invokes the system program
@@ -691,7 +641,8 @@ async function demoSetup(
     await getCreateAssociatedTokenInstructionAsync({
       payer: sender,
       mint: mint.address,
-      owner: sender.address
+      owner: sender.address,
+      tokenProgram: TOKEN_2022_PROGRAM_ADDRESS
     });
 
   // Create instruction for recipient's ATA
@@ -699,18 +650,19 @@ async function demoSetup(
     await getCreateAssociatedTokenInstructionAsync({
       payer: sender,
       mint: mint.address,
-      owner: recipient.address
+      owner: recipient.address,
+      tokenProgram: TOKEN_2022_PROGRAM_ADDRESS
     });
 
   // Create instruction to mint initial tokens to sender
   const mintToInstruction = getMintToInstruction({
     mint: mint.address,
     token: senderAta,
-    mintAuthority: sender.address,
+    mintAuthority: sender,
     amount: 2_000_000n // Mint 2.00 tokens (2,000,000 base units with 6 decimals)
   });
 
-  // Combine all instructions and send using @solana/client transaction helper
+  // Combine all instructions and send with the kit client
   const setupInstructions = [
     createAccountInstruction, // Create mint account
     initializeMintInstruction, // Initialize mint
@@ -719,11 +671,8 @@ async function demoSetup(
     mintToInstruction // Mint tokens to sender
   ];
 
-  // Prepare and send transaction using @solana/client
-  await client.transaction.prepareAndSend({
-    authority: sender,
-    instructions: setupInstructions
-  });
+  // Send the setup transaction with the kit client
+  await client.sendTransaction(setupInstructions);
 
   return {
     client,
@@ -734,45 +683,41 @@ async function demoSetup(
 }
 ```
 
-</CodeTabs>
+## Delegationsstatus prüfen
 
-## Überprüfung des Delegierungsstatus
+Frage einen token account ab, um den aktuellen Delegate und das verbleibende Kontingent zu sehen:
 
-Ein Token-Konten abfragen, um den aktuellen Delegierten und die verbleibende
-Zulage zu sehen:
+<CodeGroup>
 
-<CodeTabs storage="kit-cli">
-
-```ts !! title="Kit"
+```ts Kit
+import { isSome } from "@solana/kit";
 import { fetchToken } from "@solana-program/token";
 
 const tokenAccount = await fetchToken(rpc, tokenAccountAddress);
 
-if (tokenAccount.data.delegate) {
-  console.log("Delegate:", tokenAccount.data.delegate);
+// `delegate` is an Option: { __option: "Some", value } or { __option: "None" }
+if (isSome(tokenAccount.data.delegate)) {
+  console.log("Delegate:", tokenAccount.data.delegate.value);
   console.log("Remaining allowance:", tokenAccount.data.delegatedAmount);
 } else {
   console.log("No delegate set");
 }
 ```
 
-```bash !! title="CLI"
+```bash CLI
 spl-token display <TOKEN_ACCOUNT>
-# Look for "Delegate" and "Delegated Amount" fields
+# Look for "Delegate" and "Allowance" under "Delegation"
 ```
 
-</CodeTabs>
+</CodeGroup>
 
 ### Demo
 
-<CodeTabs flags="r">
-
-```ts !! title="Check Delegation Status"
-// !collapse(1:15) collapsed
+```ts title="Check Delegation Status" highlight={25,29} expandable
 // Click ">" icon on left to expand demo imports
-import { createClient, lamports } from "@solana/client";
-import { generateKeypair } from "@solana/client/server";
-import type { ServerKeypair } from "@solana/client/server";
+import { createClient, generateKeyPairSigner, lamports } from "@solana/kit";
+import { signer } from "@solana/kit-plugin-signer";
+import { solanaLocalRpc } from "@solana/kit-plugin-rpc";
 import { getCreateAccountInstruction } from "@solana-program/system";
 import {
   getCreateAssociatedTokenInstructionAsync,
@@ -793,26 +738,20 @@ const { client, ataWithDelegate, ataWithoutDelegate } = await demoSetup();
 // =============================================================================
 
 // Fetch token account with delegate
-// !mark
-const tokenWithDelegate = await fetchToken(client.runtime.rpc, ataWithDelegate);
+const tokenWithDelegate = await fetchToken(client.rpc, ataWithDelegate);
 console.log("Token Account with Delegate:", tokenWithDelegate);
 
 // Fetch token account without delegate
-// !mark
-const tokenWithoutDelegate = await fetchToken(
-  client.runtime.rpc,
-  ataWithoutDelegate
-);
+const tokenWithoutDelegate = await fetchToken(client.rpc, ataWithoutDelegate);
 console.log("\nToken Account without Delegate:", tokenWithoutDelegate);
 
 // =============================================================================
 // Demo Setup Helper Function
 // =============================================================================
-// !collapse(1:1000) collapsed
 
 /**
  * Sets up two token accounts for comparison:
- * - Creates @solana/client instance
+ * - Creates a @solana/kit client
  * - Airdrops SOL to owner for transaction fees
  * - Creates mint and two token accounts
  * - Approves delegate on one token account
@@ -821,31 +760,24 @@ console.log("\nToken Account without Delegate:", tokenWithoutDelegate);
  */
 async function demoSetup() {
   // Generate keypairs
-  const owner = (await generateKeypair()).signer;
-  const owner2 = (await generateKeypair()).signer;
-  const delegate = (await generateKeypair()).signer;
+  const owner = await generateKeyPairSigner();
+  const owner2 = await generateKeyPairSigner();
+  const delegate = await generateKeyPairSigner();
 
-  // Create @solana/client instance pointing to local validator
-  const client = createClient({
-    endpoint: "http://localhost:8899",
-    websocketEndpoint: "ws://localhost:8900",
-    commitment: "confirmed",
-    logger: () => {} // Disable all logs
-  });
+  // Create a @solana/kit client connected to the local validator
+  const client = await createClient().use(signer(owner)).use(solanaLocalRpc());
 
   // Fund owner with SOL for transaction fees
-  await client.actions.requestAirdrop(owner.address, lamports(1_000_000_000n));
+  await client.airdrop(owner.address, lamports(1_000_000_000n));
 
   // Generate keypair to use as address of mint
-  const mint = (await generateKeypair()).signer;
+  const mint = await generateKeyPairSigner();
 
   // Get default mint account size (in bytes), no extensions enabled
   const space = BigInt(getMintSize());
 
   // Get minimum balance for rent exemption
-  const rent = await client.runtime.rpc
-    .getMinimumBalanceForRentExemption(space)
-    .send();
+  const rent = await client.rpc.getMinimumBalanceForRentExemption(space).send();
 
   // Instruction to create new account for mint (token program)
   const createAccountInstruction = getCreateAccountInstruction({
@@ -880,27 +812,29 @@ async function demoSetup() {
   const createAta1Instruction = await getCreateAssociatedTokenInstructionAsync({
     payer: owner,
     mint: mint.address,
-    owner: owner.address
+    owner: owner.address,
+    tokenProgram: TOKEN_2022_PROGRAM_ADDRESS
   });
 
   const createAta2Instruction = await getCreateAssociatedTokenInstructionAsync({
     payer: owner,
     mint: mint.address,
-    owner: owner2.address
+    owner: owner2.address,
+    tokenProgram: TOKEN_2022_PROGRAM_ADDRESS
   });
 
   // Mint tokens to both ATAs
   const mintTo1Instruction = getMintToInstruction({
     mint: mint.address,
     token: ataWithDelegate,
-    mintAuthority: owner.address,
+    mintAuthority: owner,
     amount: 1_000_000n // 1.0 tokens
   });
 
   const mintTo2Instruction = getMintToInstruction({
     mint: mint.address,
     token: ataWithoutDelegate,
-    mintAuthority: owner.address,
+    mintAuthority: owner,
     amount: 1_000_000n // 1.0 tokens
   });
 
@@ -915,18 +849,15 @@ async function demoSetup() {
   });
 
   // Send setup transaction
-  await client.transaction.prepareAndSend({
-    authority: owner,
-    instructions: [
-      createAccountInstruction,
-      initializeMintInstruction,
-      createAta1Instruction,
-      createAta2Instruction,
-      mintTo1Instruction,
-      mintTo2Instruction,
-      approveInstruction
-    ]
-  });
+  await client.sendTransaction([
+    createAccountInstruction,
+    initializeMintInstruction,
+    createAta1Instruction,
+    createAta2Instruction,
+    mintTo1Instruction,
+    mintTo2Instruction,
+    approveInstruction
+  ]);
 
   return {
     client,
@@ -936,42 +867,38 @@ async function demoSetup() {
 }
 ```
 
-</CodeTabs>
+## Sicherheitsaspekte
 
-## Sicherheitsüberlegungen
+**Für Eigentümer von Konten:**
 
-**Für Konten-Inhaber:**
+- Genehmige nur vertrauenswürdige Delegates
+- Lege das minimal notwendige Ausgabelimit fest
+- Widerrufe Delegationen, wenn sie nicht mehr benötigt werden
+- Überwache deine Konten auf unerwartete Übertragungen
 
-- Genehmigen Sie nur vertrauenswürdige Delegierte
-- Legen Sie das minimal notwendige Ausgabenlimit fest
-- Widerrufen Sie Delegierungen, wenn sie nicht mehr benötigt werden
-- Überwachen Sie Ihre Konten auf unerwartete Überweisungen
+**Für Dienstanbieter (Delegates):**
 
-**Für Dienstleister (Delegierte):**
+- Kommuniziere das angeforderte Ausgabelimit klar an die Nutzer
+- Implementiere ein ordnungsgemäßes Schlüsselmanagement für deine Delegate-Konten
+- Verfolge den Verbrauch des Kontingents, um eine erneute Genehmigung anzufordern, bevor die Limits ausgeschöpft sind
 
-- Kommunizieren Sie das angeforderte Ausgabenlimit klar an die Nutzer
-- Implementieren Sie eine ordnungsgemäße Schlüsselverwaltung für Ihr
-  Delegiertenkonto
-- Verfolgen Sie den Verbrauch der Genehmigung, um eine erneute Genehmigung
-  anzufordern, bevor die Limits erschöpft sind
+## Delegation vs. Verwahrung
 
-## Delegierung vs. Verwahrung
+| Aspekt           | Delegation                 | Vollständige Verwahrung                     |
+| ---------------- | -------------------------- | -------------------------------- |
+| Token-Eigentum  | Nutzer behält es               | Nutzer überträgt es an den Verwahrer      |
+| Ausgabekontrolle | Auf den genehmigten Betrag begrenzt  | Voller Zugriff auf die übertragenen Gelder |
+| Widerruf       | Sofort, durch den Eigentümer          | Erfordert die Mitwirkung des Verwahrers   |
+| Risikoexposition    | Auf den genehmigten Betrag begrenzt | Gesamtes Guthaben                   |
+| Erforderliches Vertrauen   | Begrenzt                    | Hoch                             |
 
-| Aspekt                   | Delegierung                     | Vollständige Verwahrung                      |
-| ------------------------ | ------------------------------- | -------------------------------------------- |
-| Token-Eigentum           | Nutzer behält                   | Nutzer überträgt an Verwahrer                |
-| Ausgabenkontrolle        | Begrenzt auf genehmigten Betrag | Vollständiger Zugriff auf übertragene Mittel |
-| Widerruf                 | Sofort, durch Eigentümer        | Erfordert Kooperation des Verwahrers         |
-| Risikoexposition         | Begrenzt auf genehmigten Betrag | Gesamtes Guthaben                            |
-| Erforderliches Vertrauen | Begrenzt                        | Hoch                                         |
+Die Delegation bietet einen Mittelweg – sie ermöglicht automatisierte Zahlungen und begrenzt
+das Risiko auf den genehmigten Betrag.
 
-Delegierung bietet einen Mittelweg – sie ermöglicht automatisierte Zahlungen und
-begrenzt gleichzeitig die Risikoexposition auf den genehmigten Betrag.
+## Weiterführende Ressourcen
 
-## Verwandte Ressourcen
-
-| Ressource                                                | Beschreibung                                                                                |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| [Approve Delegate](/docs/tokens/basics/approve-delegate) | Wie Sie einem anderen Konten die Berechtigung erteilen, von Ihrem Token-Konten auszugeben.  |
-| [Revoke Delegate](/docs/tokens/basics/revoke-delegate)   | Wie Sie einen bestehenden Delegierten entfernen und seine Ausgabeberechtigungen widerrufen. |
-| [Transfer Token](/docs/tokens/basics/transfer-tokens)    | Wie Sie Token zwischen Token-Konten übertragen.                                             |
+| Ressource                                                 | Beschreibung                                                               |
+| -------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [Delegate genehmigen](/developers/docs/tokens/basics/approve-delegate) | So erteilst du anderen Konten die Berechtigung, von deinem token account auszugeben. |
+| [Delegate widerrufen](/developers/docs/tokens/basics/revoke-delegate)   | So entfernst du einen bestehenden Delegate und widerrufst seine Ausgabeberechtigungen.   |
+| [Token übertragen](/developers/docs/tokens/basics/transfer-tokens)    | So überträgst du Tokens zwischen token accounts.                            |

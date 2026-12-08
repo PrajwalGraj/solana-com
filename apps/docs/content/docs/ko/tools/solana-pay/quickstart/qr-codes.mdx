@@ -7,6 +7,9 @@ QR 코드는 웹 애플리케이션과 모바일 지갑 간의 격차를 해소�
 방법입니다. Solana Pay는 `@solana/qr-code-styling` 기반의 내장 `createQR` 함수를
 포함하고 있어 추가적인 QR 코드 패키지가 필요하지 않습니다.
 
+이 페이지에서 최상위 `await`를 사용하는 예제는 ES 모듈로 실행해야 합니다. 자세한 내용은
+[ES 모듈 사용하기](/developers/docs/tools/solana-pay/quickstart/installation#use-es-modules)를 참고하세요.
+
 ## 기본 QR 코드 생성
 
 ### QR 코드 생성 및 표시
@@ -59,7 +62,7 @@ import { address } from "@solana/kit";
 import { createMerchantClient } from "@solana/pay";
 
 const merchant = createMerchantClient({
-  rpcUrl: "https://api.mainnet-beta.solana.com"
+  rpcUrl: "https://api.mainnet.solana.com"
 });
 
 const recipient = address("FvJ8k8HhXp4a3zQyFMZd4FvEqcYdYE7gSZWxrEBRfBsB");
@@ -159,7 +162,7 @@ function PaymentQRWithStatus({ recipient, amount, label }) {
 
       // Start monitoring
       const merchant = createMerchantClient({
-        rpcUrl: "https://api.mainnet-beta.solana.com"
+        rpcUrl: "https://api.mainnet.solana.com"
       });
 
       interval = setInterval(async () => {
@@ -294,7 +297,7 @@ class POSTerminal {
 // Usage
 const pos = new POSTerminal(
   "FvJ8k8HhXp4a3zQyFMZd4FvEqcYdYE7gSZWxrEBRfBsB",
-  "https://api.mainnet-beta.solana.com"
+  "https://api.mainnet.solana.com"
 );
 
 const { qr, reference, total } = await pos.createOrder(
@@ -382,7 +385,7 @@ function AccessiblePaymentQR({ paymentUrl, amount, label }) {
           value={paymentUrl.toString()}
           readOnly
           className="w-full mt-1 p-2 border rounded text-xs"
-          onClick={(e) => e.target.select()}
+          onClick={(e) => e.currentTarget.select()}
         />
       </details>
     </div>

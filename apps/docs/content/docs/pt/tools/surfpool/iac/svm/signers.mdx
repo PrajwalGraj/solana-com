@@ -1,0 +1,130 @@
+---
+title: Signatários SVM
+description: Signatários para Solana e Blockchains Compatíveis com SVM
+---
+
+Esses signatários estão disponíveis ao usar o addon SVM para assinatura de
+transações.
+
+## secret_key
+
+O signatário `svm::secret_key` pode ser usado para assinar uma transação de
+forma síncrona utilizando uma chave secreta, mnemônico ou arquivo keypair.
+
+### Entradas
+
+| Name              | Required | Type   | Description                                             |
+| ----------------- | -------- | ------ | ------------------------------------------------------- |
+| `secret_key`      | optional | string | A chave secreta usada para assinar mensagens e transações   |
+| `mnemonic`        | optional | string | A frase mnemônica usada para gerar a chave secreta     |
+| `derivation_path` | optional | string | O caminho de derivação usado para gerar a chave secreta     |
+| `keypair_json`    | optional | string | Um caminho para um arquivo keypair.json contendo a chave secreta |
+
+### Saídas
+
+| Name         | Type   | Description                            |
+| ------------ | ------ | -------------------------------------- |
+| `public_key` | string | A chave pública da conta          |
+| `address`    | string | O endereço SVM (alias para public_key) |
+
+```hcl
+signer "deployer" "svm::secret_key" {
+    secret_key = input.secret_key
+}
+```
+
+Você também pode usar um mnemônico:
+
+```hcl
+signer "deployer" "svm::secret_key" {
+    mnemonic = input.mnemonic
+    derivation_path = "m/44'/501'/0'/0'"
+}
+```
+
+Ou um arquivo keypair:
+
+```hcl
+signer "deployer" "svm::secret_key" {
+    keypair_json = "~/.config/solana/id.json"
+}
+```
+
+---
+
+## web_wallet
+
+O signatário `svm::web_wallet` permitirá que um operador de Runbook assine a
+transação com o signatário de navegador de sua escolha.
+
+### Entradas
+
+| Name               | Required | Type   | Description                                             |
+| ------------------ | -------- | ------ | ------------------------------------------------------- |
+| `expected_address` | optional | string | O endereço SVM esperado para conexão (omita para permitir qualquer um) |
+
+### Saídas
+
+| Name         | Type   | Description                             |
+| ------------ | ------ | --------------------------------------- |
+| `address`    | string | O endereço da conta conectada    |
+| `public_key` | string | A chave pública da conta conectada |
+
+```hcl
+signer "alice" "svm::web_wallet" {
+    expected_address = "zbBjhHwuqyKMmz8ber5oUtJJ3ZV4B6ePmANfGyKzVGV"
+}
+```
+
+Este assinante solicitará ao utilizador na interface Web que:
+
+1. Conecte a sua carteira
+2. Forneça uma pubkey através de assinatura de mensagem
+3. Assine todas as transações que requeiram este assinante
+
+---
+
+## squads
+
+O assinante `svm::squads` pode ser usado para assinar transações com um cofre multisig Squads. Em vez de assinar diretamente, cria uma transação de cofre Squads e uma proposta para os membros do multisig aprovarem.
+
+### Entradas
+
+| Nome                          | Obrigatório | Tipo    | Descrição                                                                                                                                  |
+| ----------------------------- | -------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `multisig_account_public_key` | opcional | pubkey  | A conta multisig Squads (na página de definições da aplicação Squads), não o endereço do cofre. Defina esta opção ou `create_key`                      |
+| `create_key`                  | opcional | pubkey  | A chave de criação a partir da qual o endereço multisig foi derivado. Defina esta opção ou `multisig_account_public_key`                                              |
+| `vault_index`                 | opcional | inteiro | O índice do cofre a utilizar (predefinição: `0`)                                                                                                 |
+| `initiator`                   | obrigatório | assinante  | Uma referência a um construto de assinante que cria a transação de cofre e a proposta. Precisa da permissão `Initiate` no multisig Squads |
+| `payer`                       | opcional | assinante  | Uma referência a um construto de assinante que paga a criação da transação de cofre e da proposta (predefinição: o `initiator`)                       |
+| `program_id`                  | opcional | pubkey  | O ID do programa Squads (predefinição: Squads v4, `SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf`)                                                    |
+| `squads_frontend_url`         | opcional | string  | O URL da aplicação Squads (predefinição: `https://app.squads.so`)                                                                                        |
+
+### Saídas
+
+| Nome                          | Tipo   | Descrição                                                            |
+| ----------------------------- | ------ | ---------------------------------------------------------------------- |
+| `vault_public_key`            | string | A chave pública do cofre Squads para `vault_index`                   |
+| `vault_address`               | string | Alias para `vault_public_key`                                           |
+| `public_key`                  | string | Alias para `vault_public_key`                                           |
+| `address`                     | string | Alias para `vault_public_key`                                           |
+| `multisig_account_public_key` | string | A chave pública da conta multisig Squads. Não deposite fundos neste endereço |
+| `multisig_account_address`    | string | Alias para `multisig_account_public_key`                                |
+
+```hcl
+signer "initiator" "svm::web_wallet" {
+    expected_address = input.initiator_address
+}
+
+signer "deployer" "svm::squads" {
+    multisig_account_public_key = input.squads_multisig_address
+    initiator = signer.initiator
+}
+```
+
+O assinante pede-lhe que confirme o endereço do cofre antes de assinar, por isso execute os Runbooks que o utilizam com supervisão (o modo de navegador predefinido).
+`--unsupervised` termina com a mensagem `unsupervised executions should not be generating
+actions`.
+
+A utilização do multisig Squads permite a assinatura segura de transações por
+múltiplas partes sem expor chaves privadas individuais.

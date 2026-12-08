@@ -1,72 +1,97 @@
 ---
-title: Typescript SDK
+title: Solana için JavaScript/TypeScript SDK
 description:
-  JavaScript/TypeScript istemci kütüphanelerini kullanarak Solana ile nasıl
-  etkileşime geçileceğini öğrenin.
-h1: Solana için JavaScript/TypeScript SDK
+  JavaScript/TypeScript istemci kütüphanelerini kullanarak Solana ile nasıl etkileşim kuracağınızı öğrenin.
+sidebarTitle: Typescript SDK
 ---
-
-## Solana Client
-
-`@solana/client`, RPC, cüzdanlar, işlemler ve abonelikleri tek bir depoda
-toplayan başsız Solana çalışma zamanıdır.
-
-| Paket          | Açıklama                      | GitHub                                                                                 |
-| -------------- | ----------------------------- | -------------------------------------------------------------------------------------- |
-| @solana/client | Başsız istemci çalışma zamanı | [Kaynak](https://github.com/solana-foundation/framework-kit/tree/main/packages/client) |
-
-- [Kılavuz: @solana/client genel bakış](/docs/frontend/client)
-
-## Solana React Hooks
-
-`@solana/react-hooks`, `@solana/client` üzerine bir React sağlayıcı ve hook'lar
-ekleyerek aynı çalışma zamanını ve önbelleği yeniden kullanır.
-
-| Paket               | Açıklama                                             | GitHub                                                                                      |
-| ------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| @solana/react-hooks | Kullanıcı arayüzleri için React sağlayıcı + hook'lar | [Kaynak](https://github.com/solana-foundation/framework-kit/tree/main/packages/react-hooks) |
-
-- [Kılavuz: @solana/react-hooks](/docs/frontend/react-hooks)
 
 ## Solana Kit
 
-`@solana/kit`, Solana üzerinde geliştirme yapmak için önerilen TypeScript
-SDK'sıdır.
+`@solana/kit`, Solana üzerinde geliştirme yapmak için önerilen TypeScript SDK'sıdır.
+Birleştirilebilir eklentilerden bir istemci oluşturur, ihtiyaç duyduğunuzda React
+bağlamaları ekler ve çağırdığınız zincir üstü programlar için oluşturulmuş
+program istemcilerini projenize dahil edersiniz.
 
-| Paket                          | Açıklama                              | GitHub                                                                          |
-| ------------------------------ | ------------------------------------- | ------------------------------------------------------------------------------- |
-| @solana/kit                    | Çekirdek SDK                          | [Kaynak](https://github.com/anza-xyz/kit)                                       |
-| @solana-program/system         | System Program ile etkileşim          | [Kaynak](https://github.com/solana-program/system/tree/main/clients/js)         |
-| @solana-program/token          | Token Program ile etkileşim           | [Kaynak](https://github.com/solana-program/token/tree/main/clients/js)          |
-| @solana-program/token-2022     | Token-2022 programı ile etkileşim     | [Kaynak](https://github.com/solana-program/token-2022/tree/main/clients/js)     |
-| @solana-program/memo           | Memo programı ile etkileşim           | [Kaynak](https://github.com/solana-program/memo/tree/main/clients/js)           |
-| @solana-program/compute-budget | Compute Budget programı ile etkileşim | [Kaynak](https://github.com/solana-program/compute-budget/tree/main/clients/js) |
-| @solana/kit-plugins            | Kit için eklentiler                   | [Kaynak](https://github.com/anza-xyz/kit-plugins)                               |
+| Paket                   | Açıklama                                  | GitHub                                                                                 |
+| ------------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------- |
+| @solana/kit               | Çekirdek SDK: RPC, işlemler, codec'ler, imzalayıcılar | [Kaynak](https://github.com/anza-xyz/kit)                                              |
+| @solana/react             | React bağlamaları: `ClientProvider` ve hook'lar   | [Kaynak](https://github.com/anza-xyz/kit/tree/main/packages/react)                     |
+| @solana/kit-plugin-rpc    | RPC bağlantısı + işlem gönderimi         | [Kaynak](https://github.com/anza-xyz/kit-plugins/tree/main/packages/kit-plugin-rpc)    |
+| @solana/kit-plugin-signer | Ücret ödeyen, kimlik ve imzalayıcı eklentileri      | [Kaynak](https://github.com/anza-xyz/kit-plugins/tree/main/packages/kit-plugin-signer) |
+| @solana/kit-plugin-wallet | Wallet Standard bağlantısı + React hook'ları     | [Kaynak](https://github.com/anza-xyz/kit-plugins/tree/main/packages/kit-plugin-wallet) |
 
-- [Resmi Kit belgeleri](https://www.solanakit.com/)
-- [Eğitim: Next.js + React Hooks](/docs/frontend/nextjs-solana)
+### Program istemcileri
+
+Talimat oluşturucuları ve istemci eklentileri sunan oluşturulmuş istemciler (örneğin
+`tokenProgram()` → `client.token`).
+
+| Paket                        | Açıklama                          | GitHub                                                                          |
+| ------------------------------ | ------------------------------------ | ------------------------------------------------------------------------------- |
+| @solana-program/system         | System program ile etkileşim kurun         | [Kaynak](https://github.com/solana-program/system/tree/main/clients/js)         |
+| @solana-program/token          | Token program ile etkileşim kurun          | [Kaynak](https://github.com/solana-program/token/tree/main/clients/js)          |
+| @solana-program/token-2022     | Token-2022 programı ile etkileşim kurun     | [Kaynak](https://github.com/solana-program/token-2022/tree/main/clients/js)     |
+| @solana-program/memo           | Memo programı ile etkileşim kurun           | [Kaynak](https://github.com/solana-program/memo/tree/main/clients/js)           |
+| @solana-program/compute-budget | Compute Budget programı ile etkileşim kurun | [Kaynak](https://github.com/solana-program/compute-budget/tree/main/clients/js) |
+
+- [Resmi Kit Dokümantasyonu](https://www.solanakit.com/)
+- [Tüm kit eklentileri](https://github.com/anza-xyz/kit-plugins)
+- [Kılavuz: Kit ile Frontend](/developers/docs/frontend)
+- [Eğitim: Next.js + Kit](/developers/docs/frontend/nextjs-solana)
 
 ## İmzalama ve Anahtar Yönetimi
 
-Birden fazla anahtar yönetim arka ucu üzerinden kit uyumlu arka uç imzalama
-için:
+Birden fazla anahtar yönetimi arka ucunda kit uyumlu backend imzalaması için:
 
-| Paket            | Açıklama                                                                                                   | GitHub                                                         |
-| ---------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| @solana/keychain | Birleşik imzalama: Memory, Vault, Privy, Turnkey, AWS KMS, Fireblocks, GCP KMS, CDP, Para, Dfns, Crossmint | [Kaynak](https://github.com/solana-foundation/solana-keychain) |
+| Paket          | Açıklama                                                                                                                        | GitHub                                                         |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| @solana/keychain | Birleşik imzalama: Memory, Vault, Privy, Turnkey, AWS KMS, Fireblocks, GCP KMS, CDP, Para, Dfns, Crossmint, Openfort, Utila, Fordefi | [Kaynak](https://github.com/solana-foundation/solana-keychain) |
 
-Ek anahtar yönetim hizmetlerini entegre etmek için
-[İmzalayıcı Ekleme kılavuzuna](https://github.com/solana-foundation/solana-keychain/blob/main/docs/ADDING_SIGNERS.md)
-bakın.
+Kurulum ve saklama modeli rehberliği için [Keychain dokümantasyonuna](/developers/docs/tools/keychain) ve
+[Arka uç seçimi](/developers/docs/tools/keychain/choosing-a-backend) sayfasına bakın.
 
-## Solana Web3.js
+## Solana Web3.js v3
 
-`@solana/web3.js`, Solana için eski TypeScript SDK'sıdır.
+`@solana/web3.js` v3, web3.js'in önerilen sürümüdür. Klasik sınıf tabanlı API'yi —
+`Connection`, `Keypair`, `Transaction`, `PublicKey` — `@solana/kit` iç yapısı
+üzerine yeniden inşa eder; böylece Kit primitifleriyle ve yukarıdaki program
+istemcileriyle birlikte çalışır. Mevcut bir web3.js uygulamasını yükseltiyorsanız
+veya sınıf tabanlı API'yi tercih ediyorsanız kullanın.
 
-| Paket             | Açıklama                                                    | GitHub                                                                             |
-| ----------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| @solana/web3.js   | Çekirdek SDK                                                | [Kaynak](https://github.com/solana-foundation/solana-web3.js)                      |
-| @solana/spl-token | Token, Token-2022 ve Associated Token Program ile etkileşim | [Kaynak](https://github.com/solana-program/token-2022/tree/main/clients/js-legacy) |
-| @solana/spl-memo  | Memo programı ile etkileşim                                 | [Kaynak](https://github.com/solana-program/memo/tree/main/clients/js-legacy)       |
+Eski SDK'da senkron olan `Keypair.generate()` ve `transaction.sign()` gibi
+çoğu yöntem artık asenkrondur.
 
-- [Örnek: Next.js ile bir cüzdan bağlayın](/developers/cookbook/wallets/connect-wallet-react)
+```bash
+npm install @solana/web3.js
+```
+
+| Paket         | Açıklama | GitHub                                                        |
+| --------------- | ----------- | ------------------------------------------------------------- |
+| @solana/web3.js | Çekirdek SDK    | [Kaynak](https://github.com/solana-foundation/solana-web3.js) |
+
+`@solana/spl-token`, `@solana/web3.js`'e (eski sürüm) bağlıdır ve v3 üzerinde
+çalışmaz. Bunun yerine `@solana-program/token` veya `@solana-program/token-2022`
+kullanın; bunların oluşturduğu talimatlar ve talimat planları doğrudan v3'ün
+`Transaction.add()` yöntemiyle çalışır.
+
+- [web3.js v1 → v3 geçiş kılavuzu](https://github.com/solana-foundation/solana-web3.js/blob/main/docs/web3js-v1-to-v3-migration.md)
+- [spl-token geçiş kılavuzu](https://github.com/solana-foundation/solana-web3.js/blob/main/docs/web3js-spl-token-migration.md)
+
+## Solana Web3.js (eski)
+
+`@solana/web3.js` (eski, `1.x`), Solana için geliştirilen ilk TypeScript SDK'sıdır.
+
+<LegacyWeb3jsNotice />
+
+<AccordionGroup>
+<Accordion title="Eski paketler">
+
+| Paket             | Açıklama                                                                  | GitHub                                                                              |
+| ----------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| @solana/web3.js   | Çekirdek SDK (`1.x`)                                                      | [Kaynak](https://github.com/solana-foundation/solana-web3.js/tree/maintenance/v1.x) |
+| @solana/spl-token | Token, Token-2022 ve Associated Token programları ile etkileşim kurun     | [Kaynak](https://github.com/solana-program/token-2022/tree/main/clients/js-legacy)  |
+| @solana/spl-memo  | Memo programı ile etkileşim kurun                                         | [Kaynak](https://github.com/solana-program/memo/tree/main/clients/js-legacy)        |
+
+- [Örnek: Next.js ile cüzdan bağlama](/developers/cookbook/wallets/connect-wallet-react)
+
+</Accordion>
+</AccordionGroup>

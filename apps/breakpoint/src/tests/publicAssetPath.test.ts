@@ -62,7 +62,7 @@ describe("publicAssetPath", () => {
 
   it("leaves non-Breakpoint asset paths unchanged", () => {
     expect(publicAssetPath("/breakpoint")).toBe("/breakpoint");
-    expect(publicAssetPath("/social-card.webp")).toBe("/social-card.webp");
+    expect(publicAssetPath("/social-card.jpg")).toBe("/social-card.jpg");
     expect(publicAssetPath("/breakpoint-assets/assets/home-hero.webp")).toBe(
       "/breakpoint-assets/assets/home-hero.webp",
     );
@@ -78,7 +78,7 @@ describe("publicAssetPath", () => {
 describe("site metadata", () => {
   it("uses an absolute Breakpoint social card URL", () => {
     expect(config.siteMetadata.socialShare).toMatch(
-      /^https?:\/\/.+\/breakpoint\/social-card\.jpg$/,
+      /^https?:\/\/.+\/breakpoint\/social-card-post-conference\.jpg$/,
     );
     expect(config.siteMetadata.socialShare).not.toContain(
       "/breakpoint/breakpoint/",

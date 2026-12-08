@@ -1,78 +1,99 @@
 ---
-title: Tokens auf Solana
-description: Erfahren Sie mehr über Solanas Token Programs.
+title: Tokens
+description:
+  Erfahre, wie digitale Assets auf Solana mit Token Programs, mint accounts, token accounts und Token-2022-Erweiterungen dargestellt werden.
+"og:title": Solana Tokens, Token Accounts, and Token Extensions
+"twitter:title": Solana Tokens, Token Accounts, and Token Extensions
 ---
 
-Tokens sind digitale Vermögenswerte, die Eigentum an verschiedenen Kategorien
-von Vermögenswerten repräsentieren. Tokenisierung ermöglicht die Digitalisierung
-von Eigentumsrechten. Tokens auf Solana werden als SPL
-([Solana Program Library](https://github.com/solana-program))-Tokens bezeichnet.
+Tokens sind digitale Assets, die das Eigentum an allem Möglichen darstellen, von Dollar bis zu
+Fondsanteilen. Auf Solana heißen sie SPL-Tokens (Solana Program Library).
 
-Dieser Abschnitt behandelt die grundlegenden Konzepte, wie Tokens auf Solana
-dargestellt werden. Siehe den Abschnitt [SPL Token Basics](/docs/tokens/basics)
-für Codebeispiele.
+<Frame caption="Jede Saldoänderung läuft über das Token Program, das den Mint und die zugehörigen token accounts aktualisiert.">
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/diagrams/assets-overview-light.svg" alt="The Token Program updates a mint and its token accounts while owners authorize balance changes" />
 
-## Wichtige Punkte
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/diagrams/assets-overview.svg" alt="The Token Program updates a mint and its token accounts while owners authorize balance changes" />
 
-- [Token Programs](#token-program) enthalten die gesamte Instruktionslogik für
-  die Interaktion mit Tokens im Netzwerk (sowohl fungible als auch
-  nicht-fungible).
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/diagrams/assets-overview-sm-light.svg" alt="The Token Program updates a mint and its token accounts while owners authorize balance changes" />
 
-- Ein [Mint Account](#mint-account) repräsentiert einen bestimmten Token und
-  speichert globale Metadaten über den Token, wie z. B. das Gesamtangebot und
-  die Mint-Autorität (Adresse, die berechtigt ist, neue Einheiten eines Tokens
-  zu erstellen).
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/diagrams/assets-overview-sm.svg" alt="The Token Program updates a mint and its token accounts while owners authorize balance changes" />
+</Frame>
 
-- Ein [Token Account](#token-account) verfolgt das individuelle Eigentum an
-  Tokens für einen bestimmten mint account für einen bestimmten Besitzer.
+<Card title="Token mit der CLI erstellen" href="/developers/docs/tokens/quickstart">
+  Erstelle einen Mint, präge Supply und übertrage Tokens auf Devnet direkt in deinem Browser.
+</Card>
 
-- Ein [Associated Token Account](#associated-token-account) ist ein Token
-  Account, der mit einer Adresse erstellt wurde, die von den Adressen des
-  Besitzers und des mint accounts abgeleitet ist.
+Diese Seite behandelt, wie Tokens dargestellt werden. Code findest du unter
+[Token-Grundlagen](/developers/docs/tokens/basics).
+
+## Kernpunkte
+
+- **Token Programs** enthalten die gesamte Logik der Anweisungen für Tokens, sowohl fungible als auch
+  nicht fungible.
+- Ein **mint account** steht für einen Token und speichert dessen Supply, Dezimalstellen und
+  Authorities.
+- Ein **token account** hält den Saldo eines Eigentümers für einen Mint.
+- Ein **associated token account** ist ein token account unter einer Adresse, die aus
+  dem Eigentümer und dem Mint abgeleitet wird.
 
 ## Token Programs
 
-Das Solana-Ökosystem hat zwei Haupt-Token Programs. Quellcode für beide
-Programme unten.
+Solana hat zwei Token Programs:
 
-<Cards>
+<Columns cols={2}>
   <Card title="Token Program (Original)" href="https://github.com/solana-program/token">
-   - Grundlegende Token-Funktionalität (mint, transfer, etc.)
+   - Grundlegende Token-Funktionen (Mint, Transfer usw.)
    - Unveränderlich und weit verbreitet
   </Card>
 
   <Card title="Token Extension Program (Token 2022)" href="https://github.com/solana-program/token-2022">
-   - Enthält alle Funktionen des ursprünglichen Token Programs
-   - Fügt Funktionen durch "Extensions" hinzu
+   - Enthält alle Funktionen des ursprünglichen Token Program
+   - Erweitert den Funktionsumfang durch „Erweiterungen“
   </Card>
-</Cards>
+</Columns>
 
-Token Programs enthalten die gesamte Instruktionslogik für die Interaktion mit
-Tokens im Netzwerk (sowohl fungible als auch nicht-fungible). Alle Tokens auf
-Solana sind effektiv [Data Accounts](/docs/core/accounts#data-account), die
-einem Token Program gehören.
+Mints und token accounts gehören zu den
+[Datenkonten](/developers/docs/core/accounts/account-types#data-accounts), die einem
+Token Program gehören.
 
-![Token Program](/assets/docs/core/tokens/token-program.svg)
+<Frame caption="Jedes Token Program ist in ausführbaren Konten gespeichert, die dem upgradefähigen Loader gehören. Ihre Daten enthalten die Adresse eines programdata account, das den Programmcode enthält.">
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/token-program-light.svg" alt="Each token program is an executable account owned by the upgradeable loader. Its data stores the address of a program data account, which holds the program code." />
+
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/token-program.svg" alt="Each token program is an executable account owned by the upgradeable loader. Its data stores the address of a program data account, which holds the program code." />
+
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/token-program-sm-light.svg" alt="Each token program is an executable account owned by the upgradeable loader. Its data stores the address of a program data account, which holds the program code." />
+
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/token-program-sm.svg" alt="Each token program is an executable account owned by the upgradeable loader. Its data stores the address of a program data account, which holds the program code." />
+</Frame>
+
 
 ### Mint Account
 
-Tokens auf Solana werden eindeutig durch die Adresse eines
-[Mint Accounts](https://github.com/solana-program/token/blob/6d18ff73b1dd30703a30b1ca941cb0f1d18c2b2a/program/src/state.rs#L16-L30)
-identifiziert, der dem Token Program gehört. Dieses Konto fungiert als globaler
-Zähler für einen bestimmten Token und speichert Daten wie:
+Ein Token wird durch die Adresse seines
+[mint account](https://github.com/solana-program/token/blob/6d18ff73b1dd30703a30b1ca941cb0f1d18c2b2a/program/src/state.rs#L16-L30)
+identifiziert, der Folgendes speichert:
 
-- **Supply**: Gesamtangebot des Tokens
-- **Decimals**: Dezimale Genauigkeit des Tokens
-- **Mint authority**: Das Konto, das berechtigt ist, neue Einheiten des Tokens
-  zu erstellen und damit das Angebot zu erhöhen
-- **Freeze authority**: Das Konto, das berechtigt ist, Tokens in einem token
-  account einzufrieren und damit deren Übertragung oder Verbrennung zu
-  verhindern
+- **Supply**: Gesamtmenge des Tokens
+- **Decimals**: Dezimalgenauigkeit des Tokens
+- **Mint authority**: Konten, die berechtigt sind, neue Einheiten des Tokens zu erzeugen und damit
+  den Supply zu erhöhen
+- **Freeze authority**: Konten, die berechtigt sind, Tokens in einem Token
+  Account einzufrieren, sodass sie nicht übertragen oder verbrannt werden können
 
-![Mint Account](/assets/docs/core/tokens/mint-account.svg)
+Die Mint Authority wird bei der Initialisierung des Mints festgelegt und muss nicht
+zu den Konten gehören, die den Mint erstellt oder bezahlt haben.
 
-Die vollständigen Details, die auf jedem mint account gespeichert sind, umfassen
-Folgendes:
+<Frame caption="Ein Mint gehört dem Token Program und erfasst Supply, Dezimalstellen und Authorities.">
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/mint-account-light.svg" alt="A mint is owned by the Token Program and records supply, decimals, and authorities." />
+
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/mint-account.svg" alt="A mint is owned by the Token Program and records supply, decimals, and authorities." />
+
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/mint-account-sm-light.svg" alt="A mint is owned by the Token Program and records supply, decimals, and authorities." />
+
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/mint-account-sm.svg" alt="A mint is owned by the Token Program and records supply, decimals, and authorities." />
+</Frame>
+
+Die vollständigen Details, die in jedem Mint Account gespeichert sind, umfassen Folgendes:
 
 ```rust title="Mint Account State"
 pub struct Mint {
@@ -92,25 +113,30 @@ pub struct Mint {
 }
 ```
 
-Als Referenz findest du hier einen Solana Explorer Link zum
-[USDC Mint Account](https://explorer.solana.com/address/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v).
+Ein Beispiel findest du beim
+[USDC mint account](https://explorer.solana.com/address/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v)
+im Solana Explorer.
 
-### Token account
+### Token Account
 
-Das Token Program erstellt
-[Token accounts](https://github.com/solana-program/token/blob/6d18ff73b1dd30703a30b1ca941cb0f1d18c2b2a/program/src/state.rs#L87-L108),
-um das individuelle Eigentum an jeder Token-Einheit zu verfolgen. Ein token
-account speichert Daten wie:
+Ein [token account](https://github.com/solana-program/token/blob/6d18ff73b1dd30703a30b1ca941cb0f1d18c2b2a/program/src/state.rs#L87-L108)
+erfasst den Saldo eines Eigentümers für einen Token. Er speichert:
 
-- **Mint**: Der Token, dessen Einheiten das token account hält
-- **Owner**: Das Konto, das berechtigt ist, Tokens vom token account zu
-  übertragen
-- **Amount**: Anzahl der Tokens, die das token account derzeit hält
+- **Mint**: Der Token, von dem der Token Account Einheiten hält
+- **Owner**: Konten, die berechtigt sind, Tokens vom Token Account zu übertragen
+- **Amount**: Anzahl der Tokens, die der Token Account aktuell hält
 
-![Token Account](/assets/docs/core/tokens/token-account.svg)
+<Frame caption="Ein token account erfasst seinen Mint, seinen Eigentümer und seinen Saldo.">
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/token-account-light.svg" alt="A token account records its mint, its owner, and its balance." />
 
-Die vollständigen Details, die auf jedem token account gespeichert sind,
-umfassen Folgendes:
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/token-account.svg" alt="A token account records its mint, its owner, and its balance." />
+
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/token-account-sm-light.svg" alt="A token account records its mint, its owner, and its balance." />
+
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/token-account-sm.svg" alt="A token account records its mint, its owner, and its balance." />
+</Frame>
+
+Die vollständigen Details, die in jedem Token Account gespeichert sind, umfassen Folgendes:
 
 ```rust title="Token Account State"
 pub struct Account {
@@ -137,342 +163,62 @@ pub struct Account {
 }
 ```
 
-Eine Wallet benötigt ein token account für jeden Token (mint), den sie halten
-möchte, wobei die Wallet-Adresse als Eigentümer des token accounts festgelegt
-ist. Jede Wallet kann mehrere token accounts für denselben Token (mint)
-besitzen, aber ein token account kann nur einen Eigentümer haben und Einheiten
-eines Tokens (mint) halten.
+Eine Wallet benötigt für jeden Mint, den sie hält, einen token account, bei dem sie selbst Eigentümerin ist. Eine
+Wallet kann mehrere token accounts für denselben Mint besitzen, aber jeder token account
+hat einen Eigentümer und einen Mint.
 
-![Kontobeziehungen](/assets/docs/core/tokens/token-account-relationship.svg)
+<Frame caption="Das Token Program besitzt Mints und token accounts; ein token account verweist auf seinen Mint und seinen Eigentümer.">
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/token-account-relationship-light.svg" alt="The Token Program owns mints and token accounts; a token account points to its mint and its owner." />
 
-<Callout type="info">
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/token-account-relationship.svg" alt="The Token Program owns mints and token accounts; a token account points to its mint and its owner." />
 
-Beachte, dass die Daten jedes token accounts ein `owner`-Feld enthalten, das
-angibt, wer die Berechtigung über das token account hat. Dies unterscheidet sich
-vom Programmeigentümer, der im
-Basis-[Konto](/docs/core/accounts#account-type)-Typ angegeben ist, welcher für
-alle token accounts das Token Program ist.
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/token-account-relationship-sm-light.svg" alt="The Token Program owns mints and token accounts; a token account points to its mint and its owner." />
 
-</Callout>
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/token-account-relationship-sm.svg" alt="The Token Program owns mints and token accounts; a token account points to its mint and its owner." />
+</Frame>
 
-### Associated token account
+<Info>
 
-Associated Token Accounts vereinfachen den Prozess, die Adresse eines token
-account für einen bestimmten mint und Besitzer zu finden. Betrachten Sie den
-Associated Token Account als den "Standard"-token account für einen bestimmten
-mint und Besitzer.
+Das Feld `owner` eines token account gibt an, wer den Saldo kontrolliert. Das ist
+etwas anderes als der Programm-Owner, der immer das
+Token Program ist.
 
-Ein Associated Token Account wird mit einer Adresse erstellt, die aus der
-Adresse des Besitzers und der Adresse des mint account abgeleitet wird. Es ist
-wichtig zu verstehen, dass ein Associated Token Account lediglich ein token
-account mit einer bestimmten Adresse ist.
+</Info>
 
-Dies führt zu einem Schlüsselkonzept in der Solana-Entwicklung ein:
-[Program Derived Address (PDA)](/docs/core/pda). Eine PDA leitet eine Adresse
-deterministisch unter Verwendung vordefinierter Eingaben ab, was es einfach
-macht, die Adresse eines Konten zu finden.
+### Associated Token Account
 
-![Associated Token Account](/assets/docs/core/tokens/associated-token-account.svg)
+Ein associated token account (ATA) ist der „Standard“-token account für einen Eigentümer
+und einen Mint. Es ist ein gewöhnlicher token account unter einer Adresse, die aus der
+Adresse des Eigentümers und der Adresse des Mints abgeleitet wird, sodass ihn jeder finden kann.
 
-Beachten Sie, dass jede Wallet ihren eigenen token account benötigt, um Token
-vom selben mint zu halten.
+Das Erstellen eines ATA erfordert ein erstattungsfähiges Mindestguthaben für den Speicherplatz.
+Der Payer der Anweisungen finanziert dieses Guthaben auch dann, wenn eine andere Wallet den
+ATA besitzt. Siehe
+[ATA-Kosten und Payer](/developers/docs/tokens/basics/create-token-account#cost-and-payer)
+für aktuelle Kosten und Größenunterschiede bei Token-2022.
 
-![Accounts Relationship Expanded](/assets/docs/core/tokens/token-account-relationship-ata.svg)
+Die ATA-Adresse ist eine [Program Derived Address (PDA)](/developers/docs/core/pda):
+deterministisch aus festen Eingaben abgeleitet.
 
-## Token CLI Beispiele
+<Frame caption="Die Adresse eines associated token account wird aus der Wallet und dem Mint abgeleitet.">
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/associated-token-account-light.svg" alt="An associated token account's address is derived from the wallet and the mint." />
 
-Die _sh`spl-token`_ CLI hilft Ihnen, mit SPL-Token zu experimentieren. Die
-folgenden Beispiele verwenden das
-[Solana Playground](https://beta.solpg.io/)-Terminal, um CLI-Befehle direkt im
-Browser ohne lokale Installation auszuführen.
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/associated-token-account.svg" alt="An associated token account's address is derived from the wallet and the mint." />
 
-Das Erstellen von Token und Konten erfordert SOL für rent-Einlagen und
-Transaktionsgebühren. Für Solana Playground-Erstnutzer erstellen Sie eine
-Playground-Wallet und führen den Befehl _sh`solana airdrop`_ im
-Playground-Terminal aus. Sie können auch devnet SOL vom öffentlichen
-[Web-Faucet](https://faucet.solana.com/) erhalten.
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/associated-token-account-sm-light.svg" alt="An associated token account's address is derived from the wallet and the mint." />
 
-```terminal
-$ solana airdrop 2
-```
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/associated-token-account-sm.svg" alt="An associated token account's address is derived from the wallet and the mint." />
+</Frame>
 
-Führen Sie _sh`spl-token --help`_ aus, um alle verfügbaren Befehle anzuzeigen.
+Jede Wallet benötigt für jeden Mint, den sie hält, einen eigenen associated token account.
 
-```terminal
-$ spl-token --help
-```
+<Frame caption="Zwei Wallets und zwei Mints ergeben vier associated token accounts, einen für jedes Paar aus Wallet und Mint.">
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/token-account-relationship-ata-light.svg" alt="Two wallets and two mints give four associated token accounts, one for each wallet and mint pair." />
 
-Um die _sh`spl-token`_ CLI lokal zu installieren, führen Sie aus:
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/token-account-relationship-ata.svg" alt="Two wallets and two mints give four associated token accounts, one for each wallet and mint pair." />
 
-```terminal
-$ cargo install spl-token-cli
-```
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/token-account-relationship-ata-sm-light.svg" alt="Two wallets and two mints give four associated token accounts, one for each wallet and mint pair." />
 
-Weitere Beispiele finden Sie in der _sh`spl-token`_
-[Dokumentation](https://www.solana-program.com/docs/token).
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/token-account-relationship-ata-sm.svg" alt="Two wallets and two mints give four associated token accounts, one for each wallet and mint pair." />
+</Frame>
 
-<Callout type="info">
-
-Die in Ihrer Terminal-Ausgabe angezeigten Kontenadressen unterscheiden sich von
-den folgenden Beispielen. Verwenden Sie die Adressen aus Ihrem
-Playground-Terminal, wenn Sie mitmachen. Beispielsweise gibt der Befehl
-_sh`create-token`_ eine mint account-Adresse mit Ihrer Playground-Wallet als
-mint authority aus.
-
-</Callout>
-
-### Einen neuen Token erstellen
-
-Um einen neuen Token (mint account) zu erstellen, führen Sie aus:
-
-```terminal
-$ spl-token create-token
-```
-
-Die Ausgabe sieht folgendermaßen aus:
-
-```sh title="Terminal Output"
-Creating token 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg
-
-Address:  99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg
-Decimals:  9
-
-Signature: 44fvKfT1ezBUwdzrCys3fvCdFxbLMnNvBstds76QZyE6cXag5NupBprSXwxPTzzjrC3cA6nvUZaLFTvmcKyzxrm1
-```
-
-Ein neues mint account beginnt mit null Angebot. Überprüfen Sie das aktuelle
-Angebot mit:
-
-```terminal
-$ spl-token supply <TOKEN_ADDRESS>
-```
-
-Der _sh`supply`_ Befehl für einen neuen Token gibt `0` zurück:
-
-```sh title="Example"
-spl-token supply 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg
-```
-
-Das Erstellen eines neuen Mint Account erfordert eine Transaktion mit zwei
-Anweisungen. Hier ist ein Javascript-Beispiel auf
-[Solana Playground](https://beta.solpg.io/660ce32ecffcf4b13384d00f).
-
-1. Das System Program erstellt ein neues Konto mit Platz für die Mint Account
-   Daten und überträgt die Eigentümerschaft an das Token Program.
-
-2. Das Token Program initialisiert die Daten des neuen Konten als Mint Account
-
-### Token Account erstellen
-
-Um Token eines bestimmten mint zu halten, erstellen Sie einen token account:
-
-```terminal
-$ spl-token create-account <TOKEN_ADDRESS>
-```
-
-Beispielbefehl:
-
-```sh title="Example"
-spl-token create-account 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg
-```
-
-Ausgabe:
-
-```sh title="Terminal Output"
-Creating account AfB7uwBEsGtrrBqPTVqEgzWed5XdYfM1psPNLmf7EeX9
-
-Signature: 2BtrynuCLX9CNofFiaw6Yzbx6hit66pup9Sk7aFjwU2NEbFz7NCHD9w9sWhrCfEd73XveAGK1DxFpJoQZPXU9tS1
-```
-
-Der _sh`create-account`_ Befehl erstellt einen associated token account mit
-Ihrer Wallet-Adresse als Eigentümer.
-
-Um einen token account mit einem anderen Eigentümer zu erstellen:
-
-```terminal
-$ spl-token create-account --owner <OWNER_ADDRESS> <TOKEN_ADDRESS>
-```
-
-Hinweis: `<TOKEN_ADDRESS>` gibt das mint account für den token account an.
-
-Beispielbefehl:
-
-```sh title="Example"
-spl-token create-account --owner 2i3KvjDCZWxBsqcxBHpdEaZYQwQSYE6LXUMx5VjY5XrR 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg
-```
-
-Ausgabe:
-
-```shell title="Terminal Output" /Hmyk3FSw4cfsuAes7sanp2oxSkE9ivaH6pMzDzbacqmt/
-Creating account Hmyk3FSw4cfsuAes7sanp2oxSkE9ivaH6pMzDzbacqmt
-
-Signature: 44vqKdfzspT592REDPY4goaRJH3uJ3Ce13G4BCuUHg35dVUbHuGTHvqn4ZjYF9BGe9QrjMfe9GmuLkQhSZCBQuEt
-```
-
-Das Erstellen eines Associated Token Account erfordert eine Anweisung, die das
-[Associated Token Program](https://github.com/solana-program/associated-token-account)
-aufruft. Hier ist ein Javascript-Beispiel auf
-[Solana Playground](https://beta.solpg.io/660ce868cffcf4b13384d011).
-
-Das Associated Token Program verwendet
-[Cross Program Invocations](/docs/core/cpi), um:
-
-- [Das System Program aufzurufen](https://github.com/solana-program/associated-token-account/blob/9d94201e8158f06015ff80ad47fefac62a2ec450/program/src/tools/account.rs#L19),
-  um ein neues Konto mit der bereitgestellten PDA als Adresse zu erstellen
-- [Das Token Program aufzurufen](https://github.com/solana-program/associated-token-account/blob/9d94201e8158f06015ff80ad47fefac62a2ec450/program/src/processor.rs#L138-L161),
-  um die Token Account Daten zu initialisieren
-
-Um ein neues Token Account mit einem neuen Keypair anstelle einer Associated
-Token Account Adresse zu erstellen, senden Sie eine Transaktion mit zwei
-Anweisungen. Hier ist ein Javascript-Beispiel auf
-[Solana Playground](https://beta.solpg.io/660ce716cffcf4b13384d010).
-
-1. Das System Program erstellt ein neues Konto mit Platz für die Token Account
-   Daten und überträgt die Eigentümerschaft an das Token Program.
-
-2. Das Token Program initialisiert die Daten als Token Account
-
-### Tokens minten
-
-Um neue Einheiten eines Tokens zu erstellen, minten Sie Tokens zu einem Token
-Account:
-
-```terminal
-$ spl-token mint [OPTIONS] <TOKEN_ADDRESS> <TOKEN_AMOUNT> [--] [RECIPIENT_TOKEN_ACCOUNT_ADDRESS]
-```
-
-Beispielbefehl:
-
-```sh title="Example"
-spl-token mint 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg 100
-```
-
-Ausgabe:
-
-```shell title="Terminal Output"
-Minting 100 tokens
-  Token: 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg
-  Recipient: AfB7uwBEsGtrrBqPTVqEgzWed5XdYfM1psPNLmf7EeX9
-
-Signature: 2NJ1m7qCraPSBAVxbr2ssmWZmBU9Jc8pDtJAnyZsZJRcaYCYMqq1oRY1gqA4ddQno3g3xcnny5fzr1dvsnFKMEqG
-```
-
-Um Tokens zu einem anderen Token Account zu minten:
-
-```sh title="Example"
-spl-token mint 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg 100 -- Hmyk3FSw4cfsuAes7sanp2oxSkE9ivaH6pMzDzbacqmt
-```
-
-Ausgabe:
-
-```shell title="Terminal Output"
-Minting 100 tokens
-  Token: 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg
-  Recipient: Hmyk3FSw4cfsuAes7sanp2oxSkE9ivaH6pMzDzbacqmt
-
-Signature: 3SQvNM3o9DsTiLwcEkSPT1Edr14RgE2wC54TEjonEP2swyVCp2jPWYWdD6RwXUGpvDNUkKWzVBZVFShn5yntxVd7
-```
-
-Die _rs`MintTo`_ Anweisung im Token Program erstellt neue Tokens. Die Mint
-Authority muss die Transaktion signieren. Die Anweisung mintet Tokens zu einem
-Token Account und erhöht den Gesamtvorrat im mint account. Hier ist ein
-Javascript-Beispiel auf
-[Solana Playground](https://beta.solpg.io/660cea45cffcf4b13384d012).
-
-### Tokens übertragen
-
-Um Tokens zwischen Token Accounts zu übertragen:
-
-```sh title="Terminal"
-spl-token transfer [OPTIONS] <TOKEN_ADDRESS> <TOKEN_AMOUNT> <RECIPIENT_ADDRESS or RECIPIENT_TOKEN_ACCOUNT_ADDRESS>
-```
-
-Beispielbefehl:
-
-```sh title="Example"
-spl-token transfer 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg 100 Hmyk3FSw4cfsuAes7sanp2oxSkE9ivaH6pMzDzbacqmt
-```
-
-Ausgabe:
-
-```shell title="Terminal Output"
-Transfer 100 tokens
-  Sender: AfB7uwBEsGtrrBqPTVqEgzWed5XdYfM1psPNLmf7EeX9
-  Recipient: Hmyk3FSw4cfsuAes7sanp2oxSkE9ivaH6pMzDzbacqmt
-
-Signature: 5y6HVwV8V2hHGLTVmTmdySRiEUCZnWmkasAvJ7J6m7JR46obbGKCBqUFgLpZu5zQGwM4Xy6GZ4M5LKd1h6Padx3o
-```
-
-Die _rs`Transfer`_ Anweisung im Token Program verarbeitet Token-Transfers. Der
-Eigentümer des Sender-Token-Kontos muss die Transaktion signieren. Die Anweisung
-verschiebt Token zwischen Token-Konten. Hier ist ein Javascript-Beispiel auf
-[Solana Playground](https://beta.solpg.io/660ced84cffcf4b13384d013).
-
-Sowohl Sender als auch Empfänger benötigen Token-Konten für den spezifischen
-Token (Mint). Der Sender kann Anweisungen zum Erstellen des Token-Kontos des
-Empfängers in derselben Transaktion einschließen.
-
-### Token-Metadaten erstellen
-
-Es gibt zwei Möglichkeiten, um Metadaten (Name, Symbol, Bild) zu Tokens auf
-Solana hinzuzufügen:
-
-1. **[Metaplex Token Metadata](/docs/tokens/metaplex)** - Erstellt ein separates
-   Metadaten-Konten, das mit Ihrem Mint verknüpft ist. Funktioniert mit dem
-   ursprünglichen Token Program und Token-2022 und wird von Wallets und
-   Marktplätzen umfassend unterstützt.
-
-2. **[Token Extensions Metadata](/docs/tokens/extensions/metadata)** - Speichert
-   Metadaten direkt auf dem Mint-Konten mithilfe von Token-2022. Ein neuerer
-   Ansatz mit integrierter Unterstützung. Die Metadaten-Erweiterung ist nur für
-   Mint-Konten verfügbar, die mit Token-2022 erstellt wurden. Um Metadaten zu
-   Mint-Konten hinzuzufügen, die mit dem ursprünglichen Token Program erstellt
-   wurden, verwenden Sie das Metaplex Token Metadata Program.
-
-#### SPL Token CLI Beispiel
-
-Das Token Extensions Program ermöglicht es Ihnen, Metadaten direkt auf dem
-Mint-Konten zu speichern. Um einen Token mit der Metadaten-Erweiterung zu
-erstellen:
-
-```sh title="Example"
-spl-token create-token --program-id TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb --enable-metadata
-```
-
-Ausgabe:
-
-```shell title="Terminal Output"
-Creating token BdhzpzhTD1MFqBiwNdrRy4jFo2FHFufw3n9e8sVjJczP under program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb
-To initialize metadata inside the mint, please run `spl-token initialize-metadata BdhzpzhTD1MFqBiwNdrRy4jFo2FHFufw3n9e8sVjJczP <YOUR_TOKEN_NAME> <YOUR_TOKEN_SYMBOL> <YOUR_TOKEN_URI>`, and sign with the mint authority.
-
-Address:  BdhzpzhTD1MFqBiwNdrRy4jFo2FHFufw3n9e8sVjJczP
-Decimals:  9
-
-Signature: 5iQofFeXdYhMi9uTzZghcq8stAaa6CY6saUwcdnELST13eNSifiuLbvR5DnRt311frkCTUh5oecj8YEvZSB3wfai
-```
-
-Um die Metadaten zu initialisieren:
-
-```sh title="Terminal"
-spl-token initialize-metadata <TOKEN_MINT_ADDRESS> <YOUR_TOKEN_NAME> <YOUR_TOKEN_SYMBOL> <YOUR_TOKEN_URI>
-```
-
-Der Token-URI verweist auf Off-Chain-Metadaten. Ein Beispiel für das JSON-Format
-finden Sie
-[hier](https://raw.githubusercontent.com/solana-developers/opos-asset/main/assets/DeveloperPortal/metadata.json).
-
-Beispielbefehl:
-
-```sh title="Example"
-spl-token initialize-metadata BdhzpzhTD1MFqBiwNdrRy4jFo2FHFufw3n9e8sVjJczP "TokenName" "TokenSymbol" "https://raw.githubusercontent.com/solana-developers/opos-asset/main/assets/DeveloperPortal/metadata.json"
-```
-
-Die Metadaten können Sie im
-[Solana Explorer](https://explorer.solana.com/address/BdhzpzhTD1MFqBiwNdrRy4jFo2FHFufw3n9e8sVjJczP?cluster=devnet)
-anzeigen.
-
-Weitere Informationen finden Sie im Abschnitt
-[Token Extensions](/docs/tokens/extensions/metadata). Details zum Token
-Extensions Program finden Sie im Abschnitt
-[Token Extensions](/docs/tokens/extensions) und in der
-[SPL-Dokumentation](https://www.solana-program.com/docs/token-2022/extensions).

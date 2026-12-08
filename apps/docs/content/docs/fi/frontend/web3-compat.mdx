@@ -1,108 +1,76 @@
 ---
-title: "@solana/web3-compat"
+title: Siirtyminen Kit-kirjastoon
 description:
-  Yhteensopivuuskerros, joka mahdollistaa vanhan @solana/web3.js-koodin ajamisen
-  Kit-primitiiveillä.
+  Miten @solana/web3.js:n ja wallet-adapterin käsitteet vastaavat @solana/kit-kirjaston käsitteitä.
 ---
 
-`@solana/web3-compat` on silta pitkäikäisten `@solana/web3.js` -sovellusten ja
-uudemman Kit-ajonaikaympäristön välillä. Vaihda import, säilytä sovelluksesi jo
-tuntema rajapinta ja ota Kit-ominaisuudet käyttöön asteittain ilman, että sinun
-tarvitsee kirjoittaa jokaista apufunktiota tai käskyä uudelleen kerralla.
+Jos tulet `@solana/web3.js`-kirjastosta (legacy), `@solana/wallet-adapter-*`-paketeista
+tai aiemmista framework-kit-paketeista (`@solana/client`, `@solana/react-hooks`,
+`@solana/web3-compat`), suosittelemme siirtymään `@solana/kit`-liitännäisiin tai
+`@solana/web3.js` v3:een (tai uudempaan).
 
-## Asenna Kit-riippuvuuksien kanssa
+Tällä sivulla tutut käsitteet yhdistetään niiden Kit-vastineisiin.
 
-```terminal
-$ npm install @solana/web3-compat @solana/kit @solana/client
-```
+## Käsitteiden vastaavuudet
 
-Yhteensopivuuskerros vie uudelleen klassiset Web3-tyypit (`Connection`,
-`PublicKey`, `Transaction` jne.) delegoiden sisäisesti Kit-verkottumiseen ja
-koodekseihin. Säilytä olemassa olevat RPC-päätepisteet, mutta hyödynnä Kitin
-ennustettavampaa blockhash-käsittelyä ja lompakko-abstraktioita.
+| web3.js (legacy) / wallet-adapter      | Kit                                                                  |
+| -------------------------------------- | -------------------------------------------------------------------- |
+| `new Connection(url)`                  | `createSolanaRpc(url)` tai `.use(solanaRpc({ rpcUrl }))` clientissa |
+| `PublicKey`                            | `Address` — muunna merkkijono komennolla `address("...")`                    |
+| `Keypair`                              | `generateKeyPairSigner()` tai `@solana/kit-plugin-signer`-liitännäiset |
+| `SystemProgram.transfer(...)`          | `getTransferSolInstruction(...)` paketista `@solana-program/system`       |
+| `LAMPORTS_PER_SOL`-laskenta                | `lamports(...)` paketista `@solana/kit`                                   |
+| `Transaction` / `VersionedTransaction` | Transaktioviestit, jotka transaktiosuunnittelija rakentaa ja paketoi     |
+| `sendAndConfirmTransaction(...)`       | `client.sendTransaction([...])` (suunnittelija allekirjoittaa, lähettää ja vahvistaa) |
+| `@solana/wallet-adapter-*`             | `@solana/kit-plugin-wallet` + Wallet Standard -löytäminen              |
 
-## Korvaa importit (ei muita koodimuutoksia)
+web3.js v3 säilyttää yllä olevat luokkapohjaiset nimet — `Connection`, `Keypair`,
+`Transaction`, `PublicKey` — ohuina kääreinä Kitin sisäisten osien päällä, joten
+Kit-sarake kuvaa myös sen, mitä nämä luokat tekevät v3:ssa konepellin alla.
 
-Useimmat projektit voivat siirtyä tiedosto kerrallaan vaihtamalla
-import-lähteen. Sekä nimetyt että nimiavaruus-importit heijastavat vanhaa
-pakettia.
+## Tuletko web3.js:stä?
 
-```ts title="Before"
-import { Connection, PublicKey } from "@solana/web3.js";
-```
+Jos ylläpidät laajaa `@solana/web3.js`-koodikantaa (legacy) eikä täydellinen
+uudelleenkirjoitus Kitiin ole käytännöllistä, web3.js v3 on siltaratkaisu. Asenna se
+paketilla `@solana/web3.js`. Se rakentaa klassisen luokkapohjaisen API:n — `Connection`,
+`Keypair`, `Transaction`, `PublicKey` — `@solana/kit`-kirjaston sisäisten osien päälle.
+Koska se pohjautuu Kitiin, yhteentoimivuus on tiivistä: `PublicKey` on ensisijainen osoitetyyppi,
+ja sen `.toBase58()` palauttaa Kitin brändätyn `Address`-merkkijonon, ja v3:n
+`Keypair` toteuttaa Kitin `KeyPairSigner`-rajapinnan, joten voit välittää sen suoraan Kitin
+API-rajapinnoille, liitännäisille ja Codamalla generoiduille clienteille.
 
-```ts title="After"
-import { Connection, PublicKey } from "@solana/web3-compat";
-```
+<Warning>
+  **v1-transaktiot ja web3.js (legacy)**
 
-CommonJS toimii myös:
+  Jos lähetät v1-transaktioita web3.js:llä, sinun on käytettävä versiota v3 tai uudempaa.
+</Warning>
 
-```js
-const solanaWeb3 = require("@solana/web3-compat");
-const connection = new solanaWeb3.Connection("https://api.devnet.solana.com");
-```
+Itse migraatiota varten katso virallinen
+[web3.js v1 → v3 -migraatio-opas](https://github.com/solana-foundation/solana-web3.js/blob/main/docs/web3js-v1-to-v3-migration.md).
 
-Kulissien takana `Connection` välittää luku- ja kirjoitusoperaatiot
-`@solana/client`:n kautta, joten apufunktiot kuten `sendAndConfirmTransaction`,
-`simulateTransaction` ja `getProgramAccounts` hyötyvät uudemmasta
-ajonaikaympäristöstä koskematta liiketoimintalogiikkaasi.
+## Lompakot
 
-## Siltaapufunktiot kun tarvitset Kit-tyyppejä
+Kit ei käytä wallet-adapteria. `@solana/kit-plugin-wallet` löytää Wallet
+Standard -lompakot ja tarjoaa ne `client.wallet`-olion ja
+[React-hookien](/developers/docs/frontend/react-hooks) kautta. Modernit lompakot (Phantom, Solflare,
+Backpack ja muut) ilmoittavat itsensä Wallet Standardin kautta, joten
+lompakkokohtaisia adapteripaketteja ei tarvita.
 
-Kun otat Kitin käyttöön suoraan (ehkä uusissa komponenteissa käyttäen
-`@solana/client`:a tai `@solana/react-hooks`:a), käytä compat-paketissa
-toimitettuja siltaapufunktioita muuntaaksesi kahden ekosysteemin välillä:
+Voit käyttää myös valmiita työkaluja, kuten
+[@solana/connector](https://www.npmjs.com/package/@solana/connector), joka käyttää
+Kitin perusosia suoraan lompakkoihin yhdistämiseen.
 
-```ts
-import {
-  PublicKey,
-  toAddress,
-  toPublicKey,
-  toWeb3Instruction,
-  toKitSigner
-} from "@solana/web3-compat";
+<Info>
+  **Käytätkö yhä wallet-adapteria?**
 
-const legacyKey = new PublicKey("11111111111111111111111111111111");
-const kitAddress = toAddress(legacyKey);
-const backToWeb3 = toPublicKey(kitAddress);
-```
+  Jos ylläpidät sovellusta, joka on rakennettu `@solana/wallet-adapter-*`-pakettien päälle, etkä ole vielä valmis
+  siirtymään, [wallet-adapter-repositorio](https://github.com/anza-xyz/wallet-adapter) on edelleen
+  tämän pinon ensisijainen lähde. Kaikessa uudessa kannattaa käyttää Kitin lompakkoliitännäistä.
+</Info>
 
-Ajonaikaympäristöjen sekoittaminen muuttuu turvalliseksi: uudemmat hookit voivat
-lähettää Kit-käskyjä, sitten `toWeb3Instruction` käärii ne vanhoille
-työnkuluille, kunnes koko projekti siirtyy kokonaan.
+## Mihin siirtyä seuraavaksi
 
-## Asteittaiset siirtymämallit
-
-- **Vaiheittaiset käyttöönotot**: päivitä yksi ominaisuuskansio kerrallaan. Kun
-  moduuli ei enää tarvitse yhteensopivuutta, osoita se suoraan kohteeseen
-  `@solana/client`/`@solana/react-hooks` koskematta muuhun puuhun.
-- **Jaettu RPC-viritys**: koska yhteensopivuus perustuu Kit-yhteyksiin,
-  sitoutumistason, priorisointimaksujen tai RPC-URL-osoitteiden viritys kulkee
-  yhden konfiguraatio-objektin kautta.
-- **SPL + transaktioavustajat**: säilytä vanhat transaktiorakentajat
-  toistaiseksi, mutta käytä `client.helpers.transaction.prepare` kun olet
-  valmis. Yhteensopivuus voi silti lähettää samat allekirjoitetut kuormat.
-- **Testaus**: käytä uudelleen olemassa olevia Web3-mockeja, koska julkinen
-  pinta pysyy identtisenä, mutta testissä voit stubata Kit-asiakkaan rikkaampiin
-  simulaatioihin.
-
-## Mitä vaiheessa 0 toimitetaan
-
-- `Connection` sisältäen `getLatestBlockhash`, `getBalance`, `getAccountInfo`,
-  `getProgramAccounts`, `getSignatureStatuses`, `sendRawTransaction`,
-  `confirmTransaction` ja `simulateTransaction`.
-- Apuohjelmat kuten `LAMPORTS_PER_SOL`, `sendAndConfirmTransaction` ja
-  `compileFromCompat`.
-- `SystemProgram.transfer` sekä kaikki Web3-ydinprimitiivit (`Keypair`,
-  `Transaction`, `VersionedTransaction`, `TransactionInstruction`).
-
-<Callout type="warn" title="Kattavuus laajenee edelleen">
-  Yllä olevan listan ulkopuoliset metodit palaavat tänään vanhaan
-  `@solana/web3.js` -toteutukseen. Pidä vanha riippuvuus mukana, kunnes muu
-  pintasi saapuu yhteensopivuuteen, ja seuraa tulevia julkaisuja tilausten tuen
-  ja laajemman RPC-kattavuuden osalta.
-</Callout>
-
-Yhdistä tämä opas [@solana/client-yleiskatsaukseen](/docs/frontend/client) ja
-[@solana/react-hooks-oppaaseen](/docs/frontend/react-hooks), kun olet valmis
-aloittamaan uuden käyttöliittymän rakentamisen saman Kit-ajoympäristön päälle.
+- [Kit-client](/developers/docs/frontend/client) — kokoa client liitännäisistä.
+- [React](/developers/docs/frontend/react-hooks) — `@solana/react`-sidokset ja lompakko-
+  hookit.
+- [Next.js-opas](/developers/docs/frontend/nextjs-solana) — kokonainen sovellus alusta loppuun.

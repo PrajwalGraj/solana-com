@@ -1,104 +1,68 @@
 ---
-title: "@solana/web3-compat"
+title: Kit으로 마이그레이션하기
 description:
-  레거시 @solana/web3.js 코드가 Kit 프리미티브에서 실행될 수 있도록 하는 드롭인
-  호환성 레이어입니다.
+  "@solana/web3.js 및 wallet-adapter의 개념이 @solana/kit에 어떻게 대응되는지 설명합니다."
 ---
 
-`@solana/web3-compat`는 오래 사용된 `@solana/web3.js` 앱과 새로운 Kit 런타임
-사이의 브리지입니다. import를 교체하고, 앱이 이미 알고 있는 인터페이스를
-유지하며, 모든 헬퍼나 인스트럭션을 다시 작성하지 않고도 Kit 기능을 점진적으로
-도입할 수 있습니다.
+`@solana/web3.js`(레거시), `@solana/wallet-adapter-*` 또는 이전 framework-kit 패키지(`@solana/client`, `@solana/react-hooks`,
+`@solana/web3-compat`)를 사용하고 계신 경우, `@solana/kit` 플러그인 또는
+`@solana/web3.js` v3(또는 그 이상)로 마이그레이션하시기를 권장합니다.
 
-## Kit 피어와 함께 설치
+이 페이지에서는 이미 익숙한 개념이 Kit에서 어떻게 대응되는지 정리합니다.
 
-```terminal
-$ npm install @solana/web3-compat @solana/kit @solana/client
-```
+## 개념 매핑
 
-호환성 레이어는 클래식 Web3 타입(`Connection`, `PublicKey`, `Transaction` 등)을
-재내보내며 내부적으로 Kit 네트워킹과 코덱에 위임합니다. 기존 RPC 엔드포인트를
-유지하면서도 Kit의 더욱 예측 가능한 블록해시 처리 및 지갑 추상화의 이점을 누릴
-수 있습니다.
+| web3.js(레거시) / wallet-adapter      | Kit                                                                  |
+| -------------------------------------- | -------------------------------------------------------------------- |
+| `new Connection(url)`                  | `createSolanaRpc(url)` 또는 클라이언트에서 `.use(solanaRpc({ rpcUrl }))` |
+| `PublicKey`                            | `Address` — `address("...")`로 문자열을 변환합니다                    |
+| `Keypair`                              | `generateKeyPairSigner()` 또는 `@solana/kit-plugin-signer` 플러그인 |
+| `SystemProgram.transfer(...)`          | `@solana-program/system`의 `getTransferSolInstruction(...)`       |
+| `LAMPORTS_PER_SOL` 연산                | `@solana/kit`의 `lamports(...)`                                   |
+| `Transaction` / `VersionedTransaction` | 트랜잭션 플래너가 구성하고 패킹하는 트랜잭션 메시지     |
+| `sendAndConfirmTransaction(...)`       | `client.sendTransaction([...])` (플래너가 서명, 전송, 확인을 처리) |
+| `@solana/wallet-adapter-*`             | `@solana/kit-plugin-wallet` + Wallet Standard 탐색              |
 
-## import 교체 (다른 코드 변경 없음)
+web3.js v3는 위에 나열된 클래스 기반 이름인 `Connection`, `Keypair`,
+`Transaction`, `PublicKey`를 Kit 내부를 감싸는 얇은 래퍼로 유지합니다. 따라서 Kit
+열은 v3에서 해당 클래스들이 내부적으로 수행하는 동작도 함께 설명합니다.
 
-대부분의 프로젝트는 import 소스를 전환하여 파일별로 마이그레이션할 수 있습니다.
-명명된 import와 네임스페이스 import 모두 기존 패키지를 미러링합니다.
+## web3.js를 사용 중이신가요?
 
-```ts title="Before"
-import { Connection, PublicKey } from "@solana/web3.js";
-```
+규모가 큰 `@solana/web3.js`(레거시) 코드베이스를 유지 관리하고 있어 Kit으로 전면 재작성하기 어렵다면, web3.js v3가 해결책이 됩니다. `@solana/web3.js`로 설치하세요. v3는 `Connection`,
+`Keypair`, `Transaction`, `PublicKey`와 같은 기존의 클래스 기반 API를 `@solana/kit` 내부 위에 다시 구현한 것입니다.
+Kit을 기반으로 하기 때문에 상호 운용성이 뛰어납니다. `PublicKey`가 기본 주소 타입이며 `.toBase58()`은 Kit의 브랜드 타입 `Address` 문자열을 반환합니다. 또한 v3의 `Keypair`는 Kit의 `KeyPairSigner`를 구현하므로 Kit API, 플러그인, Codama로 생성된 클라이언트에 직접 전달할 수 있습니다.
 
-```ts title="After"
-import { Connection, PublicKey } from "@solana/web3-compat";
-```
+<Warning>
+  **v1 트랜잭션과 web3.js(레거시)**
 
-CommonJS도 작동합니다:
+  web3.js로 v1 트랜잭션을 전송하는 경우 v3 이상을 사용해야 합니다.
+</Warning>
 
-```js
-const solanaWeb3 = require("@solana/web3-compat");
-const connection = new solanaWeb3.Connection("https://api.devnet.solana.com");
-```
+마이그레이션 방법은 공식
+[web3.js v1 → v3 마이그레이션 가이드](https://github.com/solana-foundation/solana-web3.js/blob/main/docs/web3js-v1-to-v3-migration.md)를 참고하세요.
 
-내부적으로 `Connection`는 읽기와 쓰기를 `@solana/client`를 통해 전달하므로,
-`sendAndConfirmTransaction`, `simulateTransaction`, `getProgramAccounts`와 같은
-헬퍼가 비즈니스 로직을 건드리지 않고도 새로운 런타임의 이점을 누릴 수 있습니다.
+## 지갑
 
-## Kit 타입이 필요할 때 브리지 헬퍼 사용
+Kit은 wallet-adapter를 사용하지 않습니다. `@solana/kit-plugin-wallet`은 Wallet
+Standard 지갑을 탐색하여 `client.wallet`과
+[React 훅](/developers/docs/frontend/react-hooks)을 통해 제공합니다. Phantom, Solflare,
+Backpack 등 최신 지갑은 Wallet Standard를 통해 스스로를 알리므로 지갑별 어댑터 패키지가 필요하지 않습니다.
 
-Kit을 직접 도입할 때(`@solana/client` 또는 `@solana/react-hooks`를 사용하는 새
-컴포넌트에서), compat 패키지에 포함된 브리지 헬퍼를 사용하여 두 생태계 간에
-변환할 수 있습니다:
+지갑에 연결할 때 Kit 프리미티브를 직접 사용하는
+[@solana/connector](https://www.npmjs.com/package/@solana/connector)와 같은 사전 구축된 도구를 사용할 수도 있습니다.
 
-```ts
-import {
-  PublicKey,
-  toAddress,
-  toPublicKey,
-  toWeb3Instruction,
-  toKitSigner
-} from "@solana/web3-compat";
+<Info>
+  **아직 wallet-adapter를 사용 중이신가요?**
 
-const legacyKey = new PublicKey("11111111111111111111111111111111");
-const kitAddress = toAddress(legacyKey);
-const backToWeb3 = toPublicKey(kitAddress);
-```
+  `@solana/wallet-adapter-*`로 구축된 앱을 유지 관리하고 있고 아직 마이그레이션할 준비가 되지 않았다면,
+  해당 스택의 기준은 계속해서 [wallet-adapter
+  저장소](https://github.com/anza-xyz/wallet-adapter)입니다. 새로 개발하는 경우에는 Kit 지갑 플러그인을 사용하시기 바랍니다.
+</Info>
 
-런타임 혼합이 안전해집니다: 새로운 훅이 Kit 인스트럭션을 생성하면,
-`toWeb3Instruction`가 전체 프로젝트가 이전될 때까지 레거시 플로우를 위해
-래핑합니다.
+## 다음 단계
 
-## 점진적 마이그레이션 패턴
-
-- **점진적 롤아웃**: 한 번에 하나의 기능 폴더를 업데이트합니다. 모듈이 더 이상
-  compat가 필요하지 않으면 트리의 나머지 부분을 건드리지 않고
-  `@solana/client`/`@solana/react-hooks`를 직접 가리키도록 합니다.
-- **공유 RPC 튜닝**: compat는 Kit 연결에 의존하므로 커밋먼트 레벨, 우선순위
-  수수료 또는 RPC URL 조정이 단일 구성 객체를 통해 흐릅니다.
-- **SPL + 트랜잭션 헬퍼**: 레거시 트랜잭션 빌더를 당분간 유지하되, 준비가 되면
-  `client.helpers.transaction.prepare`를 사용하세요. Compat는 여전히 동일한
-  서명된 페이로드를 제출할 수 있습니다.
-- **테스트**: 공개 인터페이스가 동일하게 유지되므로 기존 Web3 모의 객체를
-  재사용하되, 테스트 중에는 더 풍부한 시뮬레이션을 위해 Kit 클라이언트를 스텁할
-  수 있습니다.
-
-## Phase 0에 포함된 내용
-
-- `getLatestBlockhash`, `getBalance`, `getAccountInfo`, `getProgramAccounts`,
-  `getSignatureStatuses`, `sendRawTransaction`, `confirmTransaction`,
-  `simulateTransaction`가 포함된 `Connection`.
-- `LAMPORTS_PER_SOL`, `sendAndConfirmTransaction`, `compileFromCompat`와 같은
-  유틸리티.
-- `SystemProgram.transfer` 및 모든 핵심 Web3 프리미티브 (`Keypair`,
-  `Transaction`, `VersionedTransaction`, `TransactionInstruction`).
-
-<Callout type="warn" title="커버리지는 계속 확장 중입니다">
-  위 목록 외의 메서드는 현재 레거시 `@solana/web3.js`로 폴백됩니다. 나머지
-  인터페이스가 compat에 포함될 때까지 이전 종속성을 유지하고, 구독 지원 및 더
-  광범위한 RPC 커버리지를 위해 향후 릴리스를 추적하세요.
-</Callout>
-
-동일한 Kit 런타임 위에 새로운 UI를 구축할 준비가 되면 이 가이드를
-[@solana/client 개요](/docs/frontend/client) 및
-[@solana/react-hooks 가이드](/docs/frontend/react-hooks)와 함께 참조하세요.
+- [Kit 클라이언트](/developers/docs/frontend/client) — 플러그인으로 클라이언트를 구성합니다.
+- [React](/developers/docs/frontend/react-hooks) — `@solana/react` 바인딩 및 지갑
+  훅.
+- [Next.js 튜토리얼](/developers/docs/frontend/nextjs-solana) — 처음부터 끝까지 완성하는 전체 앱.

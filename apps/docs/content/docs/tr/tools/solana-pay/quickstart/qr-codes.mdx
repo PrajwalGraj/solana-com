@@ -7,6 +7,9 @@ QR kodlar, web uygulamaları ile mobil cüzdanlar arasındaki boşluğu kapatman
 yaygın yoludur. Solana Pay, `@solana/qr-code-styling` tarafından desteklenen
 yerleşik bir `createQR` fonksiyonu içerir — ek QR kod paketlerine gerek yoktur.
 
+Bu sayfada en üst düzey `await` kullanan örnekler ES modülleri olarak çalıştırılmalıdır. Bkz.
+[ES Modüllerini Kullanma](/developers/docs/tools/solana-pay/quickstart/installation#use-es-modules).
+
 ## Temel QR Kod Oluşturma
 
 ### QR Kod Oluşturma ve Görüntüleme
@@ -60,7 +63,7 @@ import { address } from "@solana/kit";
 import { createMerchantClient } from "@solana/pay";
 
 const merchant = createMerchantClient({
-  rpcUrl: "https://api.mainnet-beta.solana.com"
+  rpcUrl: "https://api.mainnet.solana.com"
 });
 
 const recipient = address("FvJ8k8HhXp4a3zQyFMZd4FvEqcYdYE7gSZWxrEBRfBsB");
@@ -160,7 +163,7 @@ function PaymentQRWithStatus({ recipient, amount, label }) {
 
       // Start monitoring
       const merchant = createMerchantClient({
-        rpcUrl: "https://api.mainnet-beta.solana.com"
+        rpcUrl: "https://api.mainnet.solana.com"
       });
 
       interval = setInterval(async () => {
@@ -295,7 +298,7 @@ class POSTerminal {
 // Usage
 const pos = new POSTerminal(
   "FvJ8k8HhXp4a3zQyFMZd4FvEqcYdYE7gSZWxrEBRfBsB",
-  "https://api.mainnet-beta.solana.com"
+  "https://api.mainnet.solana.com"
 );
 
 const { qr, reference, total } = await pos.createOrder(
@@ -383,7 +386,7 @@ function AccessiblePaymentQR({ paymentUrl, amount, label }) {
           value={paymentUrl.toString()}
           readOnly
           className="w-full mt-1 p-2 border rounded text-xs"
-          onClick={(e) => e.target.select()}
+          onClick={(e) => e.currentTarget.select()}
         />
       </details>
     </div>

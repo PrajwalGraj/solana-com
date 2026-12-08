@@ -1,17 +1,11 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { Button } from "@/app/components/ui/button";
-import { ArrowRightIcon } from "lucide-react";
+import { ArrowRight as ArrowRightIcon } from "@boxicons/react/ArrowRight";
 import { cn } from "@/app/components/utils";
 import { Container } from "@/component-library/container";
 import dynamic from "next/dynamic";
-
-const UnicornScene = dynamic(
-  () => import("unicornstudio-react").then((mod) => mod.default),
-  {
-    ssr: false,
-  },
-);
+import { SafeUnicornScene } from "@/components/shared/SafeUnicornScene";
 
 const GetStarted = dynamic(
   () => import("./get-started").then((mod) => mod.GetStarted),
@@ -75,13 +69,7 @@ export const Hero: React.FC<HeroProps> = ({
     if (!bannerHref || !bannerLabel) return false;
     if (!bannerExpiryDate) return true; // Show if no expiry date set
 
-    const expiryDate = new Date(bannerExpiryDate);
-    const today = new Date();
-    // Set time to start of day for comparison
-    today.setHours(0, 0, 0, 0);
-    expiryDate.setHours(0, 0, 0, 0);
-
-    return today <= expiryDate;
+    return new Date().toISOString().slice(0, 10) <= bannerExpiryDate;
   }, [bannerHref, bannerLabel, bannerExpiryDate]);
 
   return (
@@ -92,14 +80,13 @@ export const Hero: React.FC<HeroProps> = ({
         aria-labelledby="hero-title"
       >
         {bgJsonFilePath && (
-          <UnicornScene
+          <SafeUnicornScene
             projectId="hero"
             className="!absolute inset-0 z-0"
             jsonFilePath={bgJsonFilePath}
             width="100%"
             height="101%"
             scale={1}
-            dpi={typeof window !== "undefined" ? window.devicePixelRatio : 2}
             fps={30}
             lazyLoad={true}
             production={true}
@@ -118,6 +105,21 @@ export const Hero: React.FC<HeroProps> = ({
                   }}
                 />
               ) : undefined
+            }
+            fallback={
+              bgImageSrc ? (
+                <Image
+                  className="!absolute inset-0 z-0"
+                  src={bgImageSrc}
+                  alt="Hero background"
+                  fill
+                  sizes="150vw"
+                  priority
+                  style={{
+                    objectFit: "cover",
+                  }}
+                />
+              ) : null
             }
             showPlaceholderOnError
             showPlaceholderWhileLoading
@@ -146,7 +148,6 @@ export const Hero: React.FC<HeroProps> = ({
                       <ArrowRightIcon
                         aria-hidden={true}
                         className="!size-[16px] block"
-                        strokeWidth={3}
                       />
                     </span>
                   </Button>
@@ -159,7 +160,7 @@ export const Hero: React.FC<HeroProps> = ({
                 <div className="overflow-hidden w-full md:w-[504px]">
                   <div className="w-full flex flex-row items-stretch p-2 bg-[#DFCDF5] text-nd-inverse md:rounded-xl bg-blend-screen">
                     {bannerImgSrc && (
-                      <div className="grow-0 shrink-0 mr-3 md:mr-5 pb-10 md:pb-0">
+                      <div className="grow-0 shrink-0 me-3 md:me-5 pb-10 md:pb-0">
                         <Image
                           src={bannerImgSrc}
                           alt=""
@@ -175,12 +176,12 @@ export const Hero: React.FC<HeroProps> = ({
                     <div className="grow flex flex-col justify-between md:py-1.5 xl:py-2 md:pr-2">
                       <div className="max-md:py-1 max-md:pr-1">
                         {bannerEyebrow && (
-                          <p className="font-medium nd-body-l">
+                          <p className="font-medium nd-body-l" dir="auto">
                             {bannerEyebrow}
                           </p>
                         )}
                         {bannerDescription && (
-                          <p className="nd-body-s opacity-[0.64]">
+                          <p className="nd-body-s opacity-[0.64]" dir="auto">
                             {bannerDescription}
                           </p>
                         )}
@@ -190,7 +191,7 @@ export const Hero: React.FC<HeroProps> = ({
                           className={cn(
                             "rounded-full font-normal nd-body-s tracking-[-0.1em] !px-4 py-[6px] h-8 bg-nd-inverse text-nd-primary hover:!bg-nd-inverse/90",
                             bannerImgSrc
-                              ? "ml-[-86px] md:ml-0 w-[calc(100%+86px)] md:w-auto"
+                              ? "ms-[-86px] md:ms-0 w-[calc(100%+86px)] md:w-auto"
                               : "w-full md:w-auto",
                           )}
                           size="lg"

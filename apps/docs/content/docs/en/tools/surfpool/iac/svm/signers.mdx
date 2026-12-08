@@ -1,0 +1,132 @@
+---
+title: SVM Signers
+description: Signers for Solana and SVM Compatible Blockchains
+---
+
+These signers are available when using the SVM addon for transaction signing.
+
+## secret_key
+
+The `svm::secret_key` signer can be used to synchronously sign a transaction
+using a secret key, mnemonic, or keypair file.
+
+### Inputs
+
+| Name              | Required | Type   | Description                                             |
+| ----------------- | -------- | ------ | ------------------------------------------------------- |
+| `secret_key`      | optional | string | The secret key used to sign messages and transactions   |
+| `mnemonic`        | optional | string | The mnemonic phrase used to generate the secret key     |
+| `derivation_path` | optional | string | The derivation path used to generate the secret key     |
+| `keypair_json`    | optional | string | A path to a keypair.json file containing the secret key |
+
+### Outputs
+
+| Name         | Type   | Description                            |
+| ------------ | ------ | -------------------------------------- |
+| `public_key` | string | The public key of the account          |
+| `address`    | string | The SVM address (alias for public_key) |
+
+```hcl
+signer "deployer" "svm::secret_key" {
+    secret_key = input.secret_key
+}
+```
+
+You can also use a mnemonic:
+
+```hcl
+signer "deployer" "svm::secret_key" {
+    mnemonic = input.mnemonic
+    derivation_path = "m/44'/501'/0'/0'"
+}
+```
+
+Or a keypair file:
+
+```hcl
+signer "deployer" "svm::secret_key" {
+    keypair_json = "~/.config/solana/id.json"
+}
+```
+
+---
+
+## web_wallet
+
+The `svm::web_wallet` signer will allow a Runbook operator to sign the
+transaction with the browser signer of their choice.
+
+### Inputs
+
+| Name               | Required | Type   | Description                                             |
+| ------------------ | -------- | ------ | ------------------------------------------------------- |
+| `expected_address` | optional | string | The SVM address expected to connect (omit to allow any) |
+
+### Outputs
+
+| Name         | Type   | Description                             |
+| ------------ | ------ | --------------------------------------- |
+| `address`    | string | The address of the connected account    |
+| `public_key` | string | The public key of the connected account |
+
+```hcl
+signer "alice" "svm::web_wallet" {
+    expected_address = "zbBjhHwuqyKMmz8ber5oUtJJ3ZV4B6ePmANfGyKzVGV"
+}
+```
+
+This signer will prompt the user in the Web UI to:
+
+1. Connect their wallet
+2. Provide a public key via message signature
+3. Sign all transactions requiring this signer
+
+---
+
+## squads
+
+The `svm::squads` signer can be used to sign transactions with a Squads multisig
+vault. Instead of signing directly, it creates a Squads vault transaction and
+proposal for the multisig members to approve.
+
+### Inputs
+
+| Name                          | Required | Type    | Description                                                                                                                                  |
+| ----------------------------- | -------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `multisig_account_public_key` | optional | pubkey  | The Squads multisig account (from the settings page of the Squads app), not the vault address. Set this or `create_key`                      |
+| `create_key`                  | optional | pubkey  | The create key the multisig address was derived from. Set this or `multisig_account_public_key`                                              |
+| `vault_index`                 | optional | integer | The index of the vault to use (default: `0`)                                                                                                 |
+| `initiator`                   | required | signer  | A reference to a signer construct that creates the vault transaction and proposal. It needs the `Initiate` permission in the Squads multisig |
+| `payer`                       | optional | signer  | A reference to a signer construct that pays for creating the vault transaction and proposal (default: the `initiator`)                       |
+| `program_id`                  | optional | pubkey  | The Squads program ID (default: Squads v4, `SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf`)                                                    |
+| `squads_frontend_url`         | optional | string  | The Squads app URL (default: `https://app.squads.so`)                                                                                        |
+
+### Outputs
+
+| Name                          | Type   | Description                                                            |
+| ----------------------------- | ------ | ---------------------------------------------------------------------- |
+| `vault_public_key`            | string | The public key of the Squads vault for `vault_index`                   |
+| `vault_address`               | string | Alias for `vault_public_key`                                           |
+| `public_key`                  | string | Alias for `vault_public_key`                                           |
+| `address`                     | string | Alias for `vault_public_key`                                           |
+| `multisig_account_public_key` | string | The public key of the Squads multisig account. Don't fund this address |
+| `multisig_account_address`    | string | Alias for `multisig_account_public_key`                                |
+
+```hcl
+signer "initiator" "svm::web_wallet" {
+    expected_address = input.initiator_address
+}
+
+signer "deployer" "svm::squads" {
+    multisig_account_public_key = input.squads_multisig_address
+    initiator = signer.initiator
+}
+```
+
+The signer asks you to confirm the vault address before it signs, so run
+Runbooks that use it with supervision (the default browser mode).
+`--unsupervised` stops with `unsupervised executions should not be generating
+actions`.
+
+Using Squads multisig allows for secure, multi-party transaction signing without
+exposing individual private keys.

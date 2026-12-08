@@ -4,18 +4,28 @@ import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "@workspace/i18n/client";
 import Button from "@/components/Button";
-import EmailSubscribeDialog from "@/components/EmailSubscribeDialog";
 import ImageTreatment from "@/components/ImageTreatment";
 import TextScramble from "@/components/TextScramble";
 import WordReveal from "@/components/WordReveal";
 import { publicAssetPath } from "@/config";
+import { useVariant } from "@/lib/use-variant";
 
-export default function HeroSection() {
+interface HeroSectionProps {
+  /**
+   * Something sits directly under the hero (the next-edition bar). Below `md`
+   * the copy then flows and the hero grows with it, so a long headline cannot
+   * push the date and venue against whatever follows. The artwork stays at
+   * its 667px size; any extra height is plain black.
+   */
+  roomBelow?: boolean;
+}
+
+export default function HeroSection({ roomBelow = false }: HeroSectionProps) {
   const t = useTranslations("breakpoint");
+  const variant = useVariant();
   const [interacting, setInteracting] = useState(false);
   const [cursorY, setCursorY] = useState(50);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-  const [subscribeOpen, setSubscribeOpen] = useState(false);
   const mediaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -46,11 +56,19 @@ export default function HeroSection() {
   };
 
   return (
-    <section className="relative h-[667px] w-full overflow-hidden bg-black md:h-[566px]">
+    <section
+      className={`relative w-full overflow-hidden bg-black md:h-[566px] ${
+        roomBelow ? "min-h-[667px] md:min-h-0" : "h-[667px]"
+      }`}
+    >
       <div
         ref={mediaRef}
         aria-hidden="true"
-        className="absolute inset-0"
+        className={
+          roomBelow
+            ? "absolute inset-x-0 top-0 h-[667px] md:h-full"
+            : "absolute inset-0"
+        }
         onMouseMove={handleMouseMove}
         onMouseLeave={() => setInteracting(false)}
       >
@@ -100,20 +118,38 @@ export default function HeroSection() {
       </div>
 
       <div className="container relative z-10 h-full">
-        <div className="absolute left-4 right-4 top-[283px] md:inset-x-auto md:left-8 md:right-auto md:top-60 md:h-[326px] md:w-[939px] xl:w-[926px]">
+        <div
+          className={`md:absolute md:inset-x-auto md:left-8 md:right-auto md:top-60 md:h-[326px] md:w-[939px] md:pb-0 md:pt-0 xl:w-[926px] ${
+            // Variant headlines run to four lines on mobile; start higher so
+            // the date/venue block stays inside the fixed-height hero.
+            roomBelow
+              ? `relative pb-xl ${variant ? "pt-[224px]" : "pt-[283px]"}`
+              : `absolute left-4 right-4 ${variant ? "top-[224px]" : "top-[283px]"}`
+          }`}
+        >
           <TextScramble
+            key={variant?.slug ?? "default"}
             as="h1"
-            text={t("hero.headline")}
+            text={variant?.heroHeadline ?? t("hero.headline")}
             durationMs={1000}
             className="type-h1 whitespace-pre-line text-white md:absolute md:left-0 md:top-0 md:w-[763px] xl:w-[926px]"
           />
           <div className="mt-8 md:absolute md:left-0 md:top-[180px] md:mt-0">
-            <Button
-              label={t("hero.cta")}
-              variant="primary"
-              arrow
-              onClick={() => setSubscribeOpen(true)}
-            />
+            {variant ? (
+              <Button
+                label={variant.heroCtaLabel}
+                variant="primary"
+                arrow
+                href={variant.heroCtaHref}
+              />
+            ) : (
+              <Button
+                label={t("menu.items.register")}
+                variant="primary"
+                arrow
+                href="/registration"
+              />
+            )}
           </div>
           <div className="type-eyebrow mt-12 grid w-[326px] max-w-full grid-cols-1 gap-x-[24px] gap-y-6 text-white md:absolute md:left-0 md:top-[284px] md:mt-0 md:w-[676px] md:grid-cols-[326px_minmax(0,326px)] md:gap-y-2 xl:w-[609px] xl:grid-cols-[293px_minmax(0,292px)]">
             <WordReveal text={t("hero.date")} stepMs={70} startDelayMs={1100} />
@@ -140,12 +176,9 @@ export default function HeroSection() {
         aria-hidden="true"
         width={1440}
         height={146}
-        className="pointer-events-none absolute bottom-0 left-0 z-0 h-[146px] w-full object-cover"
-      />
-
-      <EmailSubscribeDialog
-        open={subscribeOpen}
-        onClose={() => setSubscribeOpen(false)}
+        className={`pointer-events-none absolute left-0 z-0 h-[146px] w-full object-cover ${
+          roomBelow ? "top-[521px] md:bottom-0 md:top-auto" : "bottom-0"
+        }`}
       />
     </section>
   );

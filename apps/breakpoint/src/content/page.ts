@@ -1,3 +1,7 @@
+type MessageRecord = {
+  [key: string]: string | MessageRecord;
+};
+
 export type BreakpointMessages = {
   metadata: {
     title: string;
@@ -7,6 +11,7 @@ export type BreakpointMessages = {
     ogTitle: string;
     ogDescription: string;
     keywords: string;
+    socialImageAlt: string;
   };
   hero: {
     headline: string;
@@ -14,6 +19,29 @@ export type BreakpointMessages = {
     date: string;
     venue: string;
     location: string;
+  };
+  nextEdition: {
+    eyebrow: string;
+    headline: string;
+    headlineNoCity: string;
+    videoTitle: string;
+    navCta: string;
+    navCtaShort: string;
+    registerCta: string;
+    cta: {
+      watchAndRegister: string;
+      watch: string;
+      register: string;
+    };
+    signup: {
+      body: string;
+      emailLabel: string;
+      emailPlaceholder: string;
+      submit: string;
+      submitting: string;
+      success: string;
+      error: string;
+    };
   };
   marquee: {
     text: string;
@@ -28,6 +56,7 @@ export type BreakpointMessages = {
   tickets: {
     eyebrow: string;
     headline: string;
+    priceIncreaseCountdown: string;
     categories: Record<
       string,
       {
@@ -35,6 +64,7 @@ export type BreakpointMessages = {
         description: string;
         originalPrice?: string;
         price: string;
+        priceAfterIncrease?: string;
         ctaLabel?: string;
         href?: string;
       }
@@ -57,6 +87,7 @@ export type BreakpointMessages = {
     eyebrow: string;
     headline: string;
     cta: string;
+    videoTitle: string;
   };
   stats: {
     headline: string;
@@ -70,6 +101,10 @@ export type BreakpointMessages = {
       }
     >;
   };
+  events: {
+    headline: string;
+    communityCta: string;
+  };
   highlights: {
     eyebrow: string;
     headline: string;
@@ -80,6 +115,7 @@ export type BreakpointMessages = {
   };
   announcements: {
     headline: string;
+    article: string;
     items: Record<
       string,
       {
@@ -99,6 +135,180 @@ export type BreakpointMessages = {
         answerHref?: string;
       }
     >;
+  };
+  travel: {
+    metadata: {
+      title: string;
+      description: string;
+    };
+    title: string;
+    cta: string;
+    subnav: {
+      label: string;
+      flights: string;
+      hotels: string;
+      visas: string;
+    };
+    flights: {
+      eyebrow: string;
+      headline: string;
+      airports: Record<
+        string,
+        {
+          name: string;
+          distance: string;
+        }
+      >;
+    };
+    hotels: {
+      headline: string;
+      items: Record<
+        string,
+        {
+          name: string;
+          description: string;
+          distance?: string;
+          ctaLabel: string;
+        }
+      >;
+    };
+    londonPicks: MessageRecord;
+    visas: {
+      headline: string;
+      summary: string;
+      checkRequirements: string;
+      checkVisaOrEta: string;
+      officialRequirements: string;
+      supportHeading: string;
+      supportOptions: Record<
+        string,
+        {
+          name: string;
+          description: string;
+          ctaLabel: string;
+        }
+      >;
+      fees: string;
+      invitationHeading: string;
+      invitationPrefix: string;
+      invitationLink: string;
+      invitationSuffix: string;
+    };
+    faq: {
+      headline: string;
+      cta: string;
+    };
+  };
+  awards: {
+    metadata: {
+      title: string;
+      description: string;
+    };
+    hero: {
+      eyebrow: string;
+      title: string;
+      description: string;
+      cta: string;
+    };
+    marquee: {
+      community: string;
+      culture: string;
+      creators: string;
+      builders: string;
+      awards: string;
+    };
+    nominations: {
+      eyebrow: string;
+      headline: string;
+      description: string;
+      yourNominations: string;
+      nominatedCount: string;
+      chooseCategory: string;
+      categoryNavigation: string;
+      sections: {
+        individual: string;
+        community: string;
+      };
+      nominated: string;
+      status: {
+        closed: string;
+        notStarted: string;
+      };
+      submitted: string;
+      share: string;
+      change: string;
+      nomineeUsername: string;
+      usernamePlaceholder: string;
+      submit: string;
+      submitting: string;
+      previous: string;
+      next: string;
+      shareText: string;
+      errors: {
+        load: string;
+        invalidUsername: string;
+        session: string;
+        save: string;
+      };
+    };
+    voting: {
+      metadataDescription: string;
+      heroCta: string;
+      viewAwards: string;
+      heroDescription: string;
+      eyebrow: string;
+      headline: string;
+      description: string;
+      status: {
+        finalistsPending: string;
+        notStarted: string;
+        open: string;
+        closed: string;
+      };
+      progress: string;
+      voted: string;
+      submitted: string;
+      finalVote: string;
+      share: string;
+      chooseFinalist: string;
+      submit: string;
+      submitting: string;
+      shareText: string;
+      errors: {
+        load: string;
+        save: string;
+        alreadyVoted: string;
+      };
+    };
+    categories: Record<
+      string,
+      {
+        name: string;
+        description: string;
+      }
+    >;
+  };
+  pages: MessageRecord;
+  accessibility: {
+    close: string;
+    opensInNewTab: string;
+    externalLink: string;
+    previous: string;
+    next: string;
+    previousItem: string;
+    nextItem: string;
+    skipToContent: string;
+    youtubeVideoPlayer: string;
+  };
+  subscribe: {
+    title: string;
+    description: string;
+    success: string;
+    emailLabel: string;
+    emailPlaceholder: string;
+    error: string;
+    submit: string;
+    submitting: string;
   };
   footer: {
     copyright: string;

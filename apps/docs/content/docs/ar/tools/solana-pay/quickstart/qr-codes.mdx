@@ -7,6 +7,9 @@ description: إنشاء وتخصيص رموز الاستجابة السريعة 
 والمحافظ المحمولة. يتضمن Solana Pay دالة `createQR` مدمجة مدعومة بـ
 `@solana/qr-code-styling` — دون الحاجة إلى حزم إضافية لرموز الاستجابة السريعة.
 
+يجب تشغيل الأمثلة في هذه الصفحة التي تستخدم `await` على المستوى الأعلى كوحدات ES. راجع
+[استخدام وحدات ES](/developers/docs/tools/solana-pay/quickstart/installation#use-es-modules).
+
 ## إنشاء رمز الاستجابة السريعة الأساسي
 
 ### إنشاء وعرض رمز الاستجابة السريعة
@@ -58,7 +61,7 @@ import { address } from "@solana/kit";
 import { createMerchantClient } from "@solana/pay";
 
 const merchant = createMerchantClient({
-  rpcUrl: "https://api.mainnet-beta.solana.com"
+  rpcUrl: "https://api.mainnet.solana.com"
 });
 
 const recipient = address("FvJ8k8HhXp4a3zQyFMZd4FvEqcYdYE7gSZWxrEBRfBsB");
@@ -158,7 +161,7 @@ function PaymentQRWithStatus({ recipient, amount, label }) {
 
       // Start monitoring
       const merchant = createMerchantClient({
-        rpcUrl: "https://api.mainnet-beta.solana.com"
+        rpcUrl: "https://api.mainnet.solana.com"
       });
 
       interval = setInterval(async () => {
@@ -293,7 +296,7 @@ class POSTerminal {
 // Usage
 const pos = new POSTerminal(
   "FvJ8k8HhXp4a3zQyFMZd4FvEqcYdYE7gSZWxrEBRfBsB",
-  "https://api.mainnet-beta.solana.com"
+  "https://api.mainnet.solana.com"
 );
 
 const { qr, reference, total } = await pos.createOrder(
@@ -382,7 +385,7 @@ function AccessiblePaymentQR({ paymentUrl, amount, label }) {
           value={paymentUrl.toString()}
           readOnly
           className="w-full mt-1 p-2 border rounded text-xs"
-          onClick={(e) => e.target.select()}
+          onClick={(e) => e.currentTarget.select()}
         />
       </details>
     </div>

@@ -56,7 +56,7 @@ const ValidatorsFAQ = () => {
                       </Link>
                     ),
                     stakinglink: (chunks) => (
-                      <Link href="/docs/references/economics/staking">
+                      <Link href="/developers/docs/references/staking">
                         {chunks}
                       </Link>
                     ),

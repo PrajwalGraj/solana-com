@@ -1,10 +1,14 @@
 import { fields } from "@keystatic/core";
 import {
   block,
+  inline,
   wrapper,
   type ContentComponent,
 } from "@keystatic/core/content-components";
 import React from "react";
+import { Latex } from "@/components/latex";
+import { tweetIdField } from "@/lib/keystatic/tweet-id-field";
+import { upgradeDiagramOptions } from "@/lib/upgrade-diagrams";
 
 // Background options for section blocks
 const backgroundOptions = [
@@ -30,6 +34,106 @@ const backgroundOptions = [
   { label: "Pink", value: "bg-pink-50/80" },
   { label: "Rose", value: "bg-rose-50/80" },
 ] as const;
+
+const latex = block({
+  label: "Display formula (LaTeX)",
+  description: "A centered formula on its own line",
+  schema: {
+    formula: fields.text({
+      label: "LaTeX",
+      description: "Enter TeX without $$ delimiters, for example \\frac{a}{b}",
+      multiline: true,
+      validation: { isRequired: true },
+    }),
+  },
+  ContentView: (props) => (
+    <Latex formula={props.value.formula} displayMode={true} />
+  ),
+});
+
+const inlineLatex = inline({
+  label: "Inline formula (LaTeX)",
+  description: "A formula that flows with surrounding text",
+  schema: {
+    formula: fields.text({
+      label: "LaTeX",
+      description: "Enter TeX without $ delimiters, for example E = mc^2",
+      validation: { isRequired: true },
+    }),
+  },
+  ContentView: (props) => <Latex formula={props.value.formula} />,
+});
+
+// MDX treats <br /> as a component. Declaring it here lets writers use line
+// breaks in table cells without Keystatic rejecting the document as having an
+// unknown component. The published MDX renderer continues to render the native
+// HTML line break.
+const lineBreak = inline({
+  label: "Line break",
+  description: "Starts the following text on a new line",
+  schema: {},
+  ContentView: () => <br />,
+});
+
+const figure = wrapper({
+  label: "Figure (image with caption)",
+  description:
+    "An image with separate accessibility text and a rich-text caption",
+  schema: {
+    src: fields.image({
+      label: "Image",
+      directory: "public/uploads/posts",
+      publicPath: "/uploads/posts",
+      validation: { isRequired: true },
+    }),
+    alt: fields.text({
+      label: "Alt Text",
+      description:
+        "Describe the image for people who cannot see it; do not repeat the caption",
+      validation: { isRequired: true },
+    }),
+  },
+  ContentView: (props) => (
+    <figure
+      style={{
+        border: "1px solid #e5e7eb",
+        borderRadius: "8px",
+        margin: "16px 0",
+        overflow: "hidden",
+      }}
+    >
+      <div style={{ padding: "16px" }}>
+        <strong style={{ display: "block", marginBottom: "4px" }}>Image</strong>
+        <span>{props.value.src?.filename || "Choose an image"}</span>
+        {props.value.alt && (
+          <span
+            style={{
+              color: "#6b7280",
+              display: "block",
+              fontSize: "14px",
+              marginTop: "4px",
+            }}
+          >
+            Alt: {props.value.alt}
+          </span>
+        )}
+      </div>
+      <figcaption
+        style={{
+          borderTop: "1px solid #e5e7eb",
+          color: "#6b7280",
+          fontSize: "14px",
+          padding: "12px 16px",
+        }}
+      >
+        <strong style={{ display: "block", marginBottom: "4px" }}>
+          Caption
+        </strong>
+        {props.children}
+      </figcaption>
+    </figure>
+  ),
+});
 
 // Block Quote component - wrapper because it has children
 const blockquote = wrapper({
@@ -183,6 +287,39 @@ const video = block({
       {props.value.url && (
         <p style={{ margin: "8px 0 0", fontSize: "14px", color: "#6b7280" }}>
           {props.value.url}
+        </p>
+      )}
+    </div>
+  ),
+});
+
+const postcard = block({
+  label: "Post card",
+  description: "Link to another Solana news post",
+  schema: {
+    slug: fields.text({ label: "Post slug", validation: { isRequired: true } }),
+    title: fields.text({ label: "Title", validation: { isRequired: true } }),
+    description: fields.text({ label: "Description", multiline: true }),
+    heroImage: fields.text({ label: "Hero image path" }),
+    publishedAt: fields.text({ label: "Published at" }),
+    category: fields.text({ label: "Category" }),
+  },
+  ContentView: (props) => (
+    <div
+      style={{
+        border: "1px solid #e5e7eb",
+        borderRadius: "8px",
+        padding: "16px",
+        margin: "16px 0",
+        backgroundColor: "#f9fafb",
+      }}
+    >
+      <p style={{ margin: 0, fontWeight: "bold" }}>
+        {props.value.title || "Post card"}
+      </p>
+      {props.value.description && (
+        <p style={{ margin: "8px 0 0", fontSize: "14px", color: "#6b7280" }}>
+          {props.value.description}
         </p>
       )}
     </div>
@@ -356,10 +493,7 @@ const tweet = block({
   label: "Tweet",
   description: "Embed a tweet/X post",
   schema: {
-    id: fields.text({
-      label: "Tweet ID",
-      description: "The ID of the tweet to embed",
-    }),
+    id: tweetIdField,
   },
   ContentView: (props) => (
     <div
@@ -413,18 +547,157 @@ const iframe = block({
   ),
 });
 
+const audienceGroup = wrapper({
+  label: "Audience group",
+  description: "Container for the collapsible per-audience sections",
+  schema: {},
+  ContentView: (props) => (
+    <div
+      style={{
+        border: "1px solid #e5e7eb",
+        borderRadius: "8px",
+        margin: "16px 0",
+        padding: "16px",
+      }}
+    >
+      <strong style={{ color: "#14161c", display: "block" }}>
+        Audience group
+      </strong>
+      {props.children}
+    </div>
+  ),
+});
+
+const audience = wrapper({
+  label: "Audience section",
+  description: "One collapsible section addressed to a single audience",
+  schema: {
+    title: fields.text({
+      label: "Title",
+      validation: { isRequired: true },
+    }),
+    summary: fields.text({ label: "Summary" }),
+    id: fields.text({
+      label: "Anchor ID",
+      description: "Optional. Lets other text link to this section with #id.",
+    }),
+  },
+  ContentView: (props) => (
+    <div
+      style={{
+        border: "1px solid #e5e7eb",
+        borderRadius: "8px",
+        margin: "16px 0",
+        padding: "16px",
+      }}
+    >
+      <strong style={{ color: "#14161c", display: "block" }}>
+        {props.value.title || "Audience section"}
+      </strong>
+      {props.children}
+    </div>
+  ),
+});
+
+const upgradeDiagram = block({
+  label: "Upgrade diagram",
+  description: "A diagram for an upgrade article",
+  schema: {
+    diagram: fields.select({
+      label: "Diagram",
+      options: upgradeDiagramOptions,
+      defaultValue: upgradeDiagramOptions[0].value,
+    }),
+  },
+  ContentView: (props) => {
+    const selected = upgradeDiagramOptions.find(
+      (option) => option.value === props.value.diagram,
+    );
+    return (
+      <div className="my-4 rounded-lg border border-gray-200 p-4 text-sm text-gray-500">
+        <strong className="block text-gray-900">Upgrade diagram</strong>
+        {selected?.label ?? "Choose a diagram"}
+        {selected?.description && (
+          <p className="mt-1">{selected.description}</p>
+        )}
+      </div>
+    );
+  },
+});
+
+const featureActivationStatus = block({
+  label: "Feature activation status",
+  description: "Live feature activation status for each Solana cluster",
+  schema: {
+    featureAddress: fields.text({
+      label: "Feature address",
+      description: "The Solana feature account address to check",
+    }),
+  },
+  ContentView: (props) => (
+    <div
+      style={{
+        border: "1px solid #e5e7eb",
+        borderRadius: "8px",
+        color: "#6b7280",
+        fontSize: "14px",
+        margin: "16px 0",
+        padding: "16px",
+      }}
+    >
+      <strong style={{ color: "#14161c", display: "block" }}>
+        Feature activation status
+      </strong>
+      {props.value.featureAddress && (
+        <code
+          style={{
+            color: "#14161c",
+            display: "block",
+            margin: "8px 0",
+            overflowWrap: "anywhere",
+          }}
+        >
+          {props.value.featureAddress}
+        </code>
+      )}
+      Live cluster statuses are shown on the published page.
+    </div>
+  ),
+});
+
 // Export all component blocks
 export const componentBlocks: Record<string, ContentComponent> = {
+  br: lineBreak,
   blockquote,
   datetime,
   newslettersignup,
   video,
+  postcard,
   gallery,
   stats,
   footnotes,
   sup,
   tweet,
   iframe,
+};
+
+// Diagrams are limited to upgrade articles, whose template has the dark surface
+// these illustrations use.
+export const upgradeComponentBlocks: Record<string, ContentComponent> = {
+  ...componentBlocks,
+  Audience: audience,
+  AudienceGroup: audienceGroup,
+  FeatureActivationStatus: featureActivationStatus,
+  UpgradeDiagram: upgradeDiagram,
+};
+
+// Formula controls are intentionally limited to news posts. Other collections
+// continue to use the shared component set above.
+export const postComponentBlocks: Record<string, ContentComponent> = {
+  ...componentBlocks,
+  Figure: figure,
+  Latex: latex,
+  InlineLatex: inlineLatex,
 };
 
 // Export fields for rendering configuration

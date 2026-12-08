@@ -1,5 +1,6 @@
 ---
 title: Close Subscription Authority
+sidebarTitle: "Close subscription authority"
 description: Guide for closing a user's Subscription Authority account.
 ---
 
@@ -8,16 +9,20 @@ delegate for a user's token account. Close it when the user no longer has active
 fixed delegations, recurring delegations, or subscription delegations for that
 mint.
 
-Closing the account returns its rent to the account's lamport funder and revokes
-the token delegate approval owned by the program. The funder is usually the
-user, but it can be any payer that funded the Subscription Authority account. If
-any active delegation still depends on the authority, close those delegations
-first.
+Closing returns the account's rent to its funder (the user, or whichever payer
+funded it). Close any active delegations first.
+
+Closing does **not** clear the SPL Token delegate approval. Once the PDA is gone
+the approval is inert, but it stays on the token account until revoked — see
+[Revoke The Delegate Approval](#revoke-the-delegate-approval).
+
+To run these snippets on a local network, first
+[set up a local environment](/developers/docs/payments/subscriptions/overview#set-up-a-local-environment).
 
 ## Close The Authority
 
-<Tabs items={["TypeScript", "Rust"]}>
-  <Tab value="TypeScript">
+<Tabs>
+  <Tab title="TypeScript">
     ```ts
     import { address, createClient } from '@solana/kit';
     import { solanaLocalRpc } from '@solana/kit-plugin-rpc';
@@ -50,7 +55,7 @@ first.
 
   </Tab>
 
-  <Tab value="Rust">
+  <Tab title="Rust">
     ```rust
     use solana_address::{address, Address};
     use solana_instruction::AccountMeta;
@@ -76,6 +81,71 @@ first.
   </Tab>
 </Tabs>
 
+## Revoke The Delegate Approval
+
+`RevokeSubscriptionAuthority` clears the delegate approval from the user's
+token account by calling the token program's `Revoke`, signed by the user. If
+the Subscription Authority is still open, it also closes it and returns its rent
+(pass `receiver` when a sponsor funded it). That decides the order:
+
+- To shut everything down, send `CloseSubscriptionAuthority` first and
+  `RevokeSubscriptionAuthority` second, in separate transactions or in one
+  transaction in that order.
+- Sending `RevokeSubscriptionAuthority` on its own also closes the Subscription
+  Authority. Do that only when the user has no active delegations or
+  subscriptions on the mint, because they stop working once it is gone.
+- Never send `CloseSubscriptionAuthority` after `RevokeSubscriptionAuthority`.
+  The account is already closed, so the close fails with an invalid account
+  owner error.
+
+Pass the token program that owns the mint: `TOKEN_PROGRAM_ADDRESS` for SPL Token
+mints, or `TOKEN_2022_PROGRAM_ADDRESS` (from `@solana-program/token-2022`) for
+Token-2022 mints.
+
+<Tabs>
+  <Tab title="TypeScript">
+    ```ts
+    import { TOKEN_PROGRAM_ADDRESS } from '@solana-program/token';
+
+    await client.subscriptions.instructions
+      .revokeSubscriptionAuthority({
+        user: userSigner,
+        tokenMint,
+        tokenProgram: TOKEN_PROGRAM_ADDRESS,
+      })
+      .sendTransaction();
+    ```
+
+  </Tab>
+
+  <Tab title="Rust">
+    ```rust
+    use solana_address::{address, Address};
+    use subscriptions::{generated::instructions::*, SUBSCRIPTIONS_ID};
+
+    const TOKEN_PROGRAM_ID: Address = address!("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
+
+    let user: Address = address!("USER_WALLET_ADDRESS_HERE");
+    let user_ata: Address = address!("USER_TOKEN_ACCOUNT_ADDRESS_HERE");
+    let token_mint: Address = address!("TOKEN_MINT_ADDRESS_HERE");
+
+    let (subscription_authority, _) = Address::find_program_address(
+        &[b"SubscriptionAuthority", user.as_ref(), token_mint.as_ref()],
+        &SUBSCRIPTIONS_ID,
+    );
+
+    let revoke_ix = RevokeSubscriptionAuthorityBuilder::new()
+        .user(user)
+        .user_ata(user_ata)
+        .token_mint(token_mint)
+        .token_program(TOKEN_PROGRAM_ID)
+        .subscription_authority(subscription_authority)
+        .instruction();
+    ```
+
+  </Tab>
+</Tabs>
+
 ## Notes
 
 - The user signs the close transaction.
@@ -85,3 +155,6 @@ first.
   Subscription Authority.
 - If the user creates a new delegation later, initialize a new Subscription
   Authority for the same mint.
+- Closing does not clear the token delegate approval. Send
+  `RevokeSubscriptionAuthority` after the close to remove it from the user's
+  token account.

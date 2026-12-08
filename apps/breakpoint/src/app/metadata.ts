@@ -5,14 +5,35 @@ import appleTouchIcon from "@solana-com/ui-chrome/assets/apple-touch-icon.png";
 import { locales, defaultLocale } from "@workspace/i18n/config";
 import { getTranslations } from "@workspace/i18n/server";
 import { config, publicLocalizedRouteUrl } from "@/config";
+import {
+  CONFERENCE_STATE,
+  isLiveConference,
+  type ConferenceState,
+} from "@/content/conference-state";
 
-const socialImageAlt =
-  "Breakpoint 2026 social card with the Breakpoint logo over a purple London skyline";
+function createBreakpointSocialImage(alt: string) {
+  const url = config.siteMetadata.socialShare;
+
+  return {
+    url,
+    secureUrl: url,
+    width: 1200,
+    height: 630,
+    alt,
+    type: "image/jpeg",
+  };
+}
 
 type PageMetadataConfig = {
   description: string;
   path: string;
   title: string;
+  /** Replaces the site card; must be 1200×630. */
+  image?: { url: string; alt: string; type: string };
+  /** Keeps the page out of search results; its links are still followed. */
+  noindex?: boolean;
+  /** Query for og:url when a share variant unfurls differently, e.g. "?with=x". */
+  shareSearch?: string;
 };
 
 const getLanguageAlternates = (path: string) => {
@@ -30,6 +51,7 @@ export async function getBaseMetadata(
 ): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: "breakpoint.metadata" });
   const { publicSiteOrigin, siteMetadata, social } = config;
+  const socialImageAlt = t("socialImageAlt");
 
   const title = t("title");
   const titleTemplate = t("titleTemplate");
@@ -60,31 +82,14 @@ export async function getBaseMetadata(
       siteName,
       title: ogTitle,
       description: ogDescription,
-      images: [
-        {
-          url: siteMetadata.socialShare,
-          secureUrl: siteMetadata.socialShare,
-          width: 1200,
-          height: 630,
-          alt: socialImageAlt,
-          type: "image/jpeg",
-        },
-      ],
+      images: [createBreakpointSocialImage(socialImageAlt)],
     },
     twitter: {
       card: "summary_large_image",
       site: `@${social.twitter.name}`,
       title: ogTitle,
       description: ogDescription,
-      images: [
-        {
-          url: siteMetadata.socialShare,
-          alt: socialImageAlt,
-          width: 1200,
-          height: 630,
-          type: "image/jpeg",
-        },
-      ],
+      images: [createBreakpointSocialImage(socialImageAlt)],
     },
     icons: [
       { url: faviconPng.src, rel: "icon", type: "image/png" },
@@ -96,7 +101,14 @@ export async function getBaseMetadata(
 
 export async function getPageMetadata(
   locale: string = defaultLocale,
-  { description, path, title }: PageMetadataConfig,
+  {
+    description,
+    path,
+    title,
+    image,
+    noindex,
+    shareSearch = "",
+  }: PageMetadataConfig,
 ): Promise<Metadata> {
   const base = await getBaseMetadata(locale, path);
   const t = await getTranslations({ locale, namespace: "breakpoint.metadata" });
@@ -104,20 +116,67 @@ export async function getPageMetadata(
   const socialTitle = `${title} | ${siteName}`;
   const openGraph = base.openGraph ?? {};
   const twitter = base.twitter ?? {};
+  const images = image && [
+    { ...image, secureUrl: image.url, width: 1200, height: 630 },
+  ];
 
   return {
     ...base,
     title,
     description,
+    ...(noindex && { robots: { index: false, follow: true } }),
     openGraph: {
       ...openGraph,
+      url: `${publicLocalizedRouteUrl(locale, path)}${shareSearch}`,
       title: socialTitle,
       description,
+      ...(images && { images }),
     },
     twitter: {
       ...twitter,
       title: socialTitle,
       description,
+      ...(images && { images }),
+    },
+  };
+}
+
+/**
+ * Home page metadata. While the conference is live the title, description
+ * and share card copy say so, so a link shared during the event reads as
+ * "watch now" rather than "register". Other pages keep their own metadata.
+ */
+export async function getHomeMetadata(
+  locale: string = defaultLocale,
+  state: ConferenceState = CONFERENCE_STATE,
+): Promise<Metadata> {
+  const base = await getBaseMetadata(locale, "/");
+  if (state === "pre") return base;
+
+  const t = await getTranslations({
+    locale,
+    namespace: isLiveConference(state)
+      ? "breakpoint.metadata.live"
+      : "breakpoint.metadata.post",
+  });
+  const title = t("title");
+  const description = t("description");
+  const ogTitle = t("ogTitle");
+  const ogDescription = t("ogDescription");
+
+  return {
+    ...base,
+    title: { ...(base.title as { template: string }), default: title },
+    description,
+    openGraph: {
+      ...base.openGraph,
+      title: ogTitle,
+      description: ogDescription,
+    },
+    twitter: {
+      ...base.twitter,
+      title: ogTitle,
+      description: ogDescription,
     },
   };
 }

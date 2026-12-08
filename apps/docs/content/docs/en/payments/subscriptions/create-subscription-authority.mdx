@@ -1,5 +1,6 @@
 ---
 title: Create Subscription Authority
+sidebarTitle: "Create subscription authority"
 description: Guide for initializing a user's Subscription Authority account.
 ---
 
@@ -12,10 +13,13 @@ The user's token account must already exist. Initialization creates the
 Subscription Authority PDA and approves it as the token delegate on the user's
 token account.
 
+To run these snippets on a local network, first
+[set up a local environment](/developers/docs/payments/subscriptions/overview#set-up-a-local-environment).
+
 ## Create The Authority
 
-<Tabs items={["TypeScript", "Rust"]}>
-  <Tab value="TypeScript">
+<Tabs>
+  <Tab title="TypeScript">
     ```ts
     import { address, createClient } from '@solana/kit';
     import { solanaLocalRpc } from '@solana/kit-plugin-rpc';
@@ -62,7 +66,7 @@ token account.
 
   </Tab>
 
-  <Tab value="Rust">
+  <Tab title="Rust">
     ```rust
     use solana_address::{address, Address};
     use subscriptions::{generated::instructions::*, SUBSCRIPTIONS_ID};
@@ -98,5 +102,10 @@ token account.
 - Create one Subscription Authority per user and token mint pair.
 - Reuse the existing Subscription Authority for later delegations on the same
   mint.
+- A sponsor can fund the account: pass an optional `payer` to
+  `initSubscriptionAuthority` (also supported on `createFixedDelegation`,
+  `createRecurringDelegation`, and `subscribe`), or configure one with
+  `.use(payer(sponsorSigner))`. Rent then returns to that sponsor when you close
+  with a matching `receiver`. Omit it for the self-funded default.
 - Close the Subscription Authority only after every delegation that depends on
   it has been revoked or closed.

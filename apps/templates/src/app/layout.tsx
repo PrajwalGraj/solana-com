@@ -6,13 +6,16 @@ import {
   Footer,
   PersistentPodcastPlayer,
   ThemeProvider,
+  GoogleTagManagerNoScript,
 } from "@solana-com/ui-chrome";
 import { loadMergedMessages } from "@workspace/i18n/messages";
 import { getLangDir } from "rtl-detect";
 import { config } from "@/config";
 import { GTMTrackingSnippet } from "@/components/gtm-tracking-snippet";
 import { CookieConsent } from "@/components/cookie-consent";
+import { createDefaultSocialImage } from "@solana-com/ui-chrome/social-image";
 import "../scss/index.scss";
+import "@workspace/ui/scrollbar.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -20,6 +23,15 @@ export const metadata: Metadata = {
   title: "Solana Developer Templates",
   description:
     "Build faster with production-ready templates for dApps, DeFi protocols, NFT marketplaces, and more.",
+  openGraph: {
+    type: "website",
+    images: [createDefaultSocialImage("Solana Developer Templates")],
+  },
+  twitter: {
+    card: "summary_large_image",
+    creator: "@solana",
+    images: [createDefaultSocialImage("Solana Developer Templates")],
+  },
 };
 
 type Props = {
@@ -41,14 +53,7 @@ export default async function RootLayout({ children }: Props) {
       suppressHydrationWarning
     >
       <body suppressHydrationWarning>
-        <noscript>
-          <iframe
-            src={`https://www.googletagmanager.com/ns.html?id=${googleTagManagerID}`}
-            height="0"
-            width="0"
-            style={{ display: "none", visibility: "hidden" }}
-          ></iframe>
-        </noscript>
+        <GoogleTagManagerNoScript containerId={googleTagManagerID} />
         <NextIntlClientProvider messages={messages} locale={locale}>
           <ThemeProvider>
             <GTMTrackingSnippet />

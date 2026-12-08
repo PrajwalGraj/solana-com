@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
+import { getTranslations } from "@workspace/i18n/server";
 import RegistrationPage from "@/components/pages/registration/RegistrationPage";
 import { getPageMetadata } from "@/app/metadata";
+import { NEXT_EDITION } from "@/content/next-edition";
 
-const pageMetadata = {
-  path: "/registration",
-  title: "Registration",
-  description:
-    "Reserve Breakpoint 2026 tickets for general admission, developers, and students.",
-};
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -15,9 +12,23 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  return getPageMetadata(locale, pageMetadata);
+  const t = await getTranslations({ locale, namespace: "breakpoint.pages" });
+  return getPageMetadata(locale, {
+    path: "/registration",
+    title: t("registration.title"),
+    description: t("registration.next.metadataDescription", {
+      year: NEXT_EDITION.year,
+      price: NEXT_EDITION.flashSalePrice,
+    }),
+  });
 }
 
-export default function LocaleRegistrationPage() {
-  return <RegistrationPage />;
+export default async function LocaleRegistrationPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+
+  return <RegistrationPage locale={locale} />;
 }

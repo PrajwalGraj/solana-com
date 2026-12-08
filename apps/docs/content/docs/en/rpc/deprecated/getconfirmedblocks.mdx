@@ -1,12 +1,23 @@
 ---
-title: getConfirmedBlocks
-hideTableOfContents: true
-h1: getConfirmedBlocks RPC Method
+title: getConfirmedBlocks (removed)
+description: Migrate from getConfirmedBlocks to getBlocks.
+type: reference
+related:
+  - /developers/docs/rpc/deprecated
+  - /developers/docs/rpc/http/getblocks
 ---
 
-Returns a list of confirmed blocks between two slots
+`getConfirmedBlocks` returned confirmed block slots in an inclusive range.
 
-<Callout type="warn" title={"Deprecated Method"}>
-  This method is expected to be removed in `solana-core` v2.0. Please use
-  [getBlocks](/docs/rpc/http/getblocks) instead.
-</Callout>
+<Warning>
+  **Removed RPC method**
+
+  This method was removed in Agave v2.0. Use
+  [getBlocks](/developers/docs/rpc/http/getblocks).
+</Warning>
+
+## Migration
+
+Pass the same `startSlot` and optional inclusive `endSlot` to `getBlocks`, then
+set `commitment: "confirmed"` in its configuration object. The replacement still
+omits skipped slots from the returned array.

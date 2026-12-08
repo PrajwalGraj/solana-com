@@ -1,161 +1,90 @@
 ---
-title: Documentation Solana
-seoTitle: Découvrez comment fonctionne la blockchain Solana
-description:
-  Solana est la blockchain haute performance conçue pour une adoption massive.
-  Découvrez pourquoi Solana est le premier choix des développeurs qui souhaitent
-  créer des applications blockchain évolutives.
+title: Commencer ici
+sidebarTitle: "Commencer ici"
+"og:title": Start building on Solana
+description: "Créez des actifs tokenisés, des paiements et des échanges sur Solana. Les transactions sont confirmées en moins d'une seconde, et les frais de réseau représentent une fraction de centime."
+mode: wide
+anchorAliases:
+  want-to-jump-into-building: what-do-you-want-to-build
+  want-to-learn-how-solana-works: new-to-solana
 ---
 
-## Premiers pas
+import AgentBanner from "/snippets/agent-banner.mdx";
 
-<Cards>
-  <Card
-    title="Démarrage rapide"
-    href="/docs/intro/quick-start"
-    icon={<Rocket />}
-  >
-    Créez votre premier programme Solana directement dans le navigateur
-  </Card>
-  <Card
-    title="Configurer l'environnement local"
-    href="/docs/intro/installation"
-    icon={<Download />}
-  >
-    Installez les dépendances pour le développement Solana
-  </Card>
-</Cards>
+<AgentBanner />
 
-### Construisez plus rapidement avec les modèles de développement Solana
+## Que souhaitez-vous créer ?
 
-<Card
-  title="Explorer les modèles de développement"
-  href="/developers/templates"
->
-  Construisez plus rapidement avec des modèles prêts pour la production pour les
-  dApps, les protocoles DeFi, les marketplaces NFT et plus encore. Démarrez avec
-  des modèles de code éprouvés optimisés pour l'écosystème Solana.
+<div className="sol-dpick not-prose">
+<a href="/developers/docs/assets/issue-asset">
+<span className="sol-dpick-icon"><Icon icon="layers" /></span>
+<p className="sol-dpick-title">Émettre un actif tokenisé avec des contrôles de conformité</p>
+<p className="sol-dpick-desc">Une part de fonds, un point de fidélité ou un actif du monde réel, avec une liste d'approbation et un interrupteur de pause appliqués par le réseau à chaque transfert.</p>
+<p className="sol-dpick-meta"><span>Premier résultat en \~10 min</span><b>Émettre un actif →</b></p>
+</a>
+<a href="/developers/docs/payments/paywall-api">
+<span className="sol-dpick-icon"><Icon icon="code" /></span>
+<p className="sol-dpick-title">Facturer une fraction de centime par appel d'API</p>
+<p className="sol-dpick-desc">Les applications et les agents d'IA paient à chaque requête via HTTP, sans inscription, clé d'API ni facture.</p>
+<p className="sol-dpick-meta"><span>Premier résultat en \~5 min</span><b>Mettre un endpoint derrière un paywall →</b></p>
+</a>
+<a href="/developers/docs/payments/checkout">
+<span className="sol-dpick-icon"><Icon icon="credit-card" /></span>
+<p className="sol-dpick-title">Accepter des paiements en dollars réglés en quelques secondes</p>
+<p className="sol-dpick-desc">Recevez des USDC (dollars numériques) de toute personne disposant d'un wallet. Les paiements sont confirmés en moins d'une seconde, sans frais proportionnels ni rétrofacturations.</p>
+<p className="sol-dpick-meta"><span>Premier résultat en \~5 min</span><b>Créer un paiement en ligne →</b></p>
+</a>
+<a href="/developers/docs/defi/settle-trade">
+<span className="sol-dpick-icon"><Icon icon="arrow-left-right" /></span>
+<p className="sol-dpick-title">Régler les échanges instantanément</p>
+<p className="sol-dpick-desc">Livraison contre paiement (DvP) : l'actif et le paiement en USDC sont transférés dans une même transaction, ou ne le sont ni l'un ni l'autre.</p>
+<p className="sol-dpick-meta"><span>Premier résultat en \~10 min</span><b>Régler un échange →</b></p>
+</a>
+</div>
+
+<div className="sol-gcards not-prose">
+<a href="/developers/docs/defi">
+<p className="sol-gcards-t">Trading & marchés</p>
+<p className="sol-gcards-d">Plateformes d'échange, règlement, protection contre le MEV et livraison fiable des transactions.</p>
+</a>
+<a href="/developers/docs/assets/games">
+<p className="sol-gcards-t">Jeux & objets numériques</p>
+<p className="sol-gcards-d">Des objets que les joueurs possèdent et que d'autres applications peuvent lire.</p>
+</a>
+<a href="/developers/docs/payments/send-payments/payment-processing/batch-payments">
+<p className="sol-gcards-t">Versements & décaissements</p>
+<p className="sol-gcards-d">Payez de nombreux destinataires à la fois, par exemple pour la paie, des récompenses ou des versements sur une place de marché.</p>
+</a>
+</div>
+
+## Nouveau sur Solana ?
+
+Solana est un réseau partagé d'ordinateurs qui conservent tous la même copie d'un registre unique, appelé blockchain. Chaque modification est vérifiée par le réseau et ne peut pas être modifiée discrètement par la suite : applications et utilisateurs peuvent donc s'appuyer sur ce registre sans qu'une entreprise unique ait besoin de le gérer. Votre application lit et modifie des <span className="sol-chip" data-concept="account"><Tooltip headline="Accounts" tip="Everything on Solana (balances, tokens, programs, app data) lives in accounts: records at an address, each with an owner that is allowed to change it." cta="Learn more" href="/developers/docs/core/accounts">comptes</Tooltip><span className="nojs-only"> ([Comptes](/developers/docs/core/accounts) : tout ce qui existe sur Solana (soldes, tokens, programmes, données d'application) est stocké dans des comptes : des enregistrements associés à une adresse, chacun avec un propriétaire autorisé à le modifier.)</span></span> de ce registre en envoyant des <span className="sol-chip" data-concept="transaction"><Tooltip headline="Transactions" tip="A transaction is a signed request to change the shared ledger. It either fully happens or doesn't happen at all, and once confirmed anyone can look it up." cta="Learn more" href="/developers/docs/core/transactions">transactions</Tooltip><span className="nojs-only"> ([Transactions](/developers/docs/core/transactions) : une transaction est une requête signée visant à modifier le registre partagé. Elle est soit exécutée en totalité, soit pas du tout, et une fois confirmée, tout le monde peut la consulter.)</span></span> signées via un <span className="sol-chip" data-concept="rpc"><Tooltip headline="RPC" tip="RPC is the HTTP/JSON API your code uses to read from and send to the network. Use public endpoints for testing and a provider in production." cta="Learn more" href="/developers/docs/rpc">endpoint RPC</Tooltip><span className="nojs-only"> ([RPC](/developers/docs/rpc) : le RPC est l'API HTTP/JSON que votre code utilise pour lire les données du réseau et lui envoyer des requêtes. Utilisez des endpoints publics pour les tests et un fournisseur en production.)</span>,</span> et des <span className="sol-chip" data-concept="program"><Tooltip headline="Programs" tip="Programs are code deployed to the network that owns and updates accounts. Most apps call existing programs, such as the Token program, rather than writing their own." cta="Learn more" href="/developers/docs/core/programs">programmes</Tooltip><span className="nojs-only"> ([Programmes](/developers/docs/core/programs) : les programmes sont du code déployé sur le réseau qui possède et met à jour des comptes. La plupart des applications appellent des programmes existants, comme le Token Program, plutôt que d'écrire les leurs.)</span>,</span> du code stocké sur Solana, déterminent ce que chaque transaction peut modifier.
+
+<Columns cols={2}>
+<Card title="1. Découvrir les concepts" icon="box" href="/developers/docs/core">
+Comptes, transactions, programmes et frais, avec des schémas.
 </Card>
-
-<Card title="Outils" href="/docs/tools">
-  Explorez la documentation des outils de développement Solana.
+<Card title="2. Essayer le Quickstart de 8 minutes" icon="rocket" href="/developers/docs/quickstart">
+Envoyez des dollars, puis créez, envoyez et gelez un actif sur devnet, le réseau de test gratuit de Solana.
 </Card>
+</Columns>
 
-## Essayez Solana : Jouez à 2048
+[Vous venez d'EVM ?](/developers/docs/migrate-to-solana/ethereum) · [Glossaire](/developers/docs/references/terminology)
 
-Jouez à 2048 sur Solana où chaque mouvement envoie une transaction. Cliquez sur
-« Jouer » pour commencer avec un portefeuille devnet financé et utilisez les
-touches fléchées pour jouer. Sur mobile, balayez pour contrôler les tuiles.
+## Vous vous y connaissez déjà ?
 
-<Accordions>
-<Accordion title="Jouer à Solana 2048">
-
-<iframe
-  src="https://solplay.de/solana-2048/"
-  width="100%"
-  height="500"
-  style={{
-    borderRadius: "12px",
-    border: "2px solid rgba(0, 0, 0, 0.2)",
-    maxWidth: "100%",
-    minHeight: "300px",
-    aspectRatio: "1"
-  }}
-  scrolling="no"
-/>
-
-</Accordion>
-</Accordions>
-
-Développé par [Jonas](https://x.com/SolPlay_jonas), de l'équipe DevRel de la
-Solana Foundation.
-
-## Commencer l'apprentissage
-
-Apprenez les concepts clés spécifiques au développement Solana.
-
-<Cards>
-  <Card title="Comptes" href="/docs/core/accounts">
-    Comment Solana stocke les données
-  </Card>
-  <Card title="Frais sur Solana" href="/docs/core/fees">
-    Coûts d'envoi de transactions sur Solana
-  </Card>
-  <Card title="Transactions" href="/docs/core/transactions">
-    Comment interagir avec le réseau Solana
-  </Card>
-  <Card title="Programmes" href="/docs/core/programs">
-    Contrats intelligents sur Solana
-  </Card>
-  <Card title="Adresse dérivée de programme" href="/docs/core/pda">
-    Comment générer des adresses déterministes
-  </Card>
-  <Card title="Invocation inter-programmes" href="/docs/core/cpi">
-    Comment appeler un programme depuis un autre
-  </Card>
-</Cards>
-
-### Développement côté client
-
-Les SDK suivants sont les SDK officiels pour Solana développés par
-[Anza](https://anza.xyz).
-
-#### SDK officiels
-
-| Langage                 | SDK                                                                         |
-| ----------------------- | --------------------------------------------------------------------------- |
-| Rust                    | [solana_sdk](/docs/clients/official/rust)                                   |
-| Typescript (Client)     | [@solana/client](/docs/clients/official/javascript#solana-client)           |
-| Typescript (React)      | [@solana/react-hooks](/docs/clients/official/javascript#solana-react-hooks) |
-| Typescript (Recommandé) | [@solana/kit](/docs/clients/official/javascript#solana-kit)                 |
-| Typescript (Legacy)     | [@solana/web3.js](/docs/clients/official/javascript#solana-web3js)          |
-
-#### SDK communautaires
-
-Les SDK suivants sont des contributions de la communauté pour différents
-langages :
-
-| Langage  | SDK                                                                                                                                       |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Python   | [solders](https://github.com/kevinheavey/solders)                                                                                         |
-| Java     | [sava](https://sava.software) ou [solanaj](https://github.com/skynetcap/solanaj) ou [solana4j](https://github.com/LMAX-Exchange/solana4j) |
-| C++      | [solcpp](https://github.com/mschneider/solcpp) ou [solana-c](https://github.com/VAR-META-Tech/solana-c-sdk)                               |
-| Go       | [solana-go](https://github.com/gagliardetto/solana-go)                                                                                    |
-| Kotlin   | [sol4k](https://github.com/sol4k/sol4k) ou [solanaKT](https://github.com/metaplex-foundation/SolanaKT)                                    |
-| Dart     | [solana](https://github.com/espresso-cash/espresso-cash-public/tree/master/packages/solana)                                               |
-| C#       | [solnet](https://github.com/bmresearch/Solnet)                                                                                            |
-| GdScript | [godot](https://github.com/Virus-Axel/godot-solana-sdk/)                                                                                  |
-
-<Callout type="warn">
-  Les SDK communautaires ne sont pas garantis d'être à jour ou d'inclure toutes
-  les fonctionnalités des SDK officiels.
-</Callout>
-
-## Exécuter un validateur
-
-Découvrez ce qu'il faut pour exploiter un validateur Solana et contribuer à
-sécuriser le réseau.
-
-<Cards>
-  <Card title="Validateurs" href="https://docs.anza.xyz/validator/anatomy">
-    Nœuds individuels sécurisant le réseau Solana
-  </Card>
-  <Card
-    title="Configuration système requise"
-    href="https://docs.anza.xyz/operations/requirements"
-  >
-    Exigences matérielles recommandées et SOL requis pour exploiter un validator
-  </Card>
-  <Card
-    title="Configuration du validateur"
-    href="https://docs.anza.xyz/operations/setup-a-validator"
-  >
-    Configurez un validateur et connectez-vous à un cluster pour la première
-    fois
-  </Card>
-</Cards>
-
-## Obtenir de l'aide
-
-Obtenez de l'aide de la communauté Solana sur
-[Solana StackExchange](https://solana.stackexchange.com).
+<Columns cols={2}>
+<Card title="Écrire des programmes onchain" icon="file-code" href="/developers/docs/programs">
+Le code qui s'exécute sur Solana, en Rust et avec Anchor.
+</Card>
+<Card title="Référence RPC" icon="book" href="/developers/docs/rpc">
+L'API HTTP et WebSocket que votre application appelle pour lire des données et envoyer des transactions.
+</Card>
+<Card title="SDK" icon="code" href="/developers/docs/clients">
+TypeScript, Rust, Python et bibliothèques clientes de la communauté.
+</Card>
+<Card title="Cookbook" icon="book-open" href="/developers/cookbook">
+Des recettes courtes et testées.
+</Card>
+</Columns>

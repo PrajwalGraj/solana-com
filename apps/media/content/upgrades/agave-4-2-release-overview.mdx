@@ -1,0 +1,165 @@
+---
+title: Agave 4.2 Release Overview
+description: >-
+  Agave 4.2 brings a 90% rent reduction, 4096-byte transactions, and 200ms
+  slot times to Solana mainnet, with activations starting in August 2026, and
+  shipped Alpenglow feature-complete ahead of its activation in Agave 4.3.
+subtitle: Cheaper rent, larger transactions, and faster slots — and the groundwork for Alpenglow
+publishedAt: 2026-07-24T00:00:00.000Z
+status: published
+author: solana-foundation
+stage: live
+release: agave-4-2
+metrics:
+  - value: 90%
+    label: Rent reduction, phased over 5 steps
+  - value: "4096"
+    label: Bytes per transaction, up from 1232
+  - value: 200ms
+    label: Slot times, down from 400ms
+  - value: 150ms
+    label: Alpenglow target finality, live since Agave 4.3
+additionalResources:
+  - label: Agave v4.2 Release Schedule
+    url: https://github.com/anza-xyz/agave/wiki/v4.2-Release-Schedule
+categories:
+  - category: upgrades
+tags:
+  - tag: announcements
+---
+
+# Agave 4.2 Release Overview
+
+**Updated October 2026** • Solana Foundation
+
+Agave 4.2 is the release of Anza's Solana validator client that was recommended
+for mainnet adoption in August 2026, with feature activations expected to start
+the week of August 17, per the
+[v4.2 release schedule](https://github.com/anza-xyz/agave/wiki/v4.2-Release-Schedule).
+The release carries three feature-gated upgrades: a 90% rent reduction,
+larger transaction sizes, and reduced slot times.
+
+The release also includes the necessary code to run Alpenglow, allowing core
+developers and validators to test Alpenglow in a community test cluster.
+Alpenglow was not activated on mainnet in Agave 4.2; after further testing, it
+activated under Agave 4.3 at epoch 1064 on October 21, 2026.
+
+Code that reads transactions or blocks over RPC must pass
+`maxSupportedTransactionVersion: 1`, or requests that hit a `v1` transaction
+fail. Sending `v1` is opt-in: existing `v0` and `legacy` transactions keep
+working, and only developers who need more than 1232 bytes adopt the new
+format.
+
+|                             |                                                                                           |
+| --------------------------- | ----------------------------------------------------------------------------------------- |
+| Mainnet Release             | August 2026                                                                               |
+| Mainnet Feature Activations | Begin August 17, 2026                                                                     |
+| Devnet Release              | July 2026                                                                                 |
+| Breaking Change?            | Yes, for code that reads transactions or blocks: pass `maxSupportedTransactionVersion: 1` |
+| Indexing Changes Required?  | Yes, if you decode raw transaction bytes: recognize the `v1` layout                       |
+
+## Does This Affect Me?
+
+<AudienceGroup>
+<Audience title="For Users" summary="No action needed. Transactions confirm faster and onchain state costs less.">
+
+[Reduced Slot Times](/upgrades/reduced-slot-times) means confirmations arrive
+twice as fast. [Reduced Rent](/upgrades/reduced-rent) cuts the rent deposit for
+a standard SPL token account from about $0.159 to $0.0159.
+
+</Audience>
+
+<Audience title="For Developers" summary="Yes, if you read transactions or blocks. Pass maxSupportedTransactionVersion: 1. Sending v1 is opt-in.">
+
+- [Larger Transaction Sizes](/upgrades/larger-transaction-sizes): reading is a
+  breaking change. `getTransaction` and `getBlock` fail on responses that
+  contain a `v1` transaction unless you pass `maxSupportedTransactionVersion: 1`
+  ([details](/upgrades/larger-transaction-sizes#breaking-change-reading-transactions-and-blocks)). Sending is opt-in: existing `v0` and `legacy` transactions
+  continue to work, and you adopt `v1` only for transactions up to 4096 bytes.
+- [Reduced Rent](/upgrades/reduced-rent): creating onchain state costs 90% less,
+  which makes it practical to cover rent on behalf of your users.
+
+</Audience>
+
+<Audience title="For Validator Operators" summary="Nothing left to do for this release. Agave 4.2 was recommended for mainnet adoption in August 2026; Alpenglow's requirements arrived with Agave 4.3.">
+
+Agave 4.2 was recommended for mainnet adoption in August 2026, and its three
+upgrades activated through feature gates from August 17 onward. Validators
+running 4.2 already carried the complete Alpenglow code. What operators needed
+for the switch under Agave 4.3 is in the [Alpenglow](/upgrades/alpenglow)
+article.
+
+</Audience>
+
+<Audience title="For Indexers" summary="Yes. Pass maxSupportedTransactionVersion: 1 when reading over RPC, and recognize the v1 layout if you decode raw bytes.">
+
+[Larger Transaction Sizes](/upgrades/larger-transaction-sizes) introduces the
+transaction `v1` format. Indexers that read transactions or blocks over RPC
+must pass `maxSupportedTransactionVersion: 1`
+([details](/upgrades/larger-transaction-sizes#breaking-change-reading-transactions-and-blocks)), and those that decode raw transaction bytes need to recognize
+the new layout.
+
+</Audience>
+</AudienceGroup>
+
+## Technical Details
+
+### Reduced Rent
+
+[SIMD-0437](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0437-incremental-rent-reduction.md)
+cuts `lamports_per_byte`, the constant behind Solana's fully refundable
+storage bond, from 6,960 to 696 — a 90% reduction. The cut rolls out across
+five independent feature gates so core developers can monitor state growth at
+each step, with a fallback gate that can restore the current value if needed.
+
+This means creating onchain state gets dramatically cheaper: the rent
+deposit for a standard SPL token account falls from about $0.159 to $0.0159,
+making it practical for businesses to cover rent on behalf of their users at
+scale.
+
+Read the full article: [Reduced Rent](/upgrades/reduced-rent)
+
+### Larger Transaction Sizes
+
+[SIMD-0296](https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0296-larger-transactions.md)
+raises the maximum transaction size from 1232 bytes to 4096 bytes, delivered
+through the new transaction v1 format. Existing `v0` and `legacy` transactions
+continue to work unchanged; applications opt in by adopting `v1`.
+
+This means workloads that never fit inside a single transaction, such as ZK
+proofs, large multisigs, and onchain signature schemes like BLS, can now land
+as one atomic transaction instead of being stitched together with lookup tables or
+bundles. Indexers that decode raw transaction bytes will need to recognize
+the new transaction `v1` layout.
+
+Read the full article: [Larger Transaction Sizes](/upgrades/larger-transaction-sizes)
+
+### Reduced Slot Times
+
+[SIMD-0525](https://github.com/solana-foundation/solana-improvement-documents/pull/525)
+halved Solana's slot time from 400ms to 200ms, rolled out in four 50ms
+decrements gated by successive feature activations. Block skip rates gated each
+step: the network would not advance to the next decrement if they were too
+high. The final 200ms step took effect at the start of epoch 1053 on October 9, 2026.
+
+This means users see confirmations twice as fast, market makers can quote
+tighter spreads, and each leader's monopoly over block building narrows —
+improving both latency and censorship resistance.
+
+Read the full article: [Reduced Slot Times](/upgrades/reduced-slot-times)
+
+### Alpenglow: Feature Complete in 4.2, Live in 4.3
+
+Agave 4.2 contained the code changes for Alpenglow, Solana's new consensus
+protocol, while core engineers continued testing and hardening the code base.
+Alpenglow was not activated in 4.2: it activated on mainnet under Agave 4.3, the
+following release, at epoch 1064 on October 21, 2026.
+
+Alpenglow replaced TowerBFT with the Votor voting algorithm, targeting roughly
+150ms finality compared with TowerBFT's 12.8 seconds. It eliminated vote
+transactions entirely: validators exchange votes directly. Votor tolerates 20%
+of stake being offline plus 20% of stake being adversarial. Validators running
+4.2 already carried the complete Alpenglow code, which set the network up for
+the consensus migration in 4.3.
+
+Read the full article: [Alpenglow](/upgrades/alpenglow)

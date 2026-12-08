@@ -1,13 +1,23 @@
+import { getTranslations } from "@workspace/i18n/server";
 import { config, publicLocalizedRouteUrl } from "@/config";
-import { homepageFaqItems } from "@/content/faq-page";
+import {
+  CONFERENCE_STATE,
+  type ConferenceState,
+} from "@/content/conference-state";
 import { GENERAL_ADMISSION_HREF } from "@/content/links";
+import { GENERAL_ADMISSION_PRICE_CHANGE } from "@/content/ticket-pricing";
 
 type JsonLd = Record<string, unknown>;
 
+export function serializeJsonLd(data: unknown) {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
 type OfferSeed = {
-  name: string;
   price: number;
+  priceValidUntil?: string;
   url: string;
+  validFrom: string;
 };
 
 function asPlainTextMessage(value: unknown) {
@@ -16,22 +26,52 @@ function asPlainTextMessage(value: unknown) {
 
 const TICKET_OFFERS: OfferSeed[] = [
   {
-    name: "General Admission",
-    price: 450,
+    price: GENERAL_ADMISSION_PRICE_CHANGE.current.amount,
+    priceValidUntil: "2026-08-01T08:59:59Z",
     url: GENERAL_ADMISSION_HREF,
+    validFrom: "2026-01-01",
+  },
+  {
+    price: GENERAL_ADMISSION_PRICE_CHANGE.increased.amount,
+    url: GENERAL_ADMISSION_HREF,
+    validFrom: GENERAL_ADMISSION_PRICE_CHANGE.increasesAt,
   },
 ];
 
-export function buildBreakpointJsonLd(locale: string): JsonLd {
+export async function buildBreakpointJsonLd(
+  locale: string,
+  state: ConferenceState = CONFERENCE_STATE,
+): Promise<JsonLd> {
+  const t = await getTranslations({ locale, namespace: "breakpoint" });
   const { publicUrl, siteMetadata, event } = config;
   const pageUrl = publicLocalizedRouteUrl(locale);
   const socialImage = new URL(siteMetadata.socialShare, publicUrl).toString();
+  const eventName = t("metadata.siteName");
+  const ticketName = t("tickets.categories.general.label");
+  const localizedFaqItems = [
+    {
+      question: t("faq.items.q1.question"),
+      answer: t("faq.items.q1.answer"),
+    },
+    {
+      question: t("faq.items.q2.question"),
+      answer: t("faq.items.q2.answer"),
+    },
+    {
+      question: t("faq.items.q3.question"),
+      answer: t("faq.items.q3.answer"),
+    },
+    {
+      question: t("faq.items.q4.question"),
+      answer: t("faq.items.q4.answer"),
+    },
+  ];
 
   const eventNode: JsonLd = {
     "@type": "Event",
     "@id": `${publicUrl}#event`,
-    name: event.name,
-    description: event.description,
+    name: eventName,
+    description: t("metadata.description"),
     startDate: event.startDate,
     endDate: event.endDate,
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
@@ -40,11 +80,11 @@ export function buildBreakpointJsonLd(locale: string): JsonLd {
     url: pageUrl,
     location: {
       "@type": "Place",
-      name: event.venue,
+      name: t("hero.venue"),
       address: {
         "@type": "PostalAddress",
         streetAddress: "Hammersmith Road",
-        addressLocality: event.city,
+        addressLocality: t("hero.location"),
         postalCode: "W14 8UX",
         addressCountry: "GB",
       },
@@ -52,15 +92,21 @@ export function buildBreakpointJsonLd(locale: string): JsonLd {
     organizer: {
       "@id": `${publicUrl}#organization`,
     },
-    offers: TICKET_OFFERS.map((offer) => ({
-      "@type": "Offer",
-      name: offer.name,
-      price: offer.price,
-      priceCurrency: "USD",
-      url: offer.url,
-      availability: "https://schema.org/InStock",
-      validFrom: "2026-01-01",
-    })),
+    offers:
+      state === "post"
+        ? []
+        : TICKET_OFFERS.map((offer) => ({
+            "@type": "Offer",
+            name: ticketName,
+            price: offer.price,
+            priceCurrency: "USD",
+            url: offer.url,
+            availability: "https://schema.org/InStock",
+            validFrom: offer.validFrom,
+            ...(offer.priceValidUntil
+              ? { priceValidUntil: offer.priceValidUntil }
+              : {}),
+          })),
   };
 
   const organizationNode: JsonLd = {
@@ -81,22 +127,22 @@ export function buildBreakpointJsonLd(locale: string): JsonLd {
   const faqNode: JsonLd = {
     "@type": "FAQPage",
     "@id": `${pageUrl}#faq`,
-    mainEntity: homepageFaqItems.map((item) => ({
+    mainEntity: localizedFaqItems.map((item) => ({
       "@type": "Question",
       name: asPlainTextMessage(item.question),
       acceptedAnswer: {
         "@type": "Answer",
-        text: asPlainTextMessage(
-          item.answerHref
-            ? `${item.answer} ${item.answerLinkLabel ?? item.answerHref}.`
-            : item.answer,
-        ),
+        text: asPlainTextMessage(item.answer),
       },
     })),
   };
 
   return {
     "@context": "https://schema.org",
-    "@graph": [eventNode, organizationNode, faqNode],
+    "@graph": [
+      eventNode,
+      organizationNode,
+      ...(state === "post" ? [] : [faqNode]),
+    ],
   };
 }

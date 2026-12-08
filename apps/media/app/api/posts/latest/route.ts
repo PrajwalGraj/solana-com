@@ -12,7 +12,9 @@ interface PostConnectionParams {
   limit?: number;
   cursor?: string;
   category?: string;
+  excludeCategory?: string;
   tag?: string;
+  excludeTag?: string;
 }
 
 /**
@@ -24,7 +26,9 @@ async function fetchPosts(params: PostConnectionParams) {
       limit: params.limit ?? DEFAULT_LIMIT,
       cursor: params.cursor,
       category: params.category,
+      excludeCategory: params.excludeCategory,
       tag: params.tag,
+      excludeTag: params.excludeTag,
     });
 
     return {
@@ -48,6 +52,12 @@ async function fetchPosts(params: PostConnectionParams) {
 /**
  * Parse and validate query parameters
  */
+// Query values that become cache keys and filters: bounded, printable, no
+// delimiters, so a caller cannot flood the data cache with unique entries.
+// Cursors are content slugs, the longest of which exceed 100 characters.
+const SAFE_PARAM = /^[A-Za-z0-9_\-=.:]{1,256}$/;
+const isSafeParam = (value: string) => SAFE_PARAM.test(value);
+
 function parseQueryParams(searchParams: URLSearchParams): PostConnectionParams {
   const params: PostConnectionParams = {};
 
@@ -60,18 +70,28 @@ function parseQueryParams(searchParams: URLSearchParams): PostConnectionParams {
   }
 
   const cursorParam = searchParams.get("cursor");
-  if (cursorParam) {
+  if (cursorParam && isSafeParam(cursorParam)) {
     params.cursor = cursorParam;
   }
 
   const categoryParam = searchParams.get("category");
-  if (categoryParam) {
+  if (categoryParam && isSafeParam(categoryParam)) {
     params.category = categoryParam;
+  }
+
+  const excludeCategoryParam = searchParams.get("excludeCategory");
+  if (excludeCategoryParam && isSafeParam(excludeCategoryParam)) {
+    params.excludeCategory = excludeCategoryParam;
   }
 
   const tagParam = searchParams.get("tag");
   if (tagParam) {
     params.tag = tagParam;
+  }
+
+  const excludeTagParam = searchParams.get("excludeTag");
+  if (excludeTagParam) {
+    params.excludeTag = excludeTagParam;
   }
 
   return params;
@@ -83,7 +103,7 @@ export async function GET(request: NextRequest) {
     const params = parseQueryParams(searchParams);
 
     // Create cache key from params to ensure different queries are cached separately
-    const cacheKey = `posts-${params.limit ?? DEFAULT_LIMIT}-${params.cursor || "start"}-${params.category || "all"}-${params.tag || "all"}`;
+    const cacheKey = `posts-${params.limit ?? DEFAULT_LIMIT}-${params.cursor || "start"}-${params.category || "all"}-${params.excludeCategory || "none"}-${params.tag || "all"}-${params.excludeTag || "none"}`;
     const data = await unstable_cache(() => fetchPosts(params), [cacheKey], {
       tags: [CACHE_TAG],
       revalidate: REVALIDATE_SECONDS,
@@ -104,8 +124,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       {
         error: "Failed to fetch posts",
-        message:
-          error instanceof Error ? error.message : "Unknown error occurred",
+        message: "The request could not be completed.",
       },
       { status: 500 },
     );

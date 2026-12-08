@@ -1,25 +1,39 @@
 import { VideoBadge } from "@/components/solutions/video-grid.v2";
-import { Blocks, Coins, HandCoins } from "lucide-react";
+import { Blocks } from "@boxicons/react/Blocks";
+import { Coins } from "@boxicons/react/Coins";
+import { Hand as HandCoins } from "@boxicons/react/Hand";
 import { Formats, TranslationValues } from "next-intl";
 
 export const PROJECTS = [
   {
     src: "/src/img/logos-eco/franklin-templeton.webp",
     key: "franklinTempleton",
+    metric: "institutions.franklin-benji-growth-30d",
   },
   {
     src: "/src/img/logos-eco/r3.webp",
     key: "r3",
+    metric: "institutions.r3-tokenized-rwa",
   },
   {
     src: "/src/img/logos-eco/bullish.svg",
     key: "bullish",
+    metric: "institutions.bullish-daily-volume",
   },
   {
     src: "/src/img/logos-eco/apollo.webp",
     key: "apollo",
+    metric: "tokenization.apollo-acred.solana-value",
   },
-];
+] as const;
+
+/** Registry keys for the hero stats, in display order. */
+export const HERO_METRICS = [
+  "stablecoins.circulating-supply",
+  "consumer.launchpad-tokens-2025",
+  "rwa.holders",
+  "defi.dex-volume-12m",
+] as const;
 
 export const LOGOS = [
   {
@@ -105,10 +119,7 @@ export const LATEST_NEWS_QUERY = {
   categories: ["finance", "institutions"],
   tags: ["token", "finance", "partner"],
   limit: 6,
-  excludeUrls: [
-    "/news/solana-developer-platform",
-    "/news/solana-network-upgrades",
-  ],
+  excludeUrls: ["/news/solana-developer-platform"],
   fallbackImage: "/src/img/solutions/icm/og-image.webp",
   fallbackImageAspectRatio: "1200 / 630",
 };

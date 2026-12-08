@@ -1,151 +1,165 @@
 ---
 title: الدفع الأساسي
-description: تعلم كيفية إرسال تحويل رمز واحد بين المحافظ.
+sidebarTitle: "الدفع الأساسي"
+description: تعلّم كيفية إرسال تحويل رمز واحد بين المحافظ.
 ---
 
-تتيح سولانا عمليات تحويل رموز فورية وعالمية برسوم أقل من 0.001 دولار. سواء كنت
-تبني تحويلات عبر الحدود، أو صرف رواتب، أو عمليات خزينة، فإن الدفع الأساسي
-بالعملة المستقرة يتم تسويته في أقل من ثانية ويكلف جزءاً من السنت.
+تتأكد تحويلات الرموز على سولانا في أقل من ثانية، في أي مكان في العالم. سواء كنت
+تبني حوالات عابرة للحدود، أو صرف رواتب، أو عمليات خزينة، فإن الدفع الأساسي
+بعملة مستقرة يُسوّى في أقل من ثانية بتكلفة لا تتجاوز جزءًا من السنت.
 
 ## كيف يعمل
 
-ينقل الدفع العملات المستقرة من حساب الرمز الخاص بالمرسل إلى حساب الرمز الخاص
-بالمستلم. إذا كان المستلم يتلقى هذا الرمز لأول مرة، يمكن إنشاء حساب الرمز الخاص
-به كجزء من نفس المعاملة.
+تنقل عملية الدفع العملات المستقرة من token account الخاص بالمرسل إلى
+token account الخاص بالمستلم. وإذا كان المستلم يستقبل هذا الرمز للمرة الأولى،
+فيمكن إنشاء token account الخاص به ضمن المعاملة نفسها.
 
-<Callout>
-  راجع [كيف تعمل المدفوعات على سولانا](/docs/payments/how-payments-work) لمفاهيم
-  الدفع الأساسية.
-</Callout>
+<Note>
+  راجع [كيف تعمل المدفوعات على سولانا](/developers/docs/payments/how-payments-work) للاطلاع على المفاهيم الأساسية
+  للدفع.
+</Note>
 
-يتعامل المساعد `splToken` من
-[`@solana/client`](https://solana.com/docs/frontend/client) مع اشتقاق ATA وتحويل
-الكسور العشرية وبناء المعاملات تلقائياً. هذا مثالي لعمليات تحويل الدفع الفردية.
+تعمل الإضافة `token2022Program()` من `@solana-program/token-2022` على توسيع عميل
+[`@solana/kit`](/developers/docs/frontend/client) الخاص بك بمساعد `client.token2022`.
+تتولى طريقته `transferToATA` اشتقاق ATA وبناء المعاملة تلقائيًا،
+مما يجعلها مثالية لتحويلات الدفع المفردة.
 
-توضح الخطوات أدناه التدفق الأساسي. راجع [العرض التوضيحي](#demo) للحصول على كود
-كامل قابل للتشغيل.
+توضح الخطوات أدناه التدفق الأساسي. راجع [العرض التوضيحي](#demo) للحصول على الشيفرة
+الكاملة القابلة للتشغيل.
 
-<ScrollyCoding>
+<Steps codePanel>
+  <Step title="إنشاء مساعد الرموز">
+    أضف الإضافة `token2022Program()` إلى عميلك باستخدام
+    `.use(token2022Program())`. يتيح ذلك الوصول إلى `client.token2022`، التي توفر
+    `instructions` الخاصة بها طرقًا لعمليات الرموز الشائعة.
 
-## !!steps إنشاء مساعد الرمز
+    استخدم `token2022Program()` للعملات (mints) المملوكة لبرنامج Token-2022، أو
+    `tokenProgram()` من `@solana-program/token` للعملات المملوكة لبرنامج Token Program
+    الأصلي.
 
-قم بتكوين المساعد `splToken()` عن طريق استدعاء `client.splToken()` مع عنوان
-السك. يوفر المساعد طرقاً لعمليات الرمز الشائعة.
+    ```ts title="Basic Payment" focus={1-4}
+    const client = createClient()
+      .use(signer(sender))
+      .use(solanaLocalRpc())
+      .use(token2022Program());
+    ```
+  </Step>
 
-يؤدي تعيين `tokenProgram: "auto"` إلى الكشف التلقائي عما إذا كان حساب السك
-مملوكاً لبرنامج Token أو Token-2022.
+  <Step title="إرسال الدفعة">
+    استخدم `transferToATA()` لتحويل الرموز بين المحافظ. تتولى هذه الطريقة ما يلي:
 
-<CodePlaceholder title="الدفع الأساسي" />
+    - **تحديد ATA**: تشتق تلقائيًا Associated Token Accounts (ATAs) الخاصة
+      بالمرسل والمستلم. وإذا لم يكن ATA الخاص بالمستلم موجودًا، تُضاف تعليمة
+      إنشاء الحساب تلقائيًا إلى المعاملة نفسها.
+    - **المبالغ المتحقق منها**: مرّر `amount` بالوحدات الأساسية مع `decimals`
+      الخاصة بالعملة. يتم التحقق من التحويل مقابل خانات العملة العشرية على السلسلة (مثلًا
+      250000 وحدة أساسية -> 0.25 رمز، إذا كانت العملة تحتوي على 6 خانات عشرية)
+    - **بناء المعاملة**: تقوم `sendTransaction()` ببناء المعاملة وتوقيعها
+      وإرسالها، وتُرجع نتيجة يحتوي `context.signature` فيها على
+      توقيع المعاملة
 
-```ts !! title="Basic Payment"
-const client = createClient({
-  endpoint: "http://localhost:8899",
-  websocketEndpoint: "ws://localhost:8900",
-  commitment: "confirmed"
-});
+    ```ts title="Basic Payment" focus={6-14}
+    const client = createClient()
+      .use(signer(sender))
+      .use(solanaLocalRpc())
+      .use(token2022Program());
 
-// !focus(1:4)
-const splToken = client.splToken({
-  mint: mint.address,
-  tokenProgram: "auto"
-});
+    const result = await client.token2022.instructions
+      .transferToATA({
+        mint: mint.address,
+        authority: sender,
+        recipient: recipient.address,
+        amount: 250_000n,
+        decimals: 6
+      })
+      .sendTransaction();
+    ```
+  </Step>
+
+  <Step title="التحقق من الأرصدة">
+    بعد اكتمال التحويل، اقرأ أرصدة الرموز من RPC. اشتق ATA الخاص بكل
+    محفظة باستخدام `findAssociatedTokenPda()`، ثم استدعِ
+    `getTokenAccountBalance()` لجلب رصيد ذلك الحساب.
+
+    ```ts title="Basic Payment" focus={16-29}
+    const client = createClient()
+      .use(signer(sender))
+      .use(solanaLocalRpc())
+      .use(token2022Program());
+
+    const result = await client.token2022.instructions
+      .transferToATA({
+        mint: mint.address,
+        authority: sender,
+        recipient: recipient.address,
+        amount: 250_000n,
+        decimals: 6
+      })
+      .sendTransaction();
+
+    const [senderAta] = await findAssociatedTokenPda({
+      mint: mint.address,
+      owner: sender.address,
+      tokenProgram: TOKEN_2022_PROGRAM_ADDRESS
+    });
+    const [recipientAta] = await findAssociatedTokenPda({
+      mint: mint.address,
+      owner: recipient.address,
+      tokenProgram: TOKEN_2022_PROGRAM_ADDRESS
+    });
+    const senderBalance = await client.rpc.getTokenAccountBalance(senderAta).send();
+    const recipientBalance = await client.rpc
+      .getTokenAccountBalance(recipientAta)
+      .send();
+    ```
+  </Step>
+</Steps>
+
+### العرض التوضيحي
+
+لتشغيل هذا العرض التوضيحي، أنشئ مشروعًا وثبّت حزمه. يتيح `"type": "module"`
+للعرض التوضيحي استخدام `await` على المستوى الأعلى:
+
+```bash
+npm init -y && npm pkg set type=module
+npm install @solana/kit @solana/kit-plugin-rpc @solana/kit-plugin-signer @solana-program/token-2022
+npm install --save-dev tsx
 ```
 
-## !!steps إرسال الدفع
+في نافذة طرفية ثانية، شغّل شبكة محلية على `127.0.0.1:8899` باستخدام
+[Surfpool CLI](/developers/docs/tools/surfpool/toolchain/getting-started) واتركها قيد التشغيل:
 
-استخدم `sendTransfer()` لتحويل الرموز بين المحافظ. تتعامل الطريقة مع:
-
-- **حل ATA**: يشتق تلقائياً حسابات الرمز المرتبطة (ATAs) للمرسل والمستلم. إذا لم
-  يكن ATA الخاص بالمستلم موجوداً، يتم إضافة التعليمات لإنشاء الحساب تلقائياً إلى
-  نفس المعاملة.
-- **تحويل الكسور العشرية**: يقبل مبالغ الرموز ويحولها تلقائياً إلى وحدات أساسية
-  بناءً على الكسور العشرية للسك (مثلاً 0.25 رمز -> 250000 وحدة أساسية، إذا كان
-  السك يحتوي على 6 كسور عشرية)
-- **بناء المعاملة**: ينشئ ويوقع ويرسل المعاملة مع تعليمات التحويل
-
-<CodePlaceholder title="Basic Payment" />
-
-```ts !! title="Basic Payment"
-const client = createClient({
-  endpoint: "http://localhost:8899",
-  websocketEndpoint: "ws://localhost:8900",
-  commitment: "confirmed"
-});
-
-const splToken = client.splToken({
-  mint: mint.address,
-  tokenProgram: "auto"
-});
-
-// !focus(1:5)
-const signature = await splToken.sendTransfer({
-  amount: 0.25,
-  authority: sender,
-  destinationOwner: recipient.address
-});
+```bash
+surfpool start
 ```
 
-## !!steps التحقق من الأرصدة
+احفظ العرض التوضيحي باسم `demo.ts` وشغّله باستخدام `npx tsx demo.ts`.
 
-بعد اكتمال التحويل، استخدم `fetchBalance()` للتحقق من أرصدة الرموز. تأخذ هذه
-الطريقة عنوان المحفظة وتشتق تلقائياً حساب الرموز المرتبط المقابل لجلب الرصيد.
-
-<CodePlaceholder title="Basic Payment" />
-
-```ts !! title="Basic Payment"
-const client = createClient({
-  endpoint: "http://localhost:8899",
-  websocketEndpoint: "ws://localhost:8900",
-  commitment: "confirmed"
-});
-
-const splToken = client.splToken({
-  mint: mint.address,
-  tokenProgram: "auto"
-});
-
-const signature = await splToken.sendTransfer({
-  amount: 0.25,
-  authority: sender,
-  destinationOwner: recipient.address
-});
-
-// !focus(1:2)
-const senderBalance = await splToken.fetchBalance(sender.address);
-const recipientBalance = await splToken.fetchBalance(recipient.address);
-```
-
-</ScrollyCoding>
-
-### عرض توضيحي
-
-<CodeTabs flags="r">
-
-```ts !! title="Demo"
-// !collapse(1:13) collapsed
+```ts Demo highlight={34-42} expandable
 // Click ">" icon on left to expand demo imports
-import { createClient, lamports } from "@solana/client";
-import { generateKeypair } from "@solana/client/server";
-import type { ServerKeypair } from "@solana/client/server";
-import { getCreateAccountInstruction } from "@solana-program/system";
 import {
-  getCreateAssociatedTokenInstructionAsync,
-  getInitializeMintInstruction,
-  getMintSize,
+  createClient,
+  generateKeyPairSigner,
+  lamports,
+  type TransactionSigner
+} from "@solana/kit";
+import { solanaLocalRpc } from "@solana/kit-plugin-rpc";
+import { signer } from "@solana/kit-plugin-signer";
+import {
+  token2022Program,
   findAssociatedTokenPda,
-  getMintToInstruction,
   TOKEN_2022_PROGRAM_ADDRESS
 } from "@solana-program/token-2022";
 
-// Generate keypairs for sender and recipient
-const sender = (await generateKeypair()).signer;
-const recipient = (await generateKeypair()).signer;
+// Generate signers for sender and recipient
+const sender = await generateKeyPairSigner();
+const recipient = await generateKeyPairSigner();
 
 console.log("Sender Address:", sender.address);
 console.log("Recipient Address:", recipient.address);
 
-// Demo Setup: Create client, mint account, token accounts, and fund with initial tokens
-const { client, mint } = await demoSetup(sender, recipient);
+// Demo Setup: Create client, mint account, and fund the sender with initial tokens
+const { client, mint } = await demoSetup(sender);
 
 console.log("\nMint Address:", mint.address);
 
@@ -153,137 +167,96 @@ console.log("\nMint Address:", mint.address);
 // Basic Token Payment Demo
 // =============================================================================
 
-// Create splToken helper for this mint using @solana/client
-// !mark(1:4)
-const splToken = client.splToken({
-  mint: mint.address,
-  tokenProgram: "auto"
-});
-
-// Transfer tokens from sender to recipient (ATA and decimals handled automatically)
-// !mark(1:5)
-const signature = await splToken.sendTransfer({
-  amount: 0.25,
-  authority: sender,
-  destinationOwner: recipient.address
-});
+// Transfer tokens from sender to recipient. The source and destination ATAs are
+// derived automatically, and the recipient's ATA is created if it does not exist.
+const result = await client.token2022.instructions
+  .transferToATA({
+    mint: mint.address,
+    authority: sender,
+    recipient: recipient.address,
+    amount: 250_000n, // 0.25 tokens (base units for a mint with 6 decimals)
+    decimals: 6
+  })
+  .sendTransaction();
 
 console.log("\n=== Token Payment Complete ===");
-console.log("Transaction Signature:", signature.toString());
+console.log("Transaction Signature:", result.context.signature);
 
-// Fetch final token account balances using splToken helper
-const senderBalance = await splToken.fetchBalance(sender.address);
-const recipientBalance = await splToken.fetchBalance(recipient.address);
-console.log("\nSender Token Account Balance:", senderBalance);
-console.log("Recipient Token Account Balance:", recipientBalance);
+// Derive the sender and recipient ATAs to read their balances
+const [senderAta] = await findAssociatedTokenPda({
+  mint: mint.address,
+  owner: sender.address,
+  tokenProgram: TOKEN_2022_PROGRAM_ADDRESS
+});
+const [recipientAta] = await findAssociatedTokenPda({
+  mint: mint.address,
+  owner: recipient.address,
+  tokenProgram: TOKEN_2022_PROGRAM_ADDRESS
+});
+
+// Fetch final token account balances via RPC
+const senderBalance = await client.rpc.getTokenAccountBalance(senderAta).send();
+const recipientBalance = await client.rpc
+  .getTokenAccountBalance(recipientAta)
+  .send();
+console.log(
+  "\nSender Token Account Balance:",
+  senderBalance.value.uiAmountString
+);
+console.log(
+  "Recipient Token Account Balance:",
+  recipientBalance.value.uiAmountString
+);
 
 // =============================================================================
 // Demo Setup Helper Function
 // =============================================================================
-// !collapse(1:1000) collapsed
 
 /**
  * Sets up for a token transfer demo:
- * - Creates @solana/client instance
- * - Airdrops SOL to sender for transaction fees
- * - Generates mint keypair and creates/initializes mint account
- * - Creates associated token accounts for sender and recipient
- * - Mints initial tokens to sender
+ * - Creates a @solana/kit client with the Token-2022 program plugin
+ * - Airdrops SOL to the sender for transaction fees
+ * - Creates and initializes the mint (6 decimals)
+ * - Mints initial tokens to the sender's ATA (created automatically)
  *
- * @param sender - The sender's keypair (will be funded and used as mint authority)
- * @param recipient - The recipient's keypair
- * @returns Returns client instance and mint address
+ * @param sender - The sender's signer (funded and used as the mint authority)
+ * @returns The client instance and the mint signer
  */
-async function demoSetup(
-  sender: ServerKeypair["signer"],
-  recipient: ServerKeypair["signer"]
-) {
-  // Create @solana/client instance pointing to local validator
-  const client = createClient({
-    endpoint: "http://localhost:8899",
-    websocketEndpoint: "ws://localhost:8900",
-    commitment: "confirmed",
-    logger: () => {} // Disable all logs
-  });
+async function demoSetup(sender: TransactionSigner) {
+  // Create a @solana/kit client pointing to the local validator.
+  // signer(sender) sets the fee payer; solanaLocalRpc() targets 127.0.0.1:8899;
+  // token2022Program() adds the client.token2022 helper.
+  const client = createClient()
+    .use(signer(sender))
+    .use(solanaLocalRpc())
+    .use(token2022Program());
 
-  // Fund sender with SOL for transaction fees using @solana/client actions
-  await client.actions.requestAirdrop(sender.address, lamports(1_000_000_000n));
+  // Fund the sender with SOL for transaction fees
+  await client.airdrop(sender.address, lamports(1_000_000_000n));
 
-  // Generate keypair to use as address of mint
-  const mint = (await generateKeypair()).signer;
+  // Generate the signer to use as the mint's address
+  const mint = await generateKeyPairSigner();
 
-  // Get default mint account size (in bytes), no extensions enabled
-  const space = BigInt(getMintSize());
+  // Create and initialize the mint account.
+  // Invokes the System program (create account) and the Token-2022 program.
+  await client.token2022.instructions
+    .createMint({
+      newMint: mint,
+      decimals: 6,
+      mintAuthority: sender
+    })
+    .sendTransaction();
 
-  // Get minimum balance for rent exemption
-  const rent = await client.runtime.rpc
-    .getMinimumBalanceForRentExemption(space)
-    .send();
-
-  // Instruction to create new account for mint (token program)
-  // Invokes the system program
-  const createAccountInstruction = getCreateAccountInstruction({
-    payer: sender,
-    newAccount: mint,
-    lamports: rent,
-    space,
-    programAddress: TOKEN_2022_PROGRAM_ADDRESS
-  });
-
-  // Instruction to initialize mint account data
-  // Invokes the token 2022 program
-  const initializeMintInstruction = getInitializeMintInstruction({
-    mint: mint.address,
-    decimals: 6,
-    mintAuthority: sender.address
-  });
-
-  // Derive sender's associated token account address (ATA)
-  const [senderAta] = await findAssociatedTokenPda({
-    mint: mint.address,
-    owner: sender.address,
-    tokenProgram: TOKEN_2022_PROGRAM_ADDRESS
-  });
-
-  // Create instruction for sender's ATA
-  const createSenderAtaInstruction =
-    await getCreateAssociatedTokenInstructionAsync({
-      payer: sender,
+  // Mint initial tokens to the sender's ATA (created if it does not exist)
+  await client.token2022.instructions
+    .mintToATA({
       mint: mint.address,
-      owner: sender.address
-    });
-
-  // Create instruction for recipient's ATA
-  const createRecipientAtaInstruction =
-    await getCreateAssociatedTokenInstructionAsync({
-      payer: sender,
-      mint: mint.address,
-      owner: recipient.address
-    });
-
-  // Create instruction to mint initial tokens to sender
-  const mintToInstruction = getMintToInstruction({
-    mint: mint.address,
-    token: senderAta,
-    mintAuthority: sender.address,
-    amount: 1_000_000n // Mint 1.00 tokens (1,000,000 base units with 6 decimals)
-  });
-
-  // Combine all instructions and send using @solana/client transaction helper
-  const setupInstructions = [
-    createAccountInstruction, // Create mint account
-    initializeMintInstruction, // Initialize mint
-    createSenderAtaInstruction, // Create sender's ATA
-    createRecipientAtaInstruction, // Create recipient's ATA
-    mintToInstruction // Mint tokens to sender
-  ];
-
-  // Prepare and send transaction using @solana/client
-  await client.transaction.prepareAndSend({
-    authority: sender,
-    instructions: setupInstructions,
-    version: 0
-  });
+      owner: sender.address,
+      mintAuthority: sender,
+      amount: 1_000_000n, // 1.00 tokens (1,000,000 base units with 6 decimals)
+      decimals: 6
+    })
+    .sendTransaction();
 
   return {
     client,
@@ -291,5 +264,3 @@ async function demoSetup(
   };
 }
 ```
-
-</CodeTabs>

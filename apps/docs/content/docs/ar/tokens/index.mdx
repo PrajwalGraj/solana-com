@@ -1,70 +1,99 @@
 ---
-title: الرموز المميزة على سولانا
-description: تعرف على برامج الرموز المميزة في سولانا.
+title: الرموز
+description:
+  تعرّف على كيفية تمثيل الأصول الرقمية على سولانا باستخدام Token Programs وmint accounts وtoken accounts وإضافات Token-2022.
+"og:title": Solana Tokens, Token Accounts, and Token Extensions
+"twitter:title": Solana Tokens, Token Accounts, and Token Extensions
 ---
 
-الرموز المميزة هي أصول رقمية تمثل الملكية عبر فئات متنوعة من الأصول. يتيح
-الترميز رقمنة حقوق الملكية. يُشار إلى الرموز المميزة على سولانا باسم رموز SPL
-([مكتبة برامج سولانا](https://github.com/solana-program)).
+الرموز هي أصول رقمية تمثّل ملكية أي شيء، من الدولارات إلى حصص الصناديق الاستثمارية.
+وتُسمّى على سولانا رموز SPL (اختصار لـ Solana Program Library، أي مكتبة برامج سولانا).
 
-يغطي هذا القسم المفاهيم الأساسية لكيفية تمثيل الرموز المميزة على سولانا. راجع
-قسم [أساسيات رموز SPL](/docs/tokens/basics) للحصول على أمثلة التعليمات البرمجية.
+<Frame caption="يمر كل تغيير في الرصيد عبر Token Program، الذي يحدّث الـ mint وtoken accounts الخاصة به.">
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/diagrams/assets-overview-light.svg" alt="The Token Program updates a mint and its token accounts while owners authorize balance changes" />
 
-## النقاط الرئيسية
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/diagrams/assets-overview.svg" alt="The Token Program updates a mint and its token accounts while owners authorize balance changes" />
 
-- تحتوي [برامج الرموز المميزة](#token-program) على جميع منطق التعليمات للتفاعل
-  مع الرموز المميزة على الشبكة (القابلة للاستبدال وغير القابلة للاستبدال).
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/diagrams/assets-overview-sm-light.svg" alt="The Token Program updates a mint and its token accounts while owners authorize balance changes" />
 
-- يمثل [حساب الإصدار](#mint-account) رمزًا مميزًا محددًا ويخزن البيانات الوصفية
-  العامة حول الرمز المميز مثل إجمالي العرض وسلطة الإصدار (العنوان المصرح له
-  بإنشاء وحدات جديدة من الرمز المميز).
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/diagrams/assets-overview-sm.svg" alt="The Token Program updates a mint and its token accounts while owners authorize balance changes" />
+</Frame>
 
-- يتتبع [حساب الرمز المميز](#token-account) الملكية الفردية للرموز المميزة لحساب
-  إصدار محدد لمالك محدد.
+<Card title="إنشاء رمز باستخدام CLI" href="/developers/docs/tokens/quickstart">
+  أنشئ mint، وأصدر المعروض، وحوّل الرموز على devnet من متصفحك.
+</Card>
 
-- [حساب الرمز المميز المرتبط](#associated-token-account) هو حساب رمز مميز يتم
-  إنشاؤه بعنوان مشتق من عناوين المالك وحساب الإصدار.
+تشرح هذه الصفحة كيفية تمثيل الرموز. وللاطلاع على الشيفرة البرمجية، راجع
+[أساسيات الرموز](/developers/docs/tokens/basics).
 
-## برامج الرموز المميزة
+## النقاط الأساسية
 
-يحتوي نظام سولانا البيئي على برنامجين رئيسيين للرموز المميزة. الكود المصدري لكلا
-البرنامجين أدناه.
+- **Token Programs** تحتوي على كل منطق التعليمات الخاص بالرموز، سواء القابلة للاستبدال
+  أو غير القابلة للاستبدال.
+- يمثّل **mint account** رمزًا واحدًا ويخزّن المعروض منه وعدد خاناته العشرية
+  وصلاحياته.
+- يحتفظ **token account** برصيد مالك واحد من mint واحد.
+- **associated token account** هو token account عنوانه مشتق من
+  المالك والـ mint.
 
-<Cards>
+## Token Programs
+
+لدى سولانا برنامجان من نوع Token Program:
+
+<Columns cols={2}>
   <Card title="Token Program (الأصلي)" href="https://github.com/solana-program/token">
-   - قدرة الرموز المميزة الأساسية (الإصدار، النقل، إلخ.)
-   - ثابت ومستخدم على نطاق واسع
+   - قدرات أساسية للرموز (الإصدار، التحويل، إلخ)
+   - غير قابل للتعديل وواسع الاستخدام
   </Card>
 
   <Card title="Token Extension Program (Token 2022)" href="https://github.com/solana-program/token-2022">
    - يتضمن جميع ميزات Token Program الأصلي
    - يضيف ميزات من خلال "الإضافات"
   </Card>
-</Cards>
+</Columns>
 
-يحتوي Token Program على جميع منطق التعليمات للتفاعل مع الرموز المميزة على الشبكة
-(القابلة للاستبدال وغير القابلة للاستبدال). جميع الرموز المميزة على سولانا هي
-فعليًا [حسابات بيانات](/docs/core/accounts#data-account) مملوكة لـ Token
-Program.
+كل mint وtoken account هو
+[حساب بيانات](/developers/docs/core/accounts/account-types#data-accounts) مملوك لـ
+Token Program.
 
-![Token Program](/assets/docs/core/tokens/token-program.svg)
+<Frame caption="كل Token Program هو حساب قابل للتنفيذ يملكه المحمّل القابل للترقية (upgradeable loader). وتخزّن بياناته عنوان programdata account، الذي يحتوي على شيفرة البرنامج.">
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/token-program-light.svg" alt="Each token program is an executable account owned by the upgradeable loader. Its data stores the address of a program data account, which holds the program code." />
 
-### حساب الإصدار
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/token-program.svg" alt="Each token program is an executable account owned by the upgradeable loader. Its data stores the address of a program data account, which holds the program code." />
 
-يتم تحديد الرموز المميزة على سولانا بشكل فريد من خلال عنوان
-[حساب الإصدار](https://github.com/solana-program/token/blob/6d18ff73b1dd30703a30b1ca941cb0f1d18c2b2a/program/src/state.rs#L16-L30)
-المملوك لـ Token Program. يعمل هذا الحساب كعداد عام لرمز مميز محدد ويخزن بيانات
-مثل:
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/token-program-sm-light.svg" alt="Each token program is an executable account owned by the upgradeable loader. Its data stores the address of a program data account, which holds the program code." />
 
-- **العرض**: إجمالي عرض الرمز
-- **الكسور العشرية**: الدقة العشرية للرمز
-- **سلطة الإصدار**: الحساب المخول بإنشاء وحدات جديدة من الرمز، مما يزيد من العرض
-- **سلطة التجميد**: الحساب المخول بتجميد الرموز في token account، مما يمنع نقلها
-  أو حرقها
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/token-program-sm.svg" alt="Each token program is an executable account owned by the upgradeable loader. Its data stores the address of a program data account, which holds the program code." />
+</Frame>
 
-![حساب الإصدار](/assets/docs/core/tokens/mint-account.svg)
 
-التفاصيل الكاملة المخزنة في كل mint account تشمل ما يلي:
+### Mint Account
+
+يُعرَّف الرمز بعنوان
+[mint account](https://github.com/solana-program/token/blob/6d18ff73b1dd30703a30b1ca941cb0f1d18c2b2a/program/src/state.rs#L16-L30) الخاص به،
+والذي يخزّن:
+
+- **المعروض**: إجمالي المعروض من الرمز
+- **الخانات العشرية**: الدقة العشرية للرمز
+- **سلطة الـ mint**: الحساب المخوّل بإنشاء وحدات جديدة من الرمز،
+  مما يزيد المعروض
+- **سلطة التجميد**: الحساب المخوّل بتجميد الرموز في Token
+  Account، مما يمنع تحويلها أو حرقها
+
+تُحدَّد سلطة الـ mint عند تهيئة الـ mint، وليس بالضرورة أن تكون
+هي الحساب الذي أنشأ الـ mint أو دفع تكلفته.
+
+<Frame caption="يملك Token Program الـ mint، ويسجّل المعروض والخانات العشرية والصلاحيات.">
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/mint-account-light.svg" alt="A mint is owned by the Token Program and records supply, decimals, and authorities." />
+
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/mint-account.svg" alt="A mint is owned by the Token Program and records supply, decimals, and authorities." />
+
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/mint-account-sm-light.svg" alt="A mint is owned by the Token Program and records supply, decimals, and authorities." />
+
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/mint-account-sm.svg" alt="A mint is owned by the Token Program and records supply, decimals, and authorities." />
+</Frame>
+
+تتضمن التفاصيل الكاملة المخزنة في كل Mint Account ما يلي:
 
 ```rust title="Mint Account State"
 pub struct Mint {
@@ -84,22 +113,30 @@ pub struct Mint {
 }
 ```
 
-للمرجعية، إليك رابط Solana Explorer لـ
-[حساب إصدار USDC](https://explorer.solana.com/address/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v).
+على سبيل المثال، اطّلع على
+[USDC mint account](https://explorer.solana.com/address/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v)
+في مستكشف سولانا.
 
-### حساب الرمز (Token Account)
+### Token Account
 
-ينشئ Token Program
-[حسابات الرموز](https://github.com/solana-program/token/blob/6d18ff73b1dd30703a30b1ca941cb0f1d18c2b2a/program/src/state.rs#L87-L108)
-لتتبع الملكية الفردية لكل وحدة رمز. يخزن token account بيانات مثل:
+يتتبّع [token account](https://github.com/solana-program/token/blob/6d18ff73b1dd30703a30b1ca941cb0f1d18c2b2a/program/src/state.rs#L87-L108)
+رصيد مالك واحد من رمز واحد. ويخزّن:
 
-- **الإصدار**: الرمز الذي يحتفظ به token account
-- **المالك**: الحساب المخول بنقل الرموز من token account
-- **الكمية**: عدد الرموز التي يحتفظ بها token account حاليًا
+- **Mint**: الرمز الذي يحتفظ Token Account بوحدات منه
+- **المالك**: الحساب المخوّل بتحويل الرموز من Token Account
+- **المبلغ**: عدد الرموز التي يحتفظ بها Token Account حاليًا
 
-![حساب الرمز](/assets/docs/core/tokens/token-account.svg)
+<Frame caption="يسجّل token account الـ mint الخاص به ومالكه ورصيده.">
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/token-account-light.svg" alt="A token account records its mint, its owner, and its balance." />
 
-التفاصيل الكاملة المخزنة في كل token account تشمل ما يلي:
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/token-account.svg" alt="A token account records its mint, its owner, and its balance." />
+
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/token-account-sm-light.svg" alt="A token account records its mint, its owner, and its balance." />
+
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/token-account-sm.svg" alt="A token account records its mint, its owner, and its balance." />
+</Frame>
+
+تتضمن التفاصيل الكاملة المخزنة في كل Token Account ما يلي:
 
 ```rust title="Token Account State"
 pub struct Account {
@@ -126,323 +163,62 @@ pub struct Account {
 }
 ```
 
-تحتاج المحفظة إلى token account لكل رمز (mint) ترغب في الاحتفاظ به، مع تعيين
-عنوان المحفظة كمالك لـ token account. يمكن لكل محفظة امتلاك عدة token accounts
-لنفس الرمز (mint)، ولكن يمكن أن يكون لـ token account مالك واحد فقط ويحتفظ
-بوحدات من رمز واحد (mint).
+تحتاج المحفظة إلى token account، تكون هي مالكته، لكل mint تحتفظ به. ويمكن
+للمحفظة امتلاك عدة token accounts لنفس الـ mint، لكن لكل token account
+مالكًا واحدًا وmint واحدًا.
 
-![علاقة الحسابات](/assets/docs/core/tokens/token-account-relationship.svg)
+<Frame caption="يملك Token Program الـ mint وtoken accounts؛ ويشير token account إلى الـ mint الخاص به ومالكه.">
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/token-account-relationship-light.svg" alt="The Token Program owns mints and token accounts; a token account points to its mint and its owner." />
 
-<Callout type="info">
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/token-account-relationship.svg" alt="The Token Program owns mints and token accounts; a token account points to its mint and its owner." />
 
-لاحظ أن بيانات كل token account تتضمن حقل `owner` يحدد من لديه صلاحية على token
-account. هذا يختلف عن مالك البرنامج المحدد في نوع
-[الحساب](/docs/core/accounts#account-type) الأساسي، وهو Token Program لجميع
-token accounts.
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/token-account-relationship-sm-light.svg" alt="The Token Program owns mints and token accounts; a token account points to its mint and its owner." />
 
-</Callout>
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/token-account-relationship-sm.svg" alt="The Token Program owns mints and token accounts; a token account points to its mint and its owner." />
+</Frame>
 
-### حساب الرمز المرتبط (Associated Token Account)
+<Info>
 
-تعمل حسابات الرموز المميزة المرتبطة على تبسيط عملية العثور على عنوان token
-account لـ mint ومالك محددين. فكر في associated token account على أنه token
-account "الافتراضي" لـ mint ومالك محددين.
+يحدد الحقل `owner` في token account من يتحكم بالرصيد. وهذا
+يختلف عن مالك الحساب على مستوى البرنامج، والذي يكون دائمًا
+Token Program.
 
-يتم إنشاء associated token account بعنوان مشتق من عنوان المالك وعنوان mint
-account. من المهم أن تفهم أن associated token account هو مجرد token account
-بعنوان محدد.
+</Info>
 
-يقدم هذا مفهومًا أساسيًا في تطوير سولانا:
-[Program Derived Address (PDA)](/docs/core/pda). يشتق PDA عنوانًا بشكل حتمي
-باستخدام مدخلات محددة مسبقًا، مما يسهل العثور على عنوان الحساب.
+### Associated Token Account
 
-![حساب الرمز المميز المرتبط](/assets/docs/core/tokens/associated-token-account.svg)
+يُعدّ associated token account (ATA) الـ token account "الافتراضي" لمالك
+ومعه mint. وهو token account عادي بعنوان مشتق من
+عنوان المالك وعنوان الـ mint، بحيث يمكن لأي شخص العثور عليه.
 
-لاحظ أن كل محفظة تحتاج إلى token account خاص بها للاحتفاظ بالرموز المميزة من نفس
-الـ mint.
+يتطلب إنشاء ATA رصيدًا أدنى قابلًا للاسترداد لتخزين بيانات الحساب.
+ويموّل دافع التعليمة هذا الرصيد حتى عندما تكون محفظة أخرى هي مالكة
+الـ ATA. راجع
+[تكلفة ATA والدافع](/developers/docs/tokens/basics/create-token-account#cost-and-payer)
+للاطلاع على التكاليف الحالية واختلافات الحجم في Token-2022.
 
-![علاقة الحسابات الموسعة](/assets/docs/core/tokens/token-account-relationship-ata.svg)
+عنوان ATA هو [Program Derived Address (PDA)](/developers/docs/core/pda):
+يُشتق بشكل حتمي من مدخلات ثابتة.
 
-## أمثلة Token CLI
+<Frame caption="يُشتق عنوان associated token account من المحفظة والـ mint.">
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/associated-token-account-light.svg" alt="An associated token account's address is derived from the wallet and the mint." />
 
-يساعدك _sh`spl-token`_ CLI على تجربة رموز SPL المميزة. تستخدم الأمثلة أدناه
-طرفية [Solana Playground](https://beta.solpg.io/) لتشغيل أوامر CLI مباشرة في
-المتصفح دون الحاجة للتثبيت المحلي.
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/associated-token-account.svg" alt="An associated token account's address is derived from the wallet and the mint." />
 
-يتطلب إنشاء الرموز المميزة والحسابات SOL لإيداعات rent الحساب ورسوم المعاملات.
-بالنسبة لمستخدمي Solana Playground لأول مرة، قم بإنشاء محفظة Playground وقم
-بتشغيل أمر _sh`solana airdrop`_ في طرفية Playground. يمكنك أيضًا الحصول على SOL
-من devnet من [صنبور الويب](https://faucet.solana.com/) العام.
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/associated-token-account-sm-light.svg" alt="An associated token account's address is derived from the wallet and the mint." />
 
-```terminal
-$ solana airdrop 2
-```
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/associated-token-account-sm.svg" alt="An associated token account's address is derived from the wallet and the mint." />
+</Frame>
 
-قم بتشغيل _sh`spl-token --help`_ لرؤية جميع الأوامر المتاحة.
+تحتاج كل محفظة إلى associated token account خاص بها لكل mint تحتفظ به.
 
-```terminal
-$ spl-token --help
-```
+<Frame caption="محفظتان وmint ان تنتجان أربعة associated token accounts، واحد لكل زوج من محفظة وmint.">
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/token-account-relationship-ata-light.svg" alt="Two wallets and two mints give four associated token accounts, one for each wallet and mint pair." />
 
-لتثبيت _sh`spl-token`_ CLI محليًا، قم بتشغيل:
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/token-account-relationship-ata.svg" alt="Two wallets and two mints give four associated token accounts, one for each wallet and mint pair." />
 
-```terminal
-$ cargo install spl-token-cli
-```
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/core/tokens/token-account-relationship-ata-sm-light.svg" alt="Two wallets and two mints give four associated token accounts, one for each wallet and mint pair." />
 
-ابحث عن المزيد من الأمثلة في [وثائق](https://www.solana-program.com/docs/token)
-_sh`spl-token`_.
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/core/tokens/token-account-relationship-ata-sm.svg" alt="Two wallets and two mints give four associated token accounts, one for each wallet and mint pair." />
+</Frame>
 
-<Callout type="info">
-
-تختلف عناوين الحسابات المعروضة في مخرجات الطرفية الخاصة بك عن الأمثلة أدناه.
-استخدم العناوين من طرفية Playground الخاصة بك عند المتابعة. على سبيل المثال،
-يخرج أمر _sh`create-token`_ عنوان mint account مع محفظة Playground الخاصة بك
-كسلطة mint.
-
-</Callout>
-
-### إنشاء رمز مميز جديد
-
-لإنشاء رمز مميز جديد (mint account)، قم بتشغيل:
-
-```terminal
-$ spl-token create-token
-```
-
-تبدو النتيجة كالتالي:
-
-```sh title="Terminal Output"
-Creating token 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg
-
-Address:  99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg
-Decimals:  9
-
-Signature: 44fvKfT1ezBUwdzrCys3fvCdFxbLMnNvBstds76QZyE6cXag5NupBprSXwxPTzzjrC3cA6nvUZaLFTvmcKyzxrm1
-```
-
-يبدأ mint account الجديد بمعروض صفري. تحقق من المعروض الحالي باستخدام:
-
-```terminal
-$ spl-token supply <TOKEN_ADDRESS>
-```
-
-يُرجع أمر _sh`supply`_ للرمز المميز الجديد `0`:
-
-```sh title="Example"
-spl-token supply 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg
-```
-
-يتطلب إنشاء Mint Account جديد معاملة تحتوي على تعليمتين. إليك مثال بلغة
-Javascript على
-[Solana Playground](https://beta.solpg.io/660ce32ecffcf4b13384d00f).
-
-1. ينشئ System Program حسابًا جديدًا بمساحة لبيانات Mint Account وينقل الملكية
-   إلى Token Program.
-
-2. يقوم Token Program بتهيئة بيانات الحساب الجديد كـ Mint Account
-
-### إنشاء token account
-
-للاحتفاظ برموز مميزة من mint محدد، قم بإنشاء token account:
-
-```terminal
-$ spl-token create-account <TOKEN_ADDRESS>
-```
-
-مثال على الأمر:
-
-```sh title="Example"
-spl-token create-account 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg
-```
-
-النتيجة:
-
-```sh title="Terminal Output"
-Creating account AfB7uwBEsGtrrBqPTVqEgzWed5XdYfM1psPNLmf7EeX9
-
-Signature: 2BtrynuCLX9CNofFiaw6Yzbx6hit66pup9Sk7aFjwU2NEbFz7NCHD9w9sWhrCfEd73XveAGK1DxFpJoQZPXU9tS1
-```
-
-ينشئ أمر _sh`create-account`_ associated token account مع عنوان محفظتك كمالك.
-
-لإنشاء token account بمالك مختلف:
-
-```terminal
-$ spl-token create-account --owner <OWNER_ADDRESS> <TOKEN_ADDRESS>
-```
-
-ملاحظة: يحدد `<TOKEN_ADDRESS>` mint account الخاص بـ token account.
-
-مثال على الأمر:
-
-```sh title="Example"
-spl-token create-account --owner 2i3KvjDCZWxBsqcxBHpdEaZYQwQSYE6LXUMx5VjY5XrR 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg
-```
-
-النتيجة:
-
-```shell title="Terminal Output" /Hmyk3FSw4cfsuAes7sanp2oxSkE9ivaH6pMzDzbacqmt/
-Creating account Hmyk3FSw4cfsuAes7sanp2oxSkE9ivaH6pMzDzbacqmt
-
-Signature: 44vqKdfzspT592REDPY4goaRJH3uJ3Ce13G4BCuUHg35dVUbHuGTHvqn4ZjYF9BGe9QrjMfe9GmuLkQhSZCBQuEt
-```
-
-يتطلب إنشاء associated token account تعليمة واحدة تستدعي
-[Associated Token Program](https://github.com/solana-program/associated-token-account).
-إليك مثال بلغة Javascript على
-[Solana Playground](https://beta.solpg.io/660ce868cffcf4b13384d011).
-
-يستخدم Associated Token Program [استدعاءات البرامج المتقاطعة](/docs/core/cpi) من
-أجل:
-
-- [استدعاء System Program](https://github.com/solana-program/associated-token-account/blob/9d94201e8158f06015ff80ad47fefac62a2ec450/program/src/tools/account.rs#L19)
-  لإنشاء حساب جديد باستخدام PDA المقدم كعنوان
-- [استدعاء Token Program](https://github.com/solana-program/associated-token-account/blob/9d94201e8158f06015ff80ad47fefac62a2ec450/program/src/processor.rs#L138-L161)
-  لتهيئة بيانات token account
-
-لإنشاء token account جديد باستخدام keypair جديد بدلاً من عنوان associated token
-account، أرسل معاملة تحتوي على تعليمتين. إليك مثال بلغة Javascript على
-[Solana Playground](https://beta.solpg.io/660ce716cffcf4b13384d010).
-
-1. يقوم System Program بإنشاء حساب جديد مع مساحة لبيانات token account وينقل
-   الملكية إلى Token Program.
-
-2. يقوم Token Program بتهيئة البيانات كـ token account
-
-### سك الرموز المميزة
-
-لإنشاء وحدات جديدة من رمز مميز، اسك الرموز المميزة إلى token account:
-
-```terminal
-$ spl-token mint [OPTIONS] <TOKEN_ADDRESS> <TOKEN_AMOUNT> [--] [RECIPIENT_TOKEN_ACCOUNT_ADDRESS]
-```
-
-مثال على الأمر:
-
-```sh title="Example"
-spl-token mint 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg 100
-```
-
-النتيجة:
-
-```shell title="Terminal Output"
-Minting 100 tokens
-  Token: 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg
-  Recipient: AfB7uwBEsGtrrBqPTVqEgzWed5XdYfM1psPNLmf7EeX9
-
-Signature: 2NJ1m7qCraPSBAVxbr2ssmWZmBU9Jc8pDtJAnyZsZJRcaYCYMqq1oRY1gqA4ddQno3g3xcnny5fzr1dvsnFKMEqG
-```
-
-لسك الرموز المميزة إلى token account مختلف:
-
-```sh title="Example"
-spl-token mint 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg 100 -- Hmyk3FSw4cfsuAes7sanp2oxSkE9ivaH6pMzDzbacqmt
-```
-
-النتيجة:
-
-```shell title="Terminal Output"
-Minting 100 tokens
-  Token: 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg
-  Recipient: Hmyk3FSw4cfsuAes7sanp2oxSkE9ivaH6pMzDzbacqmt
-
-Signature: 3SQvNM3o9DsTiLwcEkSPT1Edr14RgE2wC54TEjonEP2swyVCp2jPWYWdD6RwXUGpvDNUkKWzVBZVFShn5yntxVd7
-```
-
-تقوم تعليمة _rs`MintTo`_ على Token Program بإنشاء رموز مميزة جديدة. يجب أن توقع
-سلطة السك على المعاملة. تسك التعليمة الرموز المميزة إلى token account وتزيد من
-إجمالي العرض على mint account. إليك مثال بلغة Javascript على
-[Solana Playground](https://beta.solpg.io/660cea45cffcf4b13384d012).
-
-### نقل الرموز المميزة
-
-لنقل الرموز المميزة بين حسابات الرموز المميزة:
-
-```sh title="Terminal"
-spl-token transfer [OPTIONS] <TOKEN_ADDRESS> <TOKEN_AMOUNT> <RECIPIENT_ADDRESS or RECIPIENT_TOKEN_ACCOUNT_ADDRESS>
-```
-
-مثال على الأمر:
-
-```sh title="Example"
-spl-token transfer 99zqUzQGohamfYxyo8ykTEbi91iom3CLmwCA75FK5zTg 100 Hmyk3FSw4cfsuAes7sanp2oxSkE9ivaH6pMzDzbacqmt
-```
-
-النتيجة:
-
-```shell title="Terminal Output"
-Transfer 100 tokens
-  Sender: AfB7uwBEsGtrrBqPTVqEgzWed5XdYfM1psPNLmf7EeX9
-  Recipient: Hmyk3FSw4cfsuAes7sanp2oxSkE9ivaH6pMzDzbacqmt
-
-Signature: 5y6HVwV8V2hHGLTVmTmdySRiEUCZnWmkasAvJ7J6m7JR46obbGKCBqUFgLpZu5zQGwM4Xy6GZ4M5LKd1h6Padx3o
-```
-
-تتعامل تعليمة _rs`Transfer`_ في Token Program مع عمليات تحويل الرموز. يجب على
-مالك حساب الرمز الخاص بالمرسل التوقيع على المعاملة. تقوم التعليمة بنقل الرموز
-بين حسابات الرموز. إليك مثال بلغة Javascript على
-[Solana Playground](https://beta.solpg.io/660ced84cffcf4b13384d013).
-
-يحتاج كل من المرسل والمستلم إلى حسابات رموز للرمز المحدد (mint). يمكن للمرسل
-تضمين تعليمات لإنشاء حساب الرمز الخاص بالمستلم في نفس المعاملة.
-
-### إنشاء بيانات وصفية للرمز
-
-هناك طريقتان لإضافة البيانات الوصفية (الاسم والرمز والصورة) إلى الرموز على
-سولانا:
-
-1. **[Metaplex Token Metadata](/docs/tokens/metaplex)** - ينشئ حساب بيانات وصفية
-   منفصل مرتبط بحساب السك الخاص بك. يعمل مع Token Program الأصلي و Token-2022
-   ومدعوم على نطاق واسع من قبل المحافظ والأسواق.
-
-2. **[Token Extensions Metadata](/docs/tokens/extensions/metadata)** - يخزن
-   البيانات الوصفية مباشرة على mint account باستخدام Token-2022. نهج أحدث بدعم
-   مدمج. امتداد البيانات الوصفية متاح فقط لحسابات السك التي تم إنشاؤها باستخدام
-   Token-2022. لإضافة البيانات الوصفية إلى حسابات السك التي تم إنشاؤها باستخدام
-   Token Program الأصلي، استخدم Metaplex Token Metadata Program.
-
-#### مثال SPL Token CLI
-
-يتيح لك Token Extensions Program تخزين البيانات الوصفية مباشرة على Mint Account.
-لإنشاء رمز مع امتداد البيانات الوصفية:
-
-```sh title="Example"
-spl-token create-token --program-id TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb --enable-metadata
-```
-
-الإخراج:
-
-```shell title="Terminal Output"
-Creating token BdhzpzhTD1MFqBiwNdrRy4jFo2FHFufw3n9e8sVjJczP under program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb
-To initialize metadata inside the mint, please run `spl-token initialize-metadata BdhzpzhTD1MFqBiwNdrRy4jFo2FHFufw3n9e8sVjJczP <YOUR_TOKEN_NAME> <YOUR_TOKEN_SYMBOL> <YOUR_TOKEN_URI>`, and sign with the mint authority.
-
-Address:  BdhzpzhTD1MFqBiwNdrRy4jFo2FHFufw3n9e8sVjJczP
-Decimals:  9
-
-Signature: 5iQofFeXdYhMi9uTzZghcq8stAaa6CY6saUwcdnELST13eNSifiuLbvR5DnRt311frkCTUh5oecj8YEvZSB3wfai
-```
-
-لتهيئة البيانات الوصفية:
-
-```sh title="Terminal"
-spl-token initialize-metadata <TOKEN_MINT_ADDRESS> <YOUR_TOKEN_NAME> <YOUR_TOKEN_SYMBOL> <YOUR_TOKEN_URI>
-```
-
-يرتبط رابط URI الخاص بالرمز بالبيانات الوصفية خارج السلسلة. انظر مثالاً لتنسيق
-JSON
-[هنا](https://raw.githubusercontent.com/solana-developers/opos-asset/main/assets/DeveloperPortal/metadata.json).
-
-مثال على الأمر:
-
-```sh title="Example"
-spl-token initialize-metadata BdhzpzhTD1MFqBiwNdrRy4jFo2FHFufw3n9e8sVjJczP "TokenName" "TokenSymbol" "https://raw.githubusercontent.com/solana-developers/opos-asset/main/assets/DeveloperPortal/metadata.json"
-```
-
-اعرض البيانات الوصفية على
-[Solana Explorer](https://explorer.solana.com/address/BdhzpzhTD1MFqBiwNdrRy4jFo2FHFufw3n9e8sVjJczP?cluster=devnet).
-
-تعلم المزيد في [قسم Token Extensions](/docs/tokens/extensions/metadata). للحصول
-على تفاصيل حول Token Extensions، راجع
-[قسم Token Extensions](/docs/tokens/extensions)
-و[وثائق SPL](https://www.solana-program.com/docs/token-2022/extensions).

@@ -3,8 +3,8 @@
 import { useMemo } from "react";
 import { Link as I18nLink } from "@workspace/i18n/routing";
 import { useRouter, usePathname } from "@workspace/i18n/use-router";
-import classNames from "classnames";
-import { shouldUseNextLink } from "./url-config";
+import { clsx as classNames } from "clsx";
+import { isDocsHref, shouldUseNextLink } from "./url-config";
 
 interface LinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   children: React.ReactNode;
@@ -13,6 +13,7 @@ interface LinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   activeClassName?: string;
   partiallyActive?: boolean;
   partiallyActiveIgnore?: string[];
+  partiallyActiveMatch?: string[];
   className?: string;
   scroll?: boolean;
   prefetch?: boolean;
@@ -29,11 +30,13 @@ const Link = ({
   activeClassName = "",
   partiallyActive = false,
   partiallyActiveIgnore = [],
+  partiallyActiveMatch = [],
   className,
   ...other
 }: LinkProps) => {
   const linkTo = to ?? href ?? "";
-  const useNextLink = shouldUseNextLink(linkTo);
+  const opensDocs = isDocsHref(linkTo);
+  const useNextLink = !opensDocs && shouldUseNextLink(linkTo);
 
   const { isReady } = useRouter();
 
@@ -42,11 +45,18 @@ const Link = ({
   const isActive = useMemo(() => {
     return (
       asPath === linkTo ||
+      partiallyActiveMatch.some((el) => asPath.startsWith(el)) ||
       (partiallyActive &&
         asPath.includes(linkTo) &&
         !partiallyActiveIgnore.filter((el) => asPath.startsWith(el)).length)
     );
-  }, [partiallyActive, asPath, linkTo, partiallyActiveIgnore]);
+  }, [
+    partiallyActive,
+    asPath,
+    linkTo,
+    partiallyActiveIgnore,
+    partiallyActiveMatch,
+  ]);
 
   if (useNextLink) {
     const { scroll, prefetch, ...aProps } = other;
@@ -65,7 +75,8 @@ const Link = ({
     );
   }
   const { rel, target, ...anchorProps } = other;
-  const resolvedTarget = isExternalHref(linkTo) ? (target ?? "_blank") : target;
+  const resolvedTarget =
+    isExternalHref(linkTo) || opensDocs ? (target ?? "_blank") : target;
   const resolvedRel =
     resolvedTarget === "_blank" ? (rel ?? "noopener noreferrer") : rel;
 

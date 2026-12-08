@@ -1,72 +1,55 @@
 ---
-title: Handleiding voor uitgevers van Confidential Transfer
+title: Issuer-handleiding voor Confidential Balances
+sidebarTitle: "Issuer-handleiding voor Confidential Balances"
 description:
-  Leer hoe u een token uitgeeft en beheert dat gebruikmaakt van de Confidential
-  Transfer-extensie, inclusief goedkeuringsbeleid, auditors, kosten en
-  vertrouwelijke mint en burn.
+  Leer hoe je een token uitgeeft en beheert dat Confidential Balances gebruikt, inclusief goedkeuringsbeleid, auditors, fees en confidential mint en burn.
 ---
 
-# Vertrouwelijke Transfer-tokens uitgeven op Solana
+Deze handleiding is bedoeld voor **issuers**: teams die een Token-2022 mint
+maken en beheren die Confidential Balances gebruikt. Ze behandelt de keuzes die je
+bij het aanmaken van de mint maakt en de handelingen die je gedurende de levensduur
+van de mint uitvoert. Voor de flow aan de kant van de houder (deposit, apply, transfer, withdraw) zie je de stapsgewijze
+pagina's, en voor het ondersteunen van deze tokens in een product de
+[Integratiehandleiding](/developers/docs/tokens/extensions/confidential-transfer/integration-guide).
 
-Deze handleiding is bedoeld voor **uitgevers**: teams die een Token-2022-mint
-aanmaken en beheren die gebruikmaakt van de Confidential Transfer-extensie. Het
-behandelt de keuzes die u maakt bij het aanmaken van de mint en de bewerkingen
-die u uitvoert gedurende de levensduur van de mint. Voor de houderszijde
-(storten, toepassen, overmaken, opnemen) zie de stapsgewijze pagina's, en voor
-de ondersteuning van deze tokens in een product zie de
-[Integratiehandleiding](/docs/tokens/extensions/confidential-transfer/integration-guide).
+Confidential Balances houdt transferbedragen en rekeningsaldi versleuteld,
+terwijl accountadressen, de mint en eigenaren openbaar blijven. De extensie
+is afhankelijk van het ZK ElGamal Proof Program voor onchain-verificatie van proofs, dus de
+mint is bruikbaar op clusters waar dat programma is ingeschakeld.
 
-Vertrouwelijke overdrachten houden overdrachtsbedragen en accountsaldi
-versleuteld, terwijl accountadressen, de mint en eigenaren openbaar blijven. Ze
-zijn afhankelijk van het ZK ElGamal Proof Program voor
-onchain-bewijsverificatie, waardoor de mint bruikbaar is op clusters waar dat
-programma is ingeschakeld.
+## Keuzes bij het aanmaken
 
-<Callout type="warn" title="Beschikbaarheid">
-  Vertrouwelijke overdrachten vereisen de Token-2022
-  [`program@v11.0.0`](https://github.com/solana-program/token-2022/releases/tag/program%40v11.0.0)
-  of hoger. Ze zijn vandaag beschikbaar op devnet en staan gepland om in juni
-  2026 op mainnet te worden ingeschakeld. Het Token Extension Program wordt
-  afzonderlijk op elk cluster geïmplementeerd, dus bevestig de implementatie op
-  het cluster dat u als doel instelt.
-</Callout>
+De Confidential Balances-extensie moet worden geïnitialiseerd voordat de mint
+wordt geïnitialiseerd en kan niet achteraf worden toegevoegd. Bij het aanmaken bepaal je:
 
-## Keuzes die u maakt bij het aanmaken
+- **Goedkeuringsbeleid**: of accounts zich zonder toestemming mogen aanmelden voor Confidential Balances
+  (`auto`) of moeten worden goedgekeurd door de Confidential
+  Balances-authority van de mint (`manual`).
+- **Auditor**: of je een globale ElGamal-publieke sleutel voor een auditor instelt, zodat een
+  aangewezen partij elk transferbedrag van de mint kan ontsleutelen. Optioneel en
+  later te wijzigen.
+- **Optionele aanvullende extensies**: confidential transfer fees (gekoppeld aan de
+  transfer fee-extensie) en confidential mint/burn, beide hieronder behandeld. Ook deze
+  moeten bij het aanmaken worden geïnitialiseerd.
 
-De Confidential Transfer-extensie moet worden geïnitialiseerd voordat de mint
-wordt geïnitialiseerd en kan later niet meer worden toegevoegd. Bij het aanmaken
-beslist u:
+## Een confidential mint aanmaken
 
-- **Goedkeuringsbeleid**: of accounts toestemming kunnen geven voor
-  vertrouwelijke overdrachten zonder toestemming (`auto`) of goedgekeurd moeten
-  worden door de vertrouwelijke overdrachtsautoriteit van de mint (`manual`).
-- **Auditor**: of u een globale auditor-ElGamal-publieke sleutel wilt instellen
-  zodat een aangewezen partij elk overdrachtsbedrag voor de mint kan
-  ontsleutelen. Optioneel en kan later worden gewijzigd.
-- **Optionele aanvullende extensies**: vertrouwelijke overdrachtskosten
-  (gecombineerd met de overdrachtskosten-extensie) en vertrouwelijke mint/burn,
-  beide hieronder behandeld. Deze moeten ook bij het aanmaken worden
-  geïnitialiseerd.
+De CLI stelt het goedkeuringsbeleid in met `--enable-confidential-transfers auto` of
+`manual`; bij `auto` kan elke houder zijn eigen account configureren, terwijl `manual`
+dat afhankelijk maakt van goedkeuring door de Confidential Balances-authority (die
+standaard de mint authority is). De clientpaden nemen dezelfde instellingen over via
+de `ConfidentialTransferMint`-parameters: een authority, de auto-approve-vlag
+en een optionele auditorsleutel. Zowel het goedkeuringsbeleid als de auditor kunnen
+later worden gewijzigd (zie [Een auditor configureren](#configure-an-auditor)); alleen de
+aanwezigheid van de extensie zelf ligt bij het aanmaken vast.
 
-## Maak een vertrouwelijke mint aan
+<CodeGroup>
 
-De CLI stelt het goedkeuringsbeleid in met
-`--enable-confidential-transfers auto` of `manual`; `auto` laat elke houder zijn
-eigen account configureren, terwijl `manual` dit koppelt aan goedkeuring door de
-vertrouwelijke overdrachtautoriteit (die standardaard de mint-autoriteit is). De
-clientpaden nemen dezelfde instellingen over via de `ConfidentialTransferMint`
-parameters: een autoriteit, de automatische-goedkeuringsvlag, en een optionele
-auditorsleutel. Zowel het goedkeuringsbeleid als de auditor kunnen later worden
-gewijzigd (zie [Configureer een auditor](#configure-an-auditor)); alleen de
-aanwezigheid van de extensie zelf ligt vast bij aanmaak.
-
-<CodeTabs>
-
-```terminal !! title="create-confidential-mint.sh"
-$ spl-token --program-id TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb create-token --enable-confidential-transfers auto
+```bash create-confidential-mint.sh
+spl-token --program-id TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb create-token --enable-confidential-transfers auto
 ```
 
-```rust !! title="create-confidential-mint.rs"
+```rust create-confidential-mint.rs
 use spl_token_client::token::ExtensionInitializationParams;
 
 let extensions = vec![ExtensionInitializationParams::ConfidentialTransferMint {
@@ -80,7 +63,7 @@ token
     .await?;
 ```
 
-```ts !! title="create-confidential-mint.ts"
+```ts create-confidential-mint.ts
 import { getCreateAccountInstruction } from "@solana-program/system";
 import {
   extension,
@@ -90,7 +73,7 @@ import {
   TOKEN_2022_PROGRAM_ADDRESS
 } from "@solana-program/token-2022";
 
-// Size the mint account to include the confidential transfer extension.
+// Size the mint account to include the Confidential Balances extension.
 const space = BigInt(
   getMintSize([
     extension("ConfidentialTransferMint", {
@@ -128,35 +111,32 @@ const instructions = [
 // Sign with the payer and mint keypair, then send.
 ```
 
-</CodeTabs>
+</CodeGroup>
 
-## Configureer een auditor
+## Een auditor configureren
 
-Een globale auditor is een ElGamal-publieke sleutel die op de mint is
-opgeslagen. Wanneer ingesteld, versleutelt elke vertrouwelijke overdracht het
-bedrag ook onder deze sleutel, zodat wiegene de bijbehorende geheime sleutel
-bezit alle overdrachtsbedragen voor de mint kan ontcijferen. Dit is hoe
-vertrouwelijke overdrachten compatibel blijven met audit- en
-compliancevereisten: het publiek ziet niets, de auditor ziet alles.
+Een globale auditor is een ElGamal-publieke sleutel die op de mint is opgeslagen. Als die is ingesteld, versleutelt elke
+confidential transfer zijn bedrag bovendien onder deze sleutel, zodat
+wie de bijbehorende geheime sleutel bezit alle transferbedragen van
+de mint kan ontsleutelen. Zo blijft Confidential Balances compatibel met audit- en
+compliance-eisen: het publiek ziet niets, de auditor ziet alles.
 
-De vertrouwelijke overdrachtautoriteit kan de auditor op elk moment instellen,
-roteren of verwijderen. Dezelfde bewerking werkt ook het goedkeuringsbeleid bij.
-Op de CLI is de auditorsleutel een base64-codering van een ElGamal-publieke
-sleutel; geef `--auditor-pubkey none` door om deze te verwijderen en
-`--approve-policy auto|manual` om het beleid te wijzigen.
+De Confidential Balances-authority kan de auditor op elk moment instellen, roteren of wissen.
+Dezelfde handeling werkt ook het goedkeuringsbeleid bij. In de CLI is de auditorsleutel
+een base64-codering van een ElGamal-publieke sleutel; geef `--auditor-pubkey none` mee
+om hem te verwijderen en `--approve-policy auto|manual` om het beleid te wijzigen.
 
-Rotatie heeft alleen invloed op toekomstige overdrachten. Bedragen in
-transacties die al onchain staan, blijven versleuteld onder de auditorsleutel
-die actief was op het moment van uitvoering; bewaar daarom oude auditorsleutels
-als u historische activiteit wilt ontcijferen.
+Rotatie heeft alleen invloed op toekomstige transfers. Bedragen in transacties die al onchain staan,
+blijven versleuteld met de auditorsleutel die actief was toen ze werden uitgevoerd, dus bewaar
+oude auditorsleutels als je historische activiteit moet ontsleutelen.
 
-<CodeTabs>
+<CodeGroup>
 
-```terminal !! title="update-confidential-settings.sh"
-$ spl-token update-confidential-transfer-settings <MINT_PUBKEY> --auditor-pubkey <AUDITOR_ELGAMAL_PUBKEY>
+```bash update-confidential-settings.sh
+spl-token update-confidential-transfer-settings <MINT_PUBKEY> --auditor-pubkey <AUDITOR_ELGAMAL_PUBKEY>
 ```
 
-```rust !! title="update-confidential-settings.rs"
+```rust update-confidential-settings.rs
 token
     .confidential_transfer_update_mint(
         &authority,
@@ -167,38 +147,44 @@ token
     .await?;
 ```
 
-```ts !! title="update-confidential-settings.ts"
+```ts update-confidential-settings.ts
 import { getUpdateConfidentialTransferMintInstruction } from "@solana-program/token-2022";
 
 const ix = getUpdateConfidentialTransferMintInstruction({
   mint,
-  authority, // confidential transfer authority (signer)
+  authority, // Confidential Balances authority (signer)
   autoApproveNewAccounts: true,
   auditorElgamalPubkey // an ElGamal pubkey Address, or null to clear
 });
 ```
 
-</CodeTabs>
+</CodeGroup>
 
-<Callout type="warn">
-  De geheime sleutel van de auditor kan elk overdrachtsbedrag voor de mint
-  ontcijferen. Bewaar deze met dezelfde zorgvuldigheid als een
-  ondertekeningssleutel, en plan voor rotatie. De auditor instellen op `None`
-  schakelt de zichtbaarheid van bedragen uit voor iedereen, behalve de
-  accounteigenaren zelf.
-</Callout>
+<Warning>
+  De geheime sleutel van de auditor kan elk transferbedrag van de mint ontsleutelen. Beheer
+  hem met dezelfde zorgvuldigheid als een ondertekeningssleutel en plan rotatie in. Als je de
+  auditor op `None` zet, is bedragzichtbaarheid uitgeschakeld voor iedereen behalve de accounteigenaren
+  zelf.
+</Warning>
 
-## Accounts goedkeuren (handmatig beleid)
+## Accounts goedkeuren (manual-beleid)
 
-Met een handmatig goedkeuringsbeleid kan een account dat is geconfigureerd voor
-vertrouwelijke overdrachten niet vertrouwelijk transacteren totdat de autoriteit
-voor vertrouwelijke overdrachten het goedkeurt. Dit geeft uitgevers een
-toegangspoort voor deelnemers op de allowlist of met KYC-verificatie. De CLI
-biedt geen goedkeuringsopdracht, dus goedkeuring verloopt via een client.
+Bij een manual-goedkeuringsbeleid kan een account dat voor Confidential Balances is geconfigureerd
+pas vertrouwelijk transacties uitvoeren nadat de Confidential Balances-authority het
+heeft goedgekeurd. Dit geeft issuers een poort voor deelnemers op een allowlist of met KYC-verificatie.
+spl-token-cli 5.7 en later heeft een `approve-confidential-transfer-account`-
+commando, ondertekend door de Confidential Balances-authority (de CLI-keypair tenzij
+je `--confidential-transfer-authority` meegeeft). Eerdere CLI-versies hebben geen
+approve-commando, dus keur goed via een client.
 
-<CodeTabs>
+<CodeGroup>
 
-```rust !! title="approve-account.rs"
+```bash approve-account.sh
+# Requires spl-token-cli 5.7 or later.
+spl-token approve-confidential-transfer-account --address <TOKEN_ACCOUNT_ADDRESS>
+```
+
+```rust approve-account.rs
 token
     .confidential_transfer_approve_account(
         &token_account,
@@ -208,42 +194,52 @@ token
     .await?;
 ```
 
-```ts !! title="approve-account.ts"
+```ts approve-account.ts
 import { getApproveConfidentialTransferAccountInstruction } from "@solana-program/token-2022";
 
 const ix = getApproveConfidentialTransferAccountInstruction({
   token, // the token account to approve
   mint,
-  authority // confidential transfer authority (signer)
+  authority // Confidential Balances authority (signer)
 });
 ```
 
-</CodeTabs>
+</CodeGroup>
 
-## Vertrouwelijke overdrachtskosten
+## Confidential transfer fees
 
-Als uw mint [overdrachtskosten](/docs/tokens/extensions/transfer-fees) in
-rekening brengt en overdrachten vertrouwelijk zijn, moeten de kosten ook
-vertrouwelijk worden ingehouden. De `ConfidentialTransferFeeConfig`-extensie
-verwerkt dit en wordt geïnitialiseerd bij het aanmaken van de mint, samen met
-zowel de overdrachtskosten- als de vertrouwelijke overdrachtsextensies.
+Als je mint een [transfer fee](/developers/docs/tokens/extensions/transfer-fees) hanteert en
+transfers vertrouwelijk zijn, moet de fee ook vertrouwelijk worden ingehouden. De
+`ConfidentialTransferFeeConfig`-extensie regelt dit en wordt bij het aanmaken van de
+mint geïnitialiseerd, samen met zowel de transfer fee- als de Confidential Balances-
+extensie.
 
-Ingehouden kosten worden versleuteld opgebouwd op ontvangersaccounts, worden
-naar de mint overgebracht en vervolgens opgenomen door de autoriteit voor het
-opnemen van ingehouden kosten. Elk kostenbedrag blijft durend versleuteld. Niets
-hiervan is toegankelijk via de CLI. De ElGamal-geheime sleutel van de autoriteit
-voor het opnemen van ingehouden kosten kan ingehouden kostenbedragen
-ontsleutelen, wat in combinatie met de openbare kostenparameters informatie over
-overdachtsbedragen kan onthullen. Behandel die sleutel daarom als gevoelig.
+Ingehouden fees worden versleuteld opgebouwd op ontvangende accounts, naar de mint geharvest
+en vervolgens opgenomen door de withdraw withheld authority. Elk feebedrag blijft
+de hele tijd versleuteld. In de CLI stelt `create-token` de fee-configuratie in, en
+spl-token-cli 5.7 en later kan confidential fees ook harvesten en opnemen;
+eerdere versies kunnen dat niet. De geheime ElGamal-sleutel van de withdraw
+withheld authority kan ingehouden feebedragen ontsleutelen, wat in combinatie met
+de openbare feeparameters informatie over transferbedragen kan onthullen,
+dus behandel die sleutel als gevoelig.
 
-### De kostenconfiguratie initialiseren
+### De fee-configuratie initialiseren
 
-Voeg dit toe samen met `ConfidentialTransferMint` en de
-overdrachtskosten-configuratie bij hetzelfde aanmaken van de mint.
+Neem dit op naast `ConfidentialTransferMint` en de transfer fee-configuratie bij
+dezelfde mintcreatie. In de CLI voegt `create-token`
+`ConfidentialTransferFeeConfig` toe zodra je een transfer fee samen met
+`--enable-confidential-transfers` meegeeft, en leidt het de withdraw withheld ElGamal-sleutel
+af van de CLI-keypair.
 
-<CodeTabs>
+<CodeGroup>
 
-```rust !! title="init-confidential-fee.rs"
+```bash init-confidential-fee.sh
+spl-token --program-id TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb create-token \
+  --transfer-fee-basis-points 100 --transfer-fee-maximum-fee 50 \
+  --enable-confidential-transfers auto
+```
+
+```rust init-confidential-fee.rs
 use spl_token_client::token::ExtensionInitializationParams;
 
 ExtensionInitializationParams::ConfidentialTransferFeeConfig {
@@ -252,7 +248,7 @@ ExtensionInitializationParams::ConfidentialTransferFeeConfig {
 };
 ```
 
-```ts !! title="init-confidential-fee.ts"
+```ts init-confidential-fee.ts
 import { getInitializeConfidentialTransferFeeInstruction } from "@solana-program/token-2022";
 
 const ix = getInitializeConfidentialTransferFeeInstruction({
@@ -262,26 +258,44 @@ const ix = getInitializeConfidentialTransferFeeInstruction({
 });
 ```
 
-</CodeTabs>
+</CodeGroup>
 
-### Ingehouden kosten oogsten en opnemen
+### Ingehouden fees harvesten en opnemen
 
-Oogsten verplaatst de versleuteld ingehouden kosten van accounts naar de mint;
-opnemen verplaatst ze uit de mint naar een gekozen account. Er zijn twee
-autoriteiten betrokken, die elk kunnen verschillen van de mint-autoriteit:
+Harvesten verplaatst de versleutelde ingehouden fees van accounts naar de mint;
+opnemen verplaatst ze uit de mint naar een gekozen account. Er zijn twee authorities
+bij betrokken, en beide kunnen afwijken van de mint authority:
 
-- De **autoriteit voor vertrouwelijke overdrachtskosten** (de `authority`
-  ingesteld op `ConfidentialTransferFeeConfig`) schakelt het oogsten in of uit.
-- De **autoriteit voor het opnemen van ingehouden kosten** (vanuit de
-  `TransferFeeConfig` van de overdrachtskosten-extensie) neemt de geoogste
-  kosten uit de mint op.
+- De **confidential transfer fee authority** (de `authority` die is ingesteld op
+  `ConfidentialTransferFeeConfig`) schakelt harvesten in of uit.
+- De **withdraw withheld authority** (uit de `TransferFeeConfig` van de transfer fee-extensie)
+  neemt de geharveste fees op uit de mint.
 
-Opnames vereisen een gelijkheids- en een bereikbewijs, inline aangeleverd of
-geverifieerd in contextstaataccounts.
+Opnames vereisen een equality proof en een range proof, inline meegegeven of geverifieerd
+in context state-accounts.
 
-<CodeTabs>
+In de CLI heeft een confidential transfer op een mint met een transfer fee
+`--expected-fee <AMOUNT>` nodig. Zonder deze optie stuurt de CLI een gewone confidential
+`Transfer`, die het programma afwijst met `InvalidInstructionData`.
 
-```rust !! title="harvest-withdraw-fees.rs"
+<CodeGroup>
+
+```bash harvest-withdraw-fees.sh
+# Requires spl-token-cli 5.7 or later.
+
+# Confidential transfer fee authority: allow (or stop) harvesting to the mint.
+spl-token enable-confidential-fee-harvesting <MINT_ADDRESS>
+
+# Permissionless: move withheld fees from accounts into the mint.
+spl-token harvest-withheld-confidential-tokens <MINT_ADDRESS> <TOKEN_ACCOUNT_ADDRESS>
+
+# Withdraw withheld authority: move the harvested fees into a token account
+# configured for Confidential Balances (--owner signs for that account if it
+# isn't the CLI keypair).
+spl-token withdraw-withheld-tokens <RECIPIENT_TOKEN_ACCOUNT> --include-mint --confidential
+```
+
+```rust harvest-withdraw-fees.rs
 // Permissionless: move withheld fees from accounts into the mint.
 token
     .confidential_transfer_harvest_withheld_tokens_to_mint(&[&source_account])
@@ -302,7 +316,7 @@ token
     .await?;
 ```
 
-```ts !! title="harvest-withdraw-fees.ts"
+```ts harvest-withdraw-fees.ts
 import {
   getEnableHarvestToMintInstruction,
   getHarvestWithheldTokensToMintForConfidentialTransferFeeInstruction
@@ -320,44 +334,61 @@ const harvestIx =
   });
 ```
 
-</CodeTabs>
+</CodeGroup>
 
-In de JS-client vereist het opnemen van de geoogste vergoedingen uit de mint
+In de JS-client vereist het opnemen van de geharveste fees uit de mint
 (`getWithdrawWithheldTokensFromMintForConfidentialTransferFeeInstruction`)
-bovendien een gelijkheids- en bereikbewijs dat is geverifieerd in
-contextstaataccounts, zodat het hetzelfde bewijs-accountpatroon volgt als een
-vertrouwelijke overdracht.
+bovendien een equality proof en een range proof die zijn geverifieerd in context state-
+accounts, dus het volgt hetzelfde proof-accountpatroon als een confidential
+transfer.
 
-## Vertrouwelijk aanmaken en verbranden
+## Confidential mint en burn
 
-De `ConfidentialMintBurn`-extensie stelt de mint-autoriteit in staat om aanbod
-rechtstreeks op basis van vertrouwelijke saldi uit te geven en te verbranden,
-waarbij het totale aanbod versleuteld blijft. Een mint met deze extensie
-schakelt het publieke storting- en opnamepad uit, omdat tokens uitsluitend
-vertrouwelijk bestaan. Zie de
+Met de `ConfidentialMintBurn`-extensie kan de mint authority supply rechtstreeks op confidential balances
+uitgeven en verbranden, waarbij de totale supply versleuteld blijft. Een mint met deze extensie schakelt het openbare deposit- en withdraw-
+pad uit, aangezien tokens alleen vertrouwelijk bestaan. Zie de
 [protocoldocumentatie](https://www.solana-program.com/docs/confidential-balances)
 voor het volledige model.
 
-<Callout type="info">
-  Vertrouwelijk aanmaken/verbranden gaat het eenvoudigst via de Rust
-  `spl-token-client`, die de vereiste bewijzen genereert en de transacties voor
-  u in volgorde uitvoert. De `@solana-program/token-2022` JS-client bevat de
-  low-level instructiebouwers (`getConfidentialMintInstruction`,
-  `getConfidentialBurnInstruction` en verwanten), maar geen high-level helper
-  die de bewijzen opbouwt, en er zijn geen CLI-opdrachten, dus de onderstaande
-  voorbeelden zijn uitsluitend in Rust.
-</Callout>
+<Info>
+  Confidential mint/burn gaat het eenvoudigst via de Rust-`spl-token-client` of
+  spl-token-cli 5.7 en later, die de vereiste proofs genereren en de
+  transacties voor je in de juiste volgorde zetten. De `@solana-program/token-2022` JS-client levert
+  de low-level instructiebuilders (`getConfidentialMintInstruction`,
+  `getConfidentialBurnInstruction` en aanverwante), maar geen high-level helper die
+  de proofs opbouwt, dus de onderstaande voorbeelden zijn alleen voor CLI en Rust.
+</Info>
 
-Initialiseer de extensie bij het aanmaken van de mint en mint, verbrand en
-reconcilieer het aanbod vervolgens in de loop van de tijd. Aanmaken geeft een
-versleuteld bedrag uit aan het vertrouwelijke saldo van een ontvanger;
-verbranden verwijdert een versleuteld bedrag naar een openstaande verbranding
-die later in het aanbod wordt opgenomen. Beide genereren bewijzen zoals bij een
-vertrouwelijke overdracht.
+Initialiseer de extensie bij het aanmaken van de mint en geef daarna supply uit, verbrand en reconcilieer deze
+in de loop van de tijd. Minten geeft een versleuteld bedrag uit op het
+confidential balance van een ontvanger; burnen verplaatst een versleuteld bedrag naar een pending burn
+die later in de supply wordt verwerkt. Beide genereren proofs zoals een confidential
+transfer.
 
-<CodeTabs>
+<CodeGroup>
 
-```rust !! title="confidential-mint-burn.rs"
+```bash confidential-mint-burn.sh
+# Requires spl-token-cli 5.7 or later. The CLI derives the supply encryption
+# keys from the CLI keypair, so create the mint, mint, and apply the pending
+# burn with the same keypair (here it is also the holder).
+spl-token --program-id TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb create-token \
+  --enable-confidential-transfers auto --enable-confidential-mint-burn
+
+# The holder configures an account, as for any confidential mint.
+spl-token create-account <MINT_ADDRESS>
+spl-token configure-confidential-transfer-account <MINT_ADDRESS>
+
+# Mint into the account's pending balance, then apply it.
+spl-token mint <MINT_ADDRESS> 100
+spl-token apply-pending-balance <MINT_ADDRESS>
+
+# Burn from the available balance into the mint's pending burn, then fold the
+# pending burn into the confidential supply.
+spl-token burn <TOKEN_ACCOUNT_ADDRESS> 10
+spl-token apply-pending-burn <MINT_ADDRESS>
+```
+
+```rust confidential-mint-burn.rs
 use spl_token_client::token::ExtensionInitializationParams;
 
 // 1. Initialize at creation (alongside ConfidentialTransferMint).
@@ -409,29 +440,27 @@ token
     .await?;
 ```
 
-</CodeTabs>
+</CodeGroup>
 
-Roteer de versleutelingssleutel van het aanbod met
-`confidential_transfer_rotate_supply_elgamal_pubkey` (de openstaande verbranding
-moet eerst nul zijn), en ververs de leesbare aanbodciphertext met
+Roteer de supply-encryptiesleutel met
+`confidential_transfer_rotate_supply_elgamal_pubkey` (de pending burn moet eerst
+nul zijn), en ververs de leesbare supply-ciphertext met
 `confidential_transfer_update_decrypt_supply`.
 
 ## Operationele en compliance-overwegingen
 
-- **Bewaarneming van de auditorsleutel.** Als u een auditor instelt, is de
-  geheime sleutel van de auditor een hoogwaardige ontsleutelingssleutel. Sla
-  deze op en roteer hem zorgvuldig, en beslis wie binnen uw organisatie (of
-  welke toezichthouder) deze beheert.
-- **Compliance-houding.** Adresscreening en analyse van tegenpartijgrafieken
-  blijven werken omdat adressen openbaar blijven. Monitoring op basis van
-  bedragen is afhankelijk van de auditorsleutel of van selectieve openbaarmaking
-  door accounteigenaren. Bepaal uw aanpak vóór de lancering.
-- **Gebruikers onboarden.** Het configureren van een vertrouwelijk account
-  vereist de handtekening van de eigenaar. Laat gebruikers voor een soepele
-  accountinrichting eenmalig een ElGamal-sleutel registreren en gebruik het
-  registerpad, beschreven in de
-  [Integratiegids](/docs/tokens/extensions/confidential-transfer/integration-guide#creating-and-configuring-accounts).
-- **Transactieaantal.** Een vertrouwelijke overdracht beslaat momenteel enkele
-  afhankelijke transacties, omdat de bewijzen de huidige transactiegroottelimiet
-  overschrijden. Transactieformaat v1 (geleverd met Agave v4.2) verhoogt die
-  limiet en zal naar verwachting één enkele onchain-transactie mogelijk maken.
+- **Beheer van de auditorsleutel.** Als je een auditor instelt, is de geheime sleutel van de auditor een
+  waardevolle ontsleutelingssleutel. Bewaar en roteer hem zorgvuldig, en bepaal wie
+  binnen je organisatie (of welke toezichthouder) hem in bezit heeft.
+- **Compliancepositie.** Adresscreening en analyse van de tegenpartijgraaf blijven
+  werken omdat adressen openbaar blijven. Monitoring op basis van bedragen is afhankelijk van de
+  auditorsleutel of van selectieve openbaarmaking door accounteigenaren. Bepaal je
+  aanpak vóór de lancering.
+- **Houders onboarden.** Het configureren van een confidential account vereist de
+  handtekening van de eigenaar. Om accounts soepel voor gebruikers in te richten, laat je hen eenmalig een
+  ElGamal-sleutel registreren en gebruik je het registry-pad, beschreven in de
+  [Integratiehandleiding](/developers/docs/tokens/extensions/confidential-transfer/integration-guide#creating-and-configuring-accounts).
+- **Aantal transacties.** Een confidential transfer beslaat momenteel enkele afhankelijke
+  transacties omdat de proofs de groottelimiet van legacy-transacties overschrijden. Het
+  transaction v1-formaat verhoogt die limiet en maakt één onchain-
+  transactie mogelijk.

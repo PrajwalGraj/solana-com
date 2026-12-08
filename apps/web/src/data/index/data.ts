@@ -1,8 +1,9 @@
-import CoinsAdd from "@@/public/src/img/icons/CoinsAdd.inline.svg";
-import CodeInSquare from "@@/public/src/img/icons/CodeInSquare.inline.svg";
-import Bezier from "@@/public/src/img/icons/Bezier.inline.svg";
-import ShieldCheck from "@@/public/src/img/icons/ShieldCheck.inline.svg";
-import WindowCursor from "@@/public/src/img/icons/WindowCursor.inline.svg";
+import type { MetricKey } from "@/lib/metrics/registry";
+import { Coins } from "@boxicons/react/Coins";
+import { Code } from "@boxicons/react/Code";
+import { NetworkChart } from "@boxicons/react/NetworkChart";
+import { CheckShield } from "@boxicons/react/CheckShield";
+import { Window } from "@boxicons/react/Window";
 
 export const LOGOS = [
   {
@@ -32,7 +33,7 @@ export const LOGOS = [
   },
 ];
 
-export const PROJECTS = [
+export const PROJECTS: { src: string; key: string; metric?: MetricKey }[] = [
   {
     src: "/src/img/logos-eco/western-union.svg",
     key: "western-union",
@@ -48,14 +49,18 @@ export const PROJECTS = [
   {
     src: "/src/img/logos-eco/franklin-templeton.webp",
     key: "franklinTempleton",
+    /** Registry figure; cards without one show their message `stat`. */
+    metric: "institutions.franklin-benji-growth-30d",
   },
   {
     src: "/src/img/logos-eco/r3.webp",
     key: "r3",
+    metric: "institutions.r3-tokenized-rwa",
   },
   {
     src: "/src/img/logos-eco/bullish.svg",
     key: "bullish",
+    metric: "institutions.bullish-daily-volume",
   },
 ];
 
@@ -89,23 +94,23 @@ export const PROJECTS_LOGOS = [
 export const LINKS = [
   {
     href: "/validators",
-    Icon: Bezier,
+    Icon: NetworkChart,
   },
   {
     href: "/staking",
-    Icon: ShieldCheck,
+    Icon: CheckShield,
   },
   {
-    href: "/docs/intro/quick-start",
-    Icon: WindowCursor,
+    href: "/developers/docs/quickstart",
+    Icon: Window,
   },
   {
     href: "https://solana.org/grants-funding",
-    Icon: CodeInSquare,
+    Icon: Code,
   },
   {
     href: "/solutions/tokenization",
-    Icon: CoinsAdd,
+    Icon: Coins,
   },
 ];
 
@@ -119,7 +124,7 @@ export const GET_STARTED_LINKS = {
   ],
   developer: [
     { href: "/developers" },
-    { href: "/docs/intro/quick-start" },
+    { href: "/developers/docs/quickstart" },
     { href: "/solutions/real-world-assets" },
     { href: "/events" },
   ],

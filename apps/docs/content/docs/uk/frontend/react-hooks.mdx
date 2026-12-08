@@ -1,81 +1,123 @@
 ---
-title: "@solana/react-hooks"
+title: React
 description:
-  Діліться станом @solana/client у вашому React-додатку за допомогою готових
-  хуків.
+  Поширюйте клієнт Kit у всьому застосунку React за допомогою @solana/react і хуків плагіна гаманця.
 ---
 
-`@solana/react-hooks` додає React-провайдер, хуки та сумісні з suspense
-допоміжні функції запитів поверх `@solana/client`. Ви як і раніше налаштовуєте
-один клієнт, але хуки надають доступ до стану гаманця, балансів, транзакцій та
-запитів до програм без необхідності вручну налаштовувати сховища чи підписки.
+`@solana/react` надає клієнт Kit дереву компонентів через єдиний
+провайдер, після чого хуки читають із нього дані RPC, підписки та стан гаманця.
+Хуки браузерного гаманця містяться в `@solana/kit-plugin-wallet/react` і читають
+того самого провайдера — окремого провайдера гаманця немає.
 
 ## Встановлення
 
-```terminal
-$ npm install @solana/client @solana/react-hooks
+```bash Terminal
+npm install react@latest react-dom@latest @solana/kit @solana/kit-plugin-rpc @solana/kit-plugin-wallet @solana/react @solana-program/system
 ```
 
-Обидва пакети необхідні, оскільки хуки використовують клієнтське середовище
-виконання для керування гаманцями, RPC та кешами.
+`@solana/kit-plugin-wallet` 0.23 вимагає React 19.3.1 або новішої версії, тому
+команда оновлює й React; інакше проєкт, створений зі старішою версією React,
+завершиться помилкою `ERESOLVE`. `@solana-program/system` надає інструкцію
+переказу, яка використовується в розділі [Надсилання транзакції](#send-a-transaction).
 
-## Обгорніть ваше дерево один раз
+## Створення клієнта
 
-Створіть клієнт, за бажанням оберіть конектори гаманця, потім обгорніть ваше
-React-дерево за допомогою `SolanaProvider`. Кожен хук читає зі спільного
-екземпляра клієнта.
+Створіть клієнт один раз на рівні модуля, поза деревом React. У браузері
+`walletSigner` робить підключений гаманець одночасно платником комісії та ідентичністю.
+
+```tsx client.ts
+import { createClient } from "@solana/kit";
+import { solanaRpc } from "@solana/kit-plugin-rpc";
+import { walletSigner } from "@solana/kit-plugin-wallet";
+
+export const client = createClient()
+  .use(walletSigner({ chain: "solana:devnet" }))
+  .use(solanaRpc({ rpcUrl: "https://api.devnet.solana.com" }));
+
+export type AppClient = Awaited<typeof client>;
+```
+
+`walletSigner` додає `client.wallet` (виявлення та підключення через Wallet Standard),
+а `solanaRpc` додає `client.rpc` і допоміжну функцію `client.sendTransaction`.
+Експортуйте тип клієнта, обгорнувши його в `Awaited<>`, щоб він залишався коректним,
+якщо згодом ви додасте плагін, що розв’язується асинхронно, і передавайте цей `AppClient`
+у кожен виклик `useClient`.
+
+## Обгорніть дерево один раз
+
+`ClientProvider` надає клієнт. Хуки даних (`useRequest`,
+`useSubscription`, `useTrackedData`) читають його через `useClient`. Хукам гаманця
+нижче той самий клієнт потрібно передати явно першим аргументом.
+
+```tsx providers.tsx
+"use client";
+
+import { ClientProvider } from "@solana/react";
+import { client } from "./client";
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  return <ClientProvider client={client}>{children}</ClientProvider>;
+}
+```
+
+## Хуки гаманця
+
+Хукам гаманця потрібен клієнт зі встановленим плагіном гаманця (наприклад,
+`walletSigner`). Отримайте його через `useClient<AppClient>()` і передайте першим
+аргументом кожного хука — так застосунок залишається повністю типізованим від
+початку до кінця, без покладання на пошук у контексті.
+
+- `useWallets(client)` — гаманці Wallet Standard, виявлені для мережі
+  клієнта.
+- `useWalletStatus(client)` —
+  `"pending" | "disconnected" | "connecting" | "connected" | "disconnecting" | "reconnecting"`.
+- `useConnectedWallet(client)` — `{ account, signer, wallet }` або `null`.
+  `signer` має значення `null` для гаманців лише для читання.
+- `useConnect(client)` / `useDisconnect(client)` — повертають `ActionResult`,
+  чий `dispatch` (і `dispatchAsync`) виконує дію, а `isRunning`,
+  `status`, `data`, `error` і `reset` відстежують її результат.
 
 ```tsx
 "use client";
 
-import { autoDiscover, createClient } from "@solana/client";
-import { SolanaProvider } from "@solana/react-hooks";
+import {
+  useConnect,
+  useConnectedWallet,
+  useDisconnect,
+  useWallets,
+  useWalletStatus
+} from "@solana/kit-plugin-wallet/react";
+import { useClient } from "@solana/react";
+import type { AppClient } from "./client";
 
-const client = createClient({
-  endpoint: "https://api.devnet.solana.com",
-  websocketEndpoint: "wss://api.devnet.solana.com",
-  walletConnectors: autoDiscover()
-});
-
-export function Providers({ children }: { children: React.ReactNode }) {
-  return <SolanaProvider client={client}>{children}</SolanaProvider>;
-}
-```
-
-## Хуки відображають клієнтське середовище виконання
-
-- **Гаманець + конектори**: `useWallet`, `useWalletConnection`,
-  `useConnectWallet` та `useDisconnectWallet` надають доступ до того самого
-  реєстру, який використовує клієнт.
-- **Баланс + спостерігачі акаунтів**: `useBalance`, `useAccount`,
-  `useSolBalance` та `useProgramAccounts` транслюють оновлення від базових
-  спостерігачів і діляться кешем з діями.
-- **Транзакції + SPL-допоміжні функції**: `useSolTransfer`, `useSplToken`,
-  `useTransactionPool` та `useSendTransaction` спираються на набір допоміжних
-  функцій клієнта, тому хуки успадковують оновлення blockhash, визначення
-  платника комісій та логування.
-
-```tsx
 function WalletPanel() {
-  const { connectors, connect, disconnect, wallet, status } =
-    useWalletConnection();
-  const balance = useBalance(wallet?.account.address);
+  const client = useClient<AppClient>();
+  const status = useWalletStatus(client);
+  const wallets = useWallets(client);
+  const connected = useConnectedWallet(client);
+  const connect = useConnect(client);
+  const disconnect = useDisconnect(client);
 
-  if (status === "connected") {
+  if (status === "pending") return null; // wait out auto-reconnect
+
+  if (connected) {
     return (
       <div>
-        <p>{wallet?.account.address.toString()}</p>
-        <p>Lamports: {balance.lamports?.toString() ?? "loading…"}</p>
-        <button onClick={disconnect}>Disconnect</button>
+        <p>{connected.account.address}</p>
+        <button onClick={() => disconnect.dispatch()}>Disconnect</button>
       </div>
     );
   }
 
   return (
     <div>
-      {connectors.map((connector) => (
-        <button key={connector.id} onClick={() => connect(connector.id)}>
-          Connect {connector.name}
+      {wallets.map((wallet) => (
+        <button
+          key={wallet.name}
+          disabled={connect.isRunning}
+          onClick={() => connect.dispatch(wallet)}
+        >
+          Connect {wallet.name}
         </button>
       ))}
     </div>
@@ -83,125 +125,134 @@ function WalletPanel() {
 }
 ```
 
-## Патерни запитів + кешування
+<Security title="A connected wallet isn't a signed-in user">
+  `useConnectedWallet` повертає адресу, яку гаманець повідомив цій сторінці.
+  Ваш сервер ніколи не бачить цього підключення, а будь-який клієнт може
+  надіслати йому будь-яку адресу. Перш ніж сервер поверне дані користувача або
+  виконає дії від його імені, попросіть гаманець підписати запит-виклик і перевірте підпис на сервері. Див.
+  [Підписання повідомлень та автентифікація користувачів](/developers/docs/frontend/messages-and-auth).
+</Security>
 
-`SolanaQueryProvider` додає сумісні з React Query примітиви поверх сховища
-клієнта, щоб специфічні для Solana запити могли призупинятися, повторно
-завантажуватися та синхронізуватися з підписками на програми.
+## Надсилання транзакції
 
-```tsx
-import { SolanaQueryProvider, useProgramAccounts } from "@solana/react-hooks";
-
-function ProgramAccounts({ program }: { program: string }) {
-  const query = useProgramAccounts(program);
-
-  if (query.isLoading) return <p>Loading…</p>;
-  if (query.isError) return <p role="alert">RPC error</p>;
-
-  return (
-    <div>
-      <button onClick={() => query.refresh()}>Refresh</button>
-      <ul>
-        {query.accounts.map(({ pubkey }) => (
-          <li key={pubkey.toString()}>{pubkey.toString()}</li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-export function ProgramAccountsSection({ program }: { program: string }) {
-  return (
-    <SolanaQueryProvider>
-      <ProgramAccounts program={program} />
-    </SolanaQueryProvider>
-  );
-}
-```
-
-## Декларативні потоки транзакцій
-
-Хуки надають ті самі допоміжні функції для транзакцій, що й клієнт, але керують
-станами завантаження та помилок за вас. Використовуйте їх для переказів SOL,
-потоків SPL-токенів або довільних пакетів інструкцій.
+`useClient` повертає той самий клієнт, який ви опублікували. Створюйте інструкції за допомогою
+згенерованого клієнта програми та надсилайте їх через `client.sendTransaction`.
 
 ```tsx
-import { useSolTransfer } from "@solana/react-hooks";
+"use client";
 
-function SolTransferForm({ destination }: { destination: string }) {
-  const transfer = useSolTransfer();
-
-  return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        void transfer.send({ destination, lamports: 100_000_000n });
-      }}
-    >
-      <button type="submit" disabled={transfer.isSending}>
-        {transfer.isSending ? "Sending…" : "Send 0.1 SOL"}
-      </button>
-      {transfer.signature ? <p>Signature: {transfer.signature}</p> : null}
-      {transfer.error ? <p role="alert">{String(transfer.error)}</p> : null}
-    </form>
-  );
-}
-```
-
-Потрібні необроблені інструкції? `useSendTransaction` приймає `instructions` та
-необов'язкові перевизначення `prepare`, надаючи вам підпис і відстеження
-статусу, коли запит завершується.
-
-```tsx
-import { useSendTransaction, useWallet } from "@solana/react-hooks";
-import { getTransferSolInstruction } from "@solana-program/system";
 import { address, lamports } from "@solana/kit";
+import { getTransferSolInstruction } from "@solana-program/system";
+import { useClient } from "@solana/react";
+import { useConnectedWallet } from "@solana/kit-plugin-wallet/react";
+import type { AppClient } from "./client";
 
-function CustomTransactionForm({ destination }: { destination: string }) {
-  const wallet = useWallet();
-  const { send, isSending, signature, error } = useSendTransaction();
+function SendSol({ destination }: { destination: string }) {
+  const client = useClient<AppClient>();
+  const connected = useConnectedWallet(client);
 
   async function handleSend() {
-    if (wallet.status !== "connected") return;
-
-    const instruction = getTransferSolInstruction({
-      source: wallet.session.account,
+    if (!connected?.signer) return;
+    const transfer = getTransferSolInstruction({
+      source: connected.signer,
       destination: address(destination),
-      amount: lamports(100_000_000n)
+      amount: lamports(10_000_000n) // 0.01 SOL
     });
-
-    await send({ instructions: [instruction] });
+    const result = await client.sendTransaction([transfer]);
+    console.log("sent", result.context.signature);
   }
 
   return (
+    <button disabled={!connected?.signer} onClick={handleSend}>
+      Send 0.01 SOL
+    </button>
+  );
+}
+```
+
+Передавання експортованого типу `AppClient` у `useClient` дає хуку повний клієнт,
+розширений плагінами, тож `client.rpc` і `client.sendTransaction` типізовані.
+
+<Security title="Build only what the user asked for">
+  Більшість гаманців показує користувачеві симуляцію транзакції, а не те, що
+  обіцяв ваш інтерфейс. Тримайте їх у відповідності:
+
+  - Створюйте транзакцію зі значень, які відображаються на екрані: одержувач,
+    сума та токен, які бачить користувач.
+  - Додавайте лише ті інструкції, які потрібні для дії користувача. Багато гаманців попереджають
+    користувачів про дозволи на токени та зміни повноважень, тож не додавайте їх, доки
+    дія цього не вимагає.
+  - Розбирайте введені дані за допомогою `address()`, яка викидає помилку для некоректної адреси, і
+    перевіряйте, який саме тип облікового запису має одержувач, перш ніж надсилати (див.
+    [Перевірка адреси](/developers/docs/payments/send-payments/verify-address)).
+  - Декодуйте будь-яку транзакцію, яку повертає ваш сервер або сторонній API, і
+    перевіряйте її платника комісії, програми та інструкції, перш ніж передати її
+    гаманцю.
+</Security>
+
+## Читання даних
+
+`@solana/react` містить хуки, які читають дані через клієнт:
+
+- `useRequest(source)` — одноразове читання через RPC; повертає
+  `{ data, error, status, refresh }`.
+- `useSubscription(source)` — жива підписка; повертає
+  `{ data, error, reconnect, status }`.
+- `useTrackedData(spec)` — значення, початково отримане через RPC і підтримуване актуальним завдяки підписці.
+
+```tsx
+"use client";
+
+import { address } from "@solana/kit";
+import { useClient, useRequest } from "@solana/react";
+import { useMemo } from "react";
+import type { AppClient } from "./client";
+
+function Balance({ owner }: { owner: string }) {
+  const client = useClient<AppClient>();
+  const source = useMemo(
+    () => client.rpc.getBalance(address(owner)),
+    [client, owner]
+  );
+  const { data, status, refresh } = useRequest(source);
+
+  if (status === "fetching") return <p>Loading…</p>;
+  if (status === "error") return <p role="alert">RPC error</p>;
+
+  return (
     <div>
-      <button onClick={handleSend} disabled={isSending}>
-        {isSending ? "Sending…" : "Send 0.1 SOL"}
-      </button>
-      {signature ? <p>Signature: {signature}</p> : null}
-      {error ? <p role="alert">{String(error)}</p> : null}
+      <p>Lamports: {data?.value.toString()}</p>
+      <button onClick={() => refresh()}>Refresh</button>
     </div>
   );
 }
 ```
 
-## Поширені патерни для Solana-розробників
+Мемоїзуйте джерело (через `useMemo` або `useCallback` для функції), щоб хук
+повторно завантажував дані лише за зміни вхідних даних, а не під час кожного рендеру.
 
-- **Спільне середовище виконання, кілька застосунків**: налаштуйте клієнт один
-  раз (можливо, у основному пакеті) та використовуйте його у вебі, мобільному
-  вебі або вбудованих React-островах.
-- **UI-орієнтована розробка**: хуки відображають найпоширеніші Solana-процеси
-  (підключення гаманця, отримання балансів, надсилання SOL, читання
-  SPL-балансів), щоб ви могли зосередитися на UX замість RPC-підключень.
-- **Прогресивне покращення**: почніть без інтерфейсу з `@solana/client`, потім
-  додайте хуки в тих місцях, де потрібен React-стан і зручне для suspense
-  отримання даних.
-- **Тестування**: імітуйте значення, що повертаються хуками, або передайте
-  імітований клієнт до `SolanaProvider`, щоб симулювати гаманці, успішні
-  RPC-запити або помилки в юніт-тестах.
-- **Підтримка серверних компонентів**: позначайте лише кінцеві компоненти, що
-  викликають хуки, як `"use client"`; все інше може залишатися на сервері та
-  отримувати гідратовані пропси від дочірніх компонентів на основі хуків.
+Для кешування та повторної валідації підшляхи `@solana/react/swr` і `@solana/react/query`
+обгортають ті самі хуки для [SWR](https://swr.vercel.app) і
+[TanStack Query](https://tanstack.com/query).
 
-Поєднайте цей посібник з [оглядом @solana/client](/docs/frontend/client), щоб
-зрозуміти середовище виконання, на якому базується кожен хук.
+## Типові патерни для розробників Solana
+
+- **Один провайдер**: `ClientProvider` — єдиний провайдер, який вам потрібен; отримуйте
+  клієнт через `useClient<AppClient>()` і передавайте його в хуки гаманця.
+- **Підтримка серверних компонентів**: позначайте `"use client"` лише кінцеві компоненти, які викликають хуки;
+  серверні читання можуть використовувати звичайний RPC-клієнт Kit без гаманця.
+- **Тестування**: публікуйте змоканий клієнт через `ClientProvider`, щоб симулювати
+  гаманці та відповіді RPC.
+
+<Warning>
+  **Дві родини хуків з однаковими назвами**
+
+  `useSignIn` і `useSignMessage` існують і в `@solana/react` (вони приймають аргумент
+  `UiWalletAccount`), і в `@solana/kit-plugin-wallet/react` (приймають натомість
+  `client` і повертають `ActionResult`). Використовуйте версії з
+  `@solana/kit-plugin-wallet/react` за наведеним вище патерном із клієнтом; старіші
+  хуки гаманця з `@solana/react` поступово витісняються.
+</Warning>
+
+Використовуйте цей посібник разом з [оглядом клієнта Kit](/developers/docs/frontend/client), щоб
+зрозуміти, з якого клієнта читає кожен хук.

@@ -1,180 +1,176 @@
 ---
 title: Pago con memo
-description: Aprende cómo adjuntar IDs de factura o notas a un pago.
+sidebarTitle: "Pago con memo"
+description: Aprende a adjuntar identificadores de factura o notas a un pago.
 ---
 
-El programa de memo de Solana te permite adjuntar números de factura, IDs de
-pedido o referencias personalizadas a cualquier pago. Estos memos se registran
-permanentemente en la cadena y son visibles en los registros de transacciones,
-lo que facilita relacionar los pagos con tus sistemas internos.
+El programa Memo de Solana te permite adjuntar números de factura, identificadores de pedido o referencias
+personalizadas a cualquier pago. Estos memos quedan registrados de forma permanente onchain y
+son visibles en los registros de la transacción, lo que facilita conciliar los pagos con tus sistemas
+internos.
 
 ## Cómo funciona
 
-El programa Memo escribe texto en los registros de la transacción. Estos
-registros son indexados por exploradores y proveedores RPC, haciendo que los
-memos sean buscables para la reconciliación de pagos.
+El programa Memo escribe texto en los registros de la transacción. Estos registros son indexados
+por exploradores y proveedores de RPC, lo que hace que los memos sean fáciles de buscar para la
+conciliación de pagos.
 
-<Callout>
-  Consulta [Cómo funcionan los pagos en
-  Solana](/docs/payments/how-payments-work) para conceptos básicos de pagos.
-</Callout>
+<Note>
+  Consulta [Cómo funcionan los pagos en Solana](/developers/docs/payments/how-payments-work) para conocer los
+  conceptos básicos de los pagos.
+</Note>
 
-Agregar un memo requiere construir instrucciones directamente, lo que te da
-control sobre lo que se incluye en la transacción.
+Añadir un memo requiere crear las instrucciones directamente, lo que te da control
+sobre lo que se incluye en la transacción.
 
-Los pasos a continuación muestran el flujo principal. Consulta la [Demo](#demo)
-para código completo ejecutable.
+Los pasos siguientes muestran el flujo principal. Consulta la [demo](#demo) para ver el código
+completo y ejecutable.
 
-<ScrollyCoding>
+<Steps codePanel>
+  <Step title="Importar el programa Memo">
+    Importa `getAddMemoInstruction` desde `@solana-program/memo` para crear instrucciones
+    de memo.
 
-## !!steps Importar programa Memo
+    ```ts title="Payment with Memo" focus={1} panel
+    import { getAddMemoInstruction } from "@solana-program/memo";
+    ```
+  </Step>
 
-Importa `getAddMemoInstruction` desde `@solana-program/memo` para crear
-instrucciones de memo.
+  <Step title="Crear la instrucción de transferencia">
+    Crea la instrucción de transferencia de tokens indicando la ATA de origen, la ATA de destino,
+    la autoridad (firmante) y el importe en unidades base.
 
-<CodePlaceholder title="Pago con memo" />
+    ```ts title="Payment with Memo" focus={3-8} panel
+    import { getAddMemoInstruction } from "@solana-program/memo";
 
-```ts !! title="Payment with Memo"
-// !focus
-import { getAddMemoInstruction } from "@solana-program/memo";
+    const transferInstruction = getTransferInstruction({
+      source: senderAta,
+      destination: recipientAta,
+      authority: sender.address,
+      amount: 250_000n // adjusted for the mint's decimals
+    });
+    ```
+  </Step>
+
+  <Step title="Crear la instrucción de memo">
+    Crea una instrucción de memo con un mensaje. Este mensaje será visible en los
+    registros del programa de la transacción.
+
+    ```ts title="Payment with Memo" focus={10-12} panel
+    import { getAddMemoInstruction } from "@solana-program/memo";
+
+    const transferInstruction = getTransferInstruction({
+      source: senderAta,
+      destination: recipientAta,
+      authority: sender.address,
+      amount: 250_000n
+    });
+
+    const memoInstruction = getAddMemoInstruction({
+      memo: "Payment for services rendered - Invoice #12345"
+    });
+    ```
+  </Step>
+
+  <Step title="Enviar la transacción con memo">
+    Combina las instrucciones de transferencia y de memo en una sola transacción.
+
+    ```ts title="Payment with Memo" highlight={16} focus={14-16} panel
+    import { getAddMemoInstruction } from "@solana-program/memo";
+
+    const transferInstruction = getTransferInstruction({
+      source: senderAta,
+      destination: recipientAta,
+      authority: sender.address,
+      amount: 250_000n
+    });
+
+    const memoInstruction = getAddMemoInstruction({
+      memo: "Payment for services rendered - Invoice #12345"
+    });
+
+    const {
+      context: { signature }
+    } = await client.sendTransaction([transferInstruction, memoInstruction]);
+    ```
+  </Step>
+
+  <Step title="Ver el memo en los registros de la transacción">
+    Una vez que la transacción se confirme, consúltala para ver el memo en los registros. El memo
+    aparece como un mensaje de registro del programa Memo.
+
+    ```ts title="Payment with Memo" focus={18-26} panel
+    import { getAddMemoInstruction } from "@solana-program/memo";
+
+    const transferInstruction = getTransferInstruction({
+      source: senderAta,
+      destination: recipientAta,
+      authority: sender.address,
+      amount: 250_000n
+    });
+
+    const memoInstruction = getAddMemoInstruction({
+      memo: "Payment for services rendered - Invoice #12345"
+    });
+
+    const {
+      context: { signature }
+    } = await client.sendTransaction([transferInstruction, memoInstruction]);
+
+    const transaction = await client.rpc
+      .getTransaction(signature, {
+        encoding: "jsonParsed",
+        maxSupportedTransactionVersion: 1
+      })
+      .send();
+
+    console.log("Transaction logs with Memo:");
+    console.log(transaction?.meta?.logMessages);
+    ```
+
+    ```sh title="Example Transaction Logs" highlight={9}
+    "Program ComputeBudget111111111111111111111111111111 invoke [1]",
+    "Program ComputeBudget111111111111111111111111111111 success",
+    "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb invoke [1]",
+    "Program log: Instruction: Transfer",
+    "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 1864 of 2451 compute units",
+    "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb success",
+    "Program Memo4c2pN8afCj432Lb7RMVKi9PbQnnW7ewFFaV3oAH invoke [1]",
+    "Program log: Memo (len 46)",
+    "Program log: Payment for services rendered - Invoice #12345",
+    "Program Memo4c2pN8afCj432Lb7RMVKi9PbQnnW7ewFFaV3oAH consumed 287 of 587 compute units",
+    "Program Memo4c2pN8afCj432Lb7RMVKi9PbQnnW7ewFFaV3oAH success"
+    ```
+  </Step>
+</Steps>
+
+### Demo
+
+Para ejecutar esta demo, crea un proyecto e instala sus paquetes. `"type": "module"`
+permite que la demo use `await` de nivel superior:
+
+```bash
+npm init -y && npm pkg set type=module
+npm install @solana/kit @solana/kit-plugin-rpc @solana/kit-plugin-signer @solana-program/system @solana-program/token-2022 @solana-program/memo
+npm install --save-dev tsx
 ```
 
-## !!steps Crear instrucción de transferencia
+En una segunda terminal, inicia una red local en `127.0.0.1:8899` que haga un fork de
+mainnet con la [CLI de Surfpool](/developers/docs/tools/surfpool/toolchain/getting-started) y déjala en ejecución. La demo
+necesita la versión actual del programa Memo, que un Surfpool sin conexión no tiene:
 
-Crea la instrucción de transferencia de tokens especificando el ATA de origen,
-el ATA de destino, la autoridad (firmante) y el monto en unidades base.
-
-<CodePlaceholder title="Pago con memo" />
-
-```ts !! title="Payment with Memo"
-import { getAddMemoInstruction } from "@solana-program/memo";
-
-// !focus(1:6)
-const transferInstruction = getTransferInstruction({
-  source: senderAta,
-  destination: recipientAta,
-  authority: sender.address,
-  amount: 250_000n // adjusted for the mint's decimals
-});
+```bash
+surfpool start --network mainnet
 ```
 
-## !!steps Crear instrucción de memo
+Guarda la demo como `demo.ts` y ejecútala con `npx tsx demo.ts`.
 
-Crea una instrucción de memo con un mensaje. Este mensaje será visible en los
-registros del programa de la transacción.
-
-<CodePlaceholder title="Pago con memo" />
-
-```ts !! title="Payment with Memo"
-import { getAddMemoInstruction } from "@solana-program/memo";
-
-const transferInstruction = getTransferInstruction({
-  source: senderAta,
-  destination: recipientAta,
-  authority: sender.address,
-  amount: 250_000n
-});
-
-// !focus(1:3)
-const memoInstruction = getAddMemoInstruction({
-  memo: "Payment for services rendered - Invoice #12345"
-});
-```
-
-## !!steps Enviar transacción con memo
-
-Combina las instrucciones de transferencia y memo en una sola transacción.
-
-<CodePlaceholder title="Pago con memo" />
-
-```ts !! title="Payment with Memo"
-import { getAddMemoInstruction } from "@solana-program/memo";
-
-const transferInstruction = getTransferInstruction({
-  source: senderAta,
-  destination: recipientAta,
-  authority: sender.address,
-  amount: 250_000n
-});
-
-const memoInstruction = getAddMemoInstruction({
-  memo: "Payment for services rendered - Invoice #12345"
-});
-
-// !focus(1:5)
-const signature = await client.transaction.prepareAndSend({
-  authority: sender,
-  // !mark
-  instructions: [transferInstruction, memoInstruction],
-  version: 0
-});
-```
-
-## !!steps Ver memo en los registros de transacciones
-
-Después de que la transacción se confirme, recupérala para ver el memo en los
-registros. El memo aparece como un mensaje de registro del programa Memo.
-
-<CodePlaceholder title="Pago con memo" />
-
-```sh title="Example Transaction Logs"
-"Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb invoke [1]",
-"Program log: Instruction: Transfer",
-"Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 1682 of 200000 compute units",
-"Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb success",
-"Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr invoke [1]",
-# !mark
-'Program log: Memo (len 46): "Payment for services rendered - Invoice #12345"',
-"Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr consumed 18097 of 198318 compute units",
-"Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr success",
-"Program ComputeBudget111111111111111111111111111111 invoke [1]",
-"Program ComputeBudget111111111111111111111111111111 success"
-```
-
-```ts !! title="Payment with Memo"
-import { getAddMemoInstruction } from "@solana-program/memo";
-
-const transferInstruction = getTransferInstruction({
-  source: senderAta,
-  destination: recipientAta,
-  authority: sender.address,
-  amount: 250_000n
-});
-
-const memoInstruction = getAddMemoInstruction({
-  memo: "Payment for services rendered - Invoice #12345"
-});
-
-const signature = await client.transaction.prepareAndSend({
-  authority: sender,
-  instructions: [transferInstruction, memoInstruction],
-  version: 0
-});
-
-// !focus(1:9)
-const transaction = await client.runtime.rpc
-  .getTransaction(signature, {
-    encoding: "jsonParsed",
-    maxSupportedTransactionVersion: 0
-  })
-  .send();
-
-console.log("Transaction logs with Memo:");
-console.log(transaction?.meta?.logMessages);
-```
-
-</ScrollyCoding>
-
-### Demostración
-
-<CodeTabs flags="r">
-
-```ts !! title="Demo"
-// !collapse(1:15) collapsed
+```ts Demo highlight={16,60-62,67} expandable
 // Click ">" icon on left to expand demo imports
-import { createClient, lamports } from "@solana/client";
-import { generateKeypair } from "@solana/client/server";
-import type { ServerKeypair } from "@solana/client/server";
+import { createClient, generateKeyPairSigner, lamports } from "@solana/kit";
+import type { KeyPairSigner } from "@solana/kit";
+import { signer } from "@solana/kit-plugin-signer";
+import { solanaLocalRpc } from "@solana/kit-plugin-rpc";
 import { getCreateAccountInstruction } from "@solana-program/system";
 import {
   getCreateAssociatedTokenInstructionAsync,
@@ -185,12 +181,11 @@ import {
   getMintToInstruction,
   getTransferInstruction
 } from "@solana-program/token-2022";
-// !mark
 import { getAddMemoInstruction } from "@solana-program/memo";
 
 // Generate keypairs for sender and recipient
-const sender = (await generateKeypair()).signer;
-const recipient = (await generateKeypair()).signer;
+const sender = await generateKeyPairSigner();
+const recipient = await generateKeyPairSigner();
 
 console.log("Sender Address:", sender.address);
 console.log("Recipient Address:", recipient.address);
@@ -230,39 +225,35 @@ const transferInstruction = getTransferInstruction({
 });
 
 // Create instruction to add a memo to the transaction
-// !mark(1:3)
 const memoInstruction = getAddMemoInstruction({
   memo: "Payment for services rendered - Invoice #12345"
 });
 
-// Prepare and send transaction with both transfer and memo using @solana/client
-const signature = await client.transaction.prepareAndSend({
-  authority: sender,
-  // !mark
-  instructions: [transferInstruction, memoInstruction],
-  version: 0
-});
+// Send transaction with both transfer and memo
+const {
+  context: { signature }
+} = await client.sendTransaction([transferInstruction, memoInstruction]);
 
 console.log("\n=== Token Payment with Memo Complete ===");
 console.log("Transaction Signature:", signature.toString());
 
-// Fetch final token account balances using @solana/client SPL token helper
-const splToken = client.splToken({
-  mint: mint.address,
-  tokenProgram: "auto"
-});
+// Fetch final token account balances
+const senderBalance = await client.rpc.getTokenAccountBalance(senderAta).send();
+const recipientBalance = await client.rpc
+  .getTokenAccountBalance(recipientAta)
+  .send();
 
-const senderBalance = await splToken.fetchBalance(sender.address);
-const recipientBalance = await splToken.fetchBalance(recipient.address);
-
-console.log("\nSender Token Account Balance:", senderBalance);
-console.log("Recipient Token Account Balance:", recipientBalance);
+console.log("\nSender Token Account Balance:", senderBalance.value.uiAmount);
+console.log(
+  "Recipient Token Account Balance:",
+  recipientBalance.value.uiAmount
+);
 
 // Fetch transaction details to view the memo in the logs
-const transaction = await client.runtime.rpc
+const transaction = await client.rpc
   .getTransaction(signature, {
     encoding: "jsonParsed",
-    maxSupportedTransactionVersion: 0
+    maxSupportedTransactionVersion: 1
   })
   .send();
 
@@ -272,11 +263,10 @@ console.log(transaction?.meta?.logMessages);
 // =============================================================================
 // Demo Setup Helper Function
 // =============================================================================
-// !collapse(1:1000) collapsed
 
 /**
  * Sets up for a token transfer with memo demo:
- * - Creates @solana/client instance
+ * - Creates @solana/kit client
  * - Airdrops SOL to sender for transaction fees
  * - Generates mint keypair and creates/initializes mint account
  * - Creates associated token accounts for sender and recipient
@@ -286,31 +276,21 @@ console.log(transaction?.meta?.logMessages);
  * @param recipient - The recipient's keypair
  * @returns Returns client instance and mint address
  */
-async function demoSetup(
-  sender: ServerKeypair["signer"],
-  recipient: ServerKeypair["signer"]
-) {
-  // Create @solana/client instance pointing to local validator
-  const client = createClient({
-    endpoint: "http://localhost:8899",
-    websocketEndpoint: "ws://localhost:8900",
-    commitment: "confirmed",
-    logger: () => {} // Disable all logs
-  });
+async function demoSetup(sender: KeyPairSigner, recipient: KeyPairSigner) {
+  // Create @solana/kit client pointing to local validator
+  const client = createClient().use(signer(sender)).use(solanaLocalRpc());
 
-  // Fund sender with SOL for transaction fees using @solana/client actions
-  await client.actions.requestAirdrop(sender.address, lamports(1_000_000_000n));
+  // Fund sender with SOL for transaction fees
+  await client.airdrop(sender.address, lamports(1_000_000_000n));
 
   // Generate keypair to use as address of mint
-  const mint = (await generateKeypair()).signer;
+  const mint = await generateKeyPairSigner();
 
   // Get default mint account size (in bytes), no extensions enabled
   const space = BigInt(getMintSize());
 
   // Get minimum balance for rent exemption
-  const rent = await client.runtime.rpc
-    .getMinimumBalanceForRentExemption(space)
-    .send();
+  const rent = await client.rpc.getMinimumBalanceForRentExemption(space).send();
 
   // Instruction to create new account for mint (token program)
   // Invokes the system program
@@ -342,7 +322,8 @@ async function demoSetup(
     await getCreateAssociatedTokenInstructionAsync({
       payer: sender,
       mint: mint.address,
-      owner: sender.address
+      owner: sender.address,
+      tokenProgram: TOKEN_2022_PROGRAM_ADDRESS
     });
 
   // Create instruction for recipient's ATA
@@ -350,7 +331,8 @@ async function demoSetup(
     await getCreateAssociatedTokenInstructionAsync({
       payer: sender,
       mint: mint.address,
-      owner: recipient.address
+      owner: recipient.address,
+      tokenProgram: TOKEN_2022_PROGRAM_ADDRESS
     });
 
   // Create instruction to mint initial tokens to sender
@@ -361,7 +343,7 @@ async function demoSetup(
     amount: 1_000_000n // Mint 1.00 tokens (1,000,000 base units with 6 decimals)
   });
 
-  // Combine all instructions and send using @solana/client transaction helper
+  // Combine all instructions and send
   const setupInstructions = [
     createAccountInstruction, // Create mint account
     initializeMintInstruction, // Initialize mint
@@ -370,12 +352,8 @@ async function demoSetup(
     mintToInstruction // Mint tokens to sender
   ];
 
-  // Prepare and send transaction using @solana/client
-  await client.transaction.prepareAndSend({
-    authority: sender,
-    instructions: setupInstructions,
-    version: 0
-  });
+  // Send transaction
+  await client.sendTransaction(setupInstructions);
 
   return {
     client,
@@ -383,5 +361,3 @@ async function demoSetup(
   };
 }
 ```
-
-</CodeTabs>

@@ -1,0 +1,131 @@
+---
+title: Sygnatariusze SVM
+description: Sygnatariusze dla Solana i blockchainów kompatybilnych z SVM
+---
+
+Te moduły podpisujące są dostępne podczas korzystania z dodatku SVM do
+podpisywania transakcji.
+
+## secret_key
+
+Moduł podpisujący `svm::secret_key` może być używany do synchronicznego
+podpisywania transakcji przy użyciu klucza tajnego, mnemonika lub pliku keypair.
+
+### Dane wejściowe
+
+| Name              | Required | Type   | Description                                             |
+| ----------------- | -------- | ------ | ------------------------------------------------------- |
+| `secret_key`      | optional | string | Klucz tajny używany do podpisywania wiadomości i transakcji   |
+| `mnemonic`        | optional | string | Fraza mnemoniczna używana do wygenerowania klucza tajnego     |
+| `derivation_path` | optional | string | Ścieżka derywacji używana do wygenerowania klucza tajnego     |
+| `keypair_json`    | optional | string | Ścieżka do pliku keypair.json zawierającego klucz tajny |
+
+### Dane wyjściowe
+
+| Name         | Type   | Description                            |
+| ------------ | ------ | -------------------------------------- |
+| `public_key` | string | Klucz publiczny konta          |
+| `address`    | string | Adres SVM (alias dla public_key) |
+
+```hcl
+signer "deployer" "svm::secret_key" {
+    secret_key = input.secret_key
+}
+```
+
+Możesz również użyć mnemonika:
+
+```hcl
+signer "deployer" "svm::secret_key" {
+    mnemonic = input.mnemonic
+    derivation_path = "m/44'/501'/0'/0'"
+}
+```
+
+Lub pliku keypair:
+
+```hcl
+signer "deployer" "svm::secret_key" {
+    keypair_json = "~/.config/solana/id.json"
+}
+```
+
+---
+
+## web_wallet
+
+Moduł podpisujący `svm::web_wallet` umożliwi operatorowi Runbooka podpisanie
+transakcji przy użyciu wybranego przez niego sygnatariusza przeglądarki.
+
+### Dane wejściowe
+
+| Name               | Required | Type   | Description                                             |
+| ------------------ | -------- | ------ | ------------------------------------------------------- |
+| `expected_address` | optional | string | Oczekiwany adres SVM do połączenia (pomiń, aby zezwolić na dowolny) |
+
+### Dane wyjściowe
+
+| Name         | Type   | Description                             |
+| ------------ | ------ | --------------------------------------- |
+| `address`    | string | Adres połączonego konta    |
+| `public_key` | string | Klucz publiczny połączonego konta |
+
+```hcl
+signer "alice" "svm::web_wallet" {
+    expected_address = "zbBjhHwuqyKMmz8ber5oUtJJ3ZV4B6ePmANfGyKzVGV"
+}
+```
+
+Ten podpisujący wyświetli użytkownikowi w interfejsie Web UI monit o:
+
+1. Połączenie portfela
+2. Podanie pubkey poprzez podpis wiadomości
+3. Podpisanie wszystkich transakcji wymagających tego podpisującego
+
+---
+
+## squads
+
+Moduł podpisujący `svm::squads` może być używany do podpisywania transakcji za pomocą skarbca multisig Squads. Zamiast podpisywać bezpośrednio, tworzy transakcję skarbca Squads oraz propozycję
+do zatwierdzenia przez członków multisig.
+
+### Dane wejściowe
+
+| Nazwa                          | Wymagane | Typ    | Opis                                                                                                                                  |
+| ----------------------------- | -------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `multisig_account_public_key` | opcjonalne | pubkey  | Konto multisig Squads (ze strony ustawień aplikacji Squads), a nie adres skarbca. Ustaw to pole lub `create_key`                      |
+| `create_key`                  | opcjonalne | pubkey  | Klucz create, z którego wyprowadzono adres multisig. Ustaw to pole lub `multisig_account_public_key`                                              |
+| `vault_index`                 | opcjonalne | liczba całkowita | Indeks używanego skarbca (domyślnie: `0`)                                                                                                 |
+| `initiator`                   | wymagane | podpisujący  | Odwołanie do konstrukcji podpisującego, która tworzy transakcję skarbca i propozycję. Wymaga uprawnienia `Initiate` w multisig Squads |
+| `payer`                       | opcjonalne | podpisujący  | Odwołanie do konstrukcji podpisującego, która pokrywa koszt utworzenia transakcji skarbca i propozycji (domyślnie: `initiator`)                       |
+| `program_id`                  | opcjonalne | pubkey  | Identyfikator programu Squads (domyślnie: Squads v4, `SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf`)                                                    |
+| `squads_frontend_url`         | opcjonalne | string  | Adres URL aplikacji Squads (domyślnie: `https://app.squads.so`)                                                                                        |
+
+### Dane wyjściowe
+
+| Nazwa                          | Typ   | Opis                                                            |
+| ----------------------------- | ------ | ---------------------------------------------------------------------- |
+| `vault_public_key`            | string | Klucz publiczny skarbca Squads dla `vault_index`                   |
+| `vault_address`               | string | Alias dla `vault_public_key`                                           |
+| `public_key`                  | string | Alias dla `vault_public_key`                                           |
+| `address`                     | string | Alias dla `vault_public_key`                                           |
+| `multisig_account_public_key` | string | Klucz publiczny konta multisig Squads. Nie przesyłaj środków na ten adres |
+| `multisig_account_address`    | string | Alias dla `multisig_account_public_key`                                |
+
+```hcl
+signer "initiator" "svm::web_wallet" {
+    expected_address = input.initiator_address
+}
+
+signer "deployer" "svm::squads" {
+    multisig_account_public_key = input.squads_multisig_address
+    initiator = signer.initiator
+}
+```
+
+Moduł podpisujący prosi o potwierdzenie adresu skarbca przed podpisaniem, dlatego Runbooki, które z niego korzystają, uruchamiaj pod nadzorem (domyślny tryb przeglądarkowy).
+Opcja `--unsupervised` kończy działanie komunikatem `unsupervised executions should not be generating
+actions`.
+
+Użycie multisig Squads umożliwia bezpieczne podpisywanie transakcji przez wiele
+stron bez ujawniania indywidualnych kluczy prywatnych.

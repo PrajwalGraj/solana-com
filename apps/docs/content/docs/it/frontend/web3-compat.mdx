@@ -1,109 +1,76 @@
 ---
-title: "@solana/web3-compat"
+title: Migrazione a Kit
 description:
-  Livello di compatibilità drop-in che consente al codice legacy di
-  @solana/web3.js di funzionare con le primitive di Kit.
+  Come i concetti di @solana/web3.js e wallet-adapter si traducono in @solana/kit.
 ---
 
-`@solana/web3-compat` è il ponte tra le app `@solana/web3.js` di lunga durata e
-il runtime più recente di Kit. Sostituisci l'import, mantieni la superficie che
-la tua app conosce già e adotta progressivamente le funzionalità di Kit senza
-riscrivere ogni helper o istruzione in una volta.
+Se provieni da `@solana/web3.js` (legacy), `@solana/wallet-adapter-*`,
+o dai precedenti pacchetti framework-kit (`@solana/client`, `@solana/react-hooks`,
+`@solana/web3-compat`), ti consigliamo di migrare ai plugin di `@solana/kit` o
+a `@solana/web3.js` v3 (o successive).
 
-## Installa con le dipendenze peer di Kit
+Questa pagina associa i concetti che già conosci ai rispettivi equivalenti in Kit.
 
-```terminal
-$ npm install @solana/web3-compat @solana/kit @solana/client
-```
+## Mappatura dei concetti
 
-Il livello di compatibilità ri-esporta i tipi classici di Web3 (`Connection`,
-`PublicKey`, `Transaction`, ecc.) delegando internamente al networking e ai
-codec di Kit. Mantieni i tuoi endpoint RPC esistenti, ma beneficia della
-gestione più prevedibile dei blockhash e delle astrazioni wallet di Kit.
+| web3.js (legacy) / wallet-adapter      | Kit                                                                  |
+| -------------------------------------- | -------------------------------------------------------------------- |
+| `new Connection(url)`                  | `createSolanaRpc(url)`, oppure `.use(solanaRpc({ rpcUrl }))` su un client |
+| `PublicKey`                            | `Address` — converti una stringa con `address("...")`                    |
+| `Keypair`                              | `generateKeyPairSigner()` oppure i plugin di `@solana/kit-plugin-signer` |
+| `SystemProgram.transfer(...)`          | `getTransferSolInstruction(...)` da `@solana-program/system`       |
+| Calcoli con `LAMPORTS_PER_SOL`                | `lamports(...)` da `@solana/kit`                                   |
+| `Transaction` / `VersionedTransaction` | Messaggi di transazione costruiti e impacchettati dal transaction planner     |
+| `sendAndConfirmTransaction(...)`       | `client.sendTransaction([...])` (il planner firma, invia e conferma) |
+| `@solana/wallet-adapter-*`             | `@solana/kit-plugin-wallet` + rilevamento tramite Wallet Standard              |
 
-## Sostituisci gli import (nessun'altra modifica al codice)
+web3.js v3 mantiene i nomi basati su classi indicati sopra — `Connection`, `Keypair`,
+`Transaction`, `PublicKey` — come wrapper leggeri sopra le componenti interne di Kit, quindi la
+colonna Kit descrive anche ciò che queste classi fanno internamente nella v3.
 
-La maggior parte dei progetti può migrare file per file cambiando la sorgente
-dell'import. Sia gli import nominati che quelli namespace rispecchiano il
-vecchio package.
+## Vieni da web3.js?
 
-```ts title="Before"
-import { Connection, PublicKey } from "@solana/web3.js";
-```
+Se gestisci una vasta codebase basata su `@solana/web3.js` (legacy) e una riscrittura completa
+in Kit non è pratica, web3.js v3 è il ponte giusto. Installalo con
+`@solana/web3.js`. Ricostruisce la classica API basata su classi — `Connection`,
+`Keypair`, `Transaction`, `PublicKey` — sopra le componenti interne di `@solana/kit`.
+Poiché si basa su Kit, l'interoperabilità è stretta: `PublicKey` è il tipo di indirizzo
+principale e il suo `.toBase58()` restituisce la stringa `Address` brandizzata di Kit, e un
+`Keypair` v3 implementa `KeyPairSigner` di Kit, quindi puoi passarlo direttamente alle API
+di Kit, ai plugin e ai client generati da Codama.
 
-```ts title="After"
-import { Connection, PublicKey } from "@solana/web3-compat";
-```
+<Warning>
+  **Transazioni v1 e web3.js (legacy)**
 
-Funziona anche con CommonJS:
+  Se invii transazioni v1 con web3.js, devi usare la v3 o superiore.
+</Warning>
 
-```js
-const solanaWeb3 = require("@solana/web3-compat");
-const connection = new solanaWeb3.Connection("https://api.devnet.solana.com");
-```
+Per la migrazione vera e propria, consulta la
+[guida ufficiale alla migrazione da web3.js v1 a v3](https://github.com/solana-foundation/solana-web3.js/blob/main/docs/web3js-v1-to-v3-migration.md).
 
-Dietro le quinte `Connection` inoltra letture e scritture attraverso
-`@solana/client`, quindi helper come `sendAndConfirmTransaction`,
-`simulateTransaction` e `getProgramAccounts` beneficiano del runtime più recente
-senza toccare la tua logica di business.
+## Wallet
 
-## Helper bridge quando hai bisogno dei tipi Kit
+Kit non usa wallet-adapter. `@solana/kit-plugin-wallet` rileva i wallet compatibili con Wallet
+Standard e li espone tramite `client.wallet` e gli
+[hook React](/developers/docs/frontend/react-hooks). I wallet moderni (Phantom, Solflare,
+Backpack e altri) si annunciano tramite Wallet Standard, quindi non è necessario alcun
+pacchetto adapter per ogni singolo wallet.
 
-Man mano che adotti Kit direttamente (magari in nuovi componenti usando
-`@solana/client` o `@solana/react-hooks`), usa gli helper bridge forniti nel
-package compat per convertire tra i due ecosistemi:
+Puoi anche usare strumenti già pronti come
+[@solana/connector](https://www.npmjs.com/package/@solana/connector), che usa
+direttamente le primitive di Kit per connettersi ai wallet.
 
-```ts
-import {
-  PublicKey,
-  toAddress,
-  toPublicKey,
-  toWeb3Instruction,
-  toKitSigner
-} from "@solana/web3-compat";
+<Info>
+  **Usi ancora wallet-adapter?**
 
-const legacyKey = new PublicKey("11111111111111111111111111111111");
-const kitAddress = toAddress(legacyKey);
-const backToWeb3 = toPublicKey(kitAddress);
-```
+  Se gestisci un'app basata su `@solana/wallet-adapter-*` e non sei ancora pronto
+  a migrare, il [repository di wallet-adapter](https://github.com/anza-xyz/wallet-adapter) resta il riferimento
+  per quello stack. Per qualsiasi nuovo progetto, preferisci il plugin wallet di Kit.
+</Info>
 
-Mescolare i runtime diventa sicuro: gli hook più recenti possono emettere
-istruzioni Kit, poi `toWeb3Instruction` le avvolgerà per i flussi legacy finché
-l'intero progetto non sarà migrato.
+## Prossimi passi
 
-## Pattern di migrazione progressiva
-
-- **Rollout incrementali**: aggiorna una cartella di funzionalità alla volta.
-  Quando un modulo non necessita più di compat, puntalo direttamente a
-  `@solana/client`/`@solana/react-hooks` senza toccare il resto dell'albero.
-- **Ottimizzazione RPC condivisa**: poiché compat si basa sulle connessioni Kit,
-  l'ottimizzazione dei livelli di commitment, delle commissioni di
-  prioritizzazione o degli URL RPC passa attraverso un singolo oggetto di
-  configurazione.
-- **Helper SPL + transazioni**: mantieni per ora i builder di transazioni
-  legacy, ma passa a `client.helpers.transaction.prepare` quando sei pronto.
-  Compat può comunque inviare gli stessi payload firmati.
-- **Testing**: riutilizza i mock Web3 esistenti poiché la superficie pubblica
-  rimane identica, ma durante i test puoi sostituire il client Kit per
-  simulazioni più ricche.
-
-## Cosa viene fornito nella fase 0
-
-- `Connection` con `getLatestBlockhash`, `getBalance`, `getAccountInfo`,
-  `getProgramAccounts`, `getSignatureStatuses`, `sendRawTransaction`,
-  `confirmTransaction`, e `simulateTransaction`.
-- Utility come `LAMPORTS_PER_SOL`, `sendAndConfirmTransaction`, e
-  `compileFromCompat`.
-- `SystemProgram.transfer` più tutte le primitive Web3 core (`Keypair`,
-  `Transaction`, `VersionedTransaction`, `TransactionInstruction`).
-
-<Callout type="warn" title="La copertura è ancora in espansione">
-  I metodi al di fuori dell'elenco sopra ricadono oggi sul legacy
-  `@solana/web3.js`. Mantieni la vecchia dipendenza fino a quando il resto della
-  tua superficie non arriva in compat, e monitora le versioni future per il
-  supporto alle sottoscrizioni e una copertura RPC più ampia.
-</Callout>
-
-Abbina questa guida alla [panoramica di @solana/client](/docs/frontend/client) e
-alla [guida di @solana/react-hooks](/docs/frontend/react-hooks) quando sei
-pronto per initare a costruire nuove UI sulla base dello stesso runtime Kit.
+- [Client Kit](/developers/docs/frontend/client) — assembla un client a partire dai plugin.
+- [React](/developers/docs/frontend/react-hooks) — binding di `@solana/react` e hook
+  per i wallet.
+- [Tutorial Next.js](/developers/docs/frontend/nextjs-solana) — un'app completa end-to-end.

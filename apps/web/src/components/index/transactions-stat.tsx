@@ -1,4 +1,4 @@
-import Loader from "@@/public/src/img/icons/Loader.inline.svg";
+import { LoaderLines as Loader } from "@boxicons/react/LoaderLines";
 import {
   PERF_UPDATE_SEC,
   SAMPLE_HISTORY_HOURS,
@@ -20,19 +20,24 @@ export const TransactionsStat: React.FC<TransactionsStatProps> = ({
     triggerOnce: true,
   });
 
-  const { avgTps, totalTransactionCount, availableStats } = useTransactionStats(
-    {
+  const { avgTps, totalTransactionCount, availableStats, unavailable } =
+    useTransactionStats({
       visible: statsInView,
       performanceUpdateSeconds: PERF_UPDATE_SEC,
       sampleHistoryHours: SAMPLE_HISTORY_HOURS,
       getLiveTransactionCount: true,
-    },
-  );
+    });
 
   if (variant === "per-sec") {
     return (
       <span ref={statsRef}>
-        {availableStats ? <FormattedNumber value={avgTps} /> : <Loader />}
+        {availableStats ? (
+          <FormattedNumber value={avgTps} />
+        ) : unavailable ? (
+          <span>—</span>
+        ) : (
+          <Loader className="animate-spin" aria-hidden="true" />
+        )}
       </span>
     );
   }
@@ -44,8 +49,10 @@ export const TransactionsStat: React.FC<TransactionsStatProps> = ({
           info={{ avgTPS: avgTps, totalTransactionCount }}
           perfUpdateSec={PERF_UPDATE_SEC}
         />
+      ) : unavailable ? (
+        <span>—</span>
       ) : (
-        <Loader />
+        <Loader className="animate-spin" aria-hidden="true" />
       )}
     </span>
   );

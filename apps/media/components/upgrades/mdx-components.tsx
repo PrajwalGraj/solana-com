@@ -1,4 +1,52 @@
 import React, { ComponentPropsWithoutRef } from "react";
+import {
+  AgBankIdAcrossConnections,
+  AgBanksPerSlot,
+  AgBlockLifecycle,
+  AgCommitmentLevels,
+  AgVotorCertificates,
+  DmAccountAccess,
+  DmCopyPaths,
+  DnCallStacks,
+  DnSignerFlow,
+  FlhHandover,
+  RpcDataFlow,
+  RpcRequestRouting,
+  TxAccountBytes,
+  TxSimulationTrace,
+  TxWireLayout,
+} from "./diagrams";
+import { FeatureActivationStatus } from "./feature-activation-status";
+import type { UpgradeDiagramId } from "@/lib/upgrade-diagrams";
+
+const diagramComponents = {
+  "ag-bank-id-across-connections": AgBankIdAcrossConnections,
+  "ag-banks-per-slot": AgBanksPerSlot,
+  "ag-block-lifecycle": AgBlockLifecycle,
+  "ag-commitment-levels": AgCommitmentLevels,
+  "ag-votor-certificates": AgVotorCertificates,
+  "dm-account-access": DmAccountAccess,
+  "dm-copy-paths": DmCopyPaths,
+  "dn-call-stacks": DnCallStacks,
+  "dn-signer-flow": DnSignerFlow,
+  "flh-handover": FlhHandover,
+  "rpc-data-flow": RpcDataFlow,
+  "rpc-request-routing": RpcRequestRouting,
+  "tx-account-bytes": TxAccountBytes,
+  "tx-simulation-trace": TxSimulationTrace,
+  "tx-wire-layout": TxWireLayout,
+} satisfies Record<UpgradeDiagramId, React.ComponentType>;
+
+export function UpgradeDiagram({ diagram }: { diagram: UpgradeDiagramId }) {
+  if (!diagram) {
+    throw new Error("An upgrade diagram must be selected");
+  }
+  if (!Object.hasOwn(diagramComponents, diagram)) {
+    throw new Error(`Unknown upgrade diagram: ${diagram}`);
+  }
+  const Diagram = diagramComponents[diagram];
+  return <Diagram />;
+}
 
 export function StatusBadge({
   children,
@@ -47,25 +95,83 @@ export function MetricCardGroup({ children }: { children: React.ReactNode }) {
   );
 }
 
+export function AudienceGroup({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="my-8 divide-y divide-white/10 rounded-lg border border-white/10 overflow-hidden">
+      {children}
+    </div>
+  );
+}
+
+export function Audience({
+  id,
+  title,
+  summary,
+  children,
+}: {
+  /**
+   * Anchor for in-page links. Goes on the hidden content, not the summary:
+   * browsers auto-open a <details> when the fragment target is inside it,
+   * but not when the target is the always-visible summary itself.
+   */
+  id?: string;
+  title: string;
+  summary?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    // Chrome auto-expands a <details> when the page is opened at a fragment
+    // inside it, which sets `open` on the DOM before React hydrates. The
+    // expansion is what we want — a "Learn more" link should land on an open
+    // section — but React sees an attribute the server never rendered and
+    // reports a mismatch. Nothing else here can diverge, so suppress it.
+    <details
+      suppressHydrationWarning
+      className="group bg-white/[0.02] open:bg-white/[0.04]"
+    >
+      <summary className="flex cursor-pointer list-none items-baseline justify-between gap-4 px-6 py-5 [&::-webkit-details-marker]:hidden">
+        <span>
+          <span className="text-xl font-semibold text-white">{title}</span>
+          {summary ? (
+            <span className="block text-base text-gray-400 mt-1">
+              {summary}
+            </span>
+          ) : null}
+        </span>
+        <span className="shrink-0 text-[#14F195] transition-transform group-open:rotate-45">
+          +
+        </span>
+      </summary>
+      <div id={id} className="scroll-mt-24 px-6 pb-2 [&>*:last-child]:mb-6">
+        {children}
+      </div>
+    </details>
+  );
+}
+
 export const upgradeMdxComponents = {
+  Audience,
+  AudienceGroup,
+  FeatureActivationStatus,
+  UpgradeDiagram,
   StatusBadge,
   StatusBadgeGroup,
   MetricCard,
   MetricCardGroup,
-  h1: (props: ComponentPropsWithoutRef<"h1">) => (
-    <h1
+  h1: (props: ComponentPropsWithoutRef<"h2">) => (
+    <h2
       className="text-4xl md:text-5xl font-bold mb-6 mt-12 first:mt-0"
       {...props}
     />
   ),
-  h2: (props: ComponentPropsWithoutRef<"h2">) => (
-    <h2 className="text-3xl md:text-4xl font-bold mb-6 mt-16" {...props} />
+  h2: (props: ComponentPropsWithoutRef<"h3">) => (
+    <h3 className="text-3xl md:text-4xl font-bold mb-6 mt-16" {...props} />
   ),
-  h3: (props: ComponentPropsWithoutRef<"h3">) => (
-    <h3 className="text-2xl md:text-3xl font-semibold mb-4 mt-12" {...props} />
+  h3: (props: ComponentPropsWithoutRef<"h4">) => (
+    <h4 className="text-2xl md:text-3xl font-semibold mb-4 mt-12" {...props} />
   ),
-  h4: (props: ComponentPropsWithoutRef<"h4">) => (
-    <h4 className="text-xl md:text-2xl font-semibold mb-3 mt-8" {...props} />
+  h4: (props: ComponentPropsWithoutRef<"h5">) => (
+    <h5 className="text-xl md:text-2xl font-semibold mb-3 mt-8" {...props} />
   ),
   p: (props: ComponentPropsWithoutRef<"p">) => (
     <p className="text-lg text-gray-300 mb-6 leading-relaxed" {...props} />

@@ -1,12 +1,9 @@
 "use client";
 
-import React, { useEffect, useId, useRef, useState } from "react";
-import Button from "@/components/Button";
-
-const ITERABLE_BASE_URL =
-  "https://links.iterable.com/lists/publicAddSubscriberForm?publicIdString=";
-const NEWSLETTER_FORM_ID = "16189fcd-ac6c-4cc9-ac4a-94aa102fccc1";
-const NEWSLETTER_ACTION_URL = `${ITERABLE_BASE_URL}${NEWSLETTER_FORM_ID}`;
+import React, { useEffect, useId, useRef } from "react";
+import { useTranslations } from "@workspace/i18n/client";
+import EmailSubscribeForm from "@/components/EmailSubscribeForm";
+import { BREAKPOINT_NEWSLETTER_FORM_ID } from "@/content/links";
 
 interface Props {
   open: boolean;
@@ -14,20 +11,17 @@ interface Props {
 }
 
 export default function EmailSubscribeDialog({ open, onClose }: Props) {
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">(
-    "idle",
-  );
-  const inputRef = useRef<HTMLInputElement>(null);
+  const t = useTranslations("breakpoint.subscribe");
+  const tAccessibility = useTranslations("breakpoint.accessibility");
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const descriptionId = useId();
-
+  // Held in a ref so a parent re-render with a new `onClose` does not re-run
+  // the effect below and move focus while the dialog is open.
+  const onCloseRef = useRef(onClose);
   useEffect(() => {
-    if (open) return;
-    setEmail("");
-    setStatus("idle");
-  }, [open]);
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -36,10 +30,11 @@ export default function EmailSubscribeDialog({ open, onClose }: Props) {
     const focusableSelector =
       'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-    inputRef.current?.focus();
+    // Focus the field only after the opener is saved, so closing returns to it.
+    dialog?.querySelector<HTMLInputElement>("input")?.focus();
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onCloseRef.current();
 
       if (e.key !== "Tab" || !dialog) return;
 
@@ -71,39 +66,9 @@ export default function EmailSubscribeDialog({ open, onClose }: Props) {
         previousActiveElement.focus();
       }
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmedEmail = email.trim();
-    if (!trimmedEmail || !trimmedEmail.includes("@")) {
-      setStatus("error");
-      return;
-    }
-
-    setStatus("sending");
-
-    try {
-      const data = new FormData();
-      data.append("email", trimmedEmail);
-
-      const response = await fetch(NEWSLETTER_ACTION_URL, {
-        method: "POST",
-        body: data,
-      });
-
-      if (!response.ok) {
-        throw new Error("Newsletter signup failed");
-      }
-
-      setEmail("");
-      setStatus("done");
-    } catch {
-      setStatus("error");
-    }
-  };
 
   return (
     <div
@@ -121,12 +86,12 @@ export default function EmailSubscribeDialog({ open, onClose }: Props) {
       >
         <div className="flex items-start justify-between gap-4">
           <h2 id={titleId} className="type-h4 text-white">
-            Follow BP26
+            {t("title")}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={tAccessibility("close")}
             className="text-white/60 transition-colors hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
             <svg
@@ -145,53 +110,22 @@ export default function EmailSubscribeDialog({ open, onClose }: Props) {
           </button>
         </div>
         <p id={descriptionId} className="type-paragraph mt-3 text-white/72">
-          Get news, event updates, and reveal drops for Breakpoint 2026.
+          {t("description")}
         </p>
 
-        {status === "done" ? (
-          <p
-            role="status"
-            aria-live="polite"
-            className="type-caption mt-6 text-green"
-          >
-            You&rsquo;re subscribed.
-          </p>
-        ) : (
-          <form onSubmit={submit} className="mt-6 flex flex-col gap-3">
-            <label htmlFor="bp-email" className="sr-only">
-              Email
-            </label>
-            <input
-              id="bp-email"
-              ref={inputRef}
-              autoComplete="email"
-              type="email"
-              value={email}
-              required
-              aria-invalid={status === "error"}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                if (status === "error") {
-                  setStatus("idle");
-                }
-              }}
-              placeholder="you@domain.com"
-              disabled={status === "sending"}
-              className="type-field h-[40px] border border-white/15 bg-transparent px-3 text-white placeholder:text-white/40 focus:border-white/40 focus:outline-none"
-            />
-            {status === "error" && (
-              <p role="alert" className="type-caption text-pink">
-                Please enter a valid email address and try again.
-              </p>
-            )}
-            <Button
-              disabled={status === "sending"}
-              label={status === "sending" ? "Subscribing…" : "Subscribe"}
-              type="submit"
-              variant="primary"
-            />
-          </form>
-        )}
+        <EmailSubscribeForm
+          className="mt-6"
+          formId={BREAKPOINT_NEWSLETTER_FORM_ID}
+          placement="subscribe_dialog"
+          labels={{
+            emailLabel: t("emailLabel"),
+            emailPlaceholder: t("emailPlaceholder"),
+            submit: t("submit"),
+            submitting: t("submitting"),
+            success: t("success"),
+            error: t("error"),
+          }}
+        />
       </div>
     </div>
   );

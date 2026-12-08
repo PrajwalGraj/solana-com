@@ -1,93 +1,76 @@
 ---
-title: "@solana/web3-compat"
+title: 迁移到 Kit
 description:
-  即插即用的兼容层，让旧版 @solana/web3.js 代码能够在 Kit 基础模块上运行。
+  "@solana/web3.js 和 wallet-adapter 中的概念如何对应到 @solana/kit。"
 ---
 
-`@solana/web3-compat` 是连接长期运行的 `@solana/web3.js`
-应用与新版 Kit 运行时的桥梁。只需更换 import，保留你应用已熟悉的接口，即可逐步采用 Kit 的新特性，无需一次性重写所有辅助函数或指令。
+如果你目前使用的是 `@solana/web3.js`（旧版）、`@solana/wallet-adapter-*`，
+或早期的 framework-kit 软件包（`@solana/client`、`@solana/react-hooks`、
+`@solana/web3-compat`），我们建议迁移到 `@solana/kit` 插件或
+`@solana/web3.js` v3（或更高版本）。
 
-## 与 Kit 相关依赖一起安装
+本页将你已经熟悉的概念对应到相应的 Kit 等价实现。
 
-```terminal
-$ npm install @solana/web3-compat @solana/kit @solana/client
-```
+## 概念对照
 
-该兼容层会重新导出经典的 Web3 类型（`Connection`、`PublicKey`、`Transaction`
-等），但内部会委托给 Kit 的网络和编解码模块。你可以继续使用现有的 RPC 端点，同时享受 Kit 更可预测的区块哈希处理和钱包抽象带来的优势。
+| web3.js（旧版）/ wallet-adapter      | Kit                                                                  |
+| -------------------------------------- | -------------------------------------------------------------------- |
+| `new Connection(url)`                  | `createSolanaRpc(url)`，或在客户端上使用 `.use(solanaRpc({ rpcUrl }))` |
+| `PublicKey`                            | `Address` — 使用 `address("...")` 将字符串转换为地址                    |
+| `Keypair`                              | `generateKeyPairSigner()` 或 `@solana/kit-plugin-signer` 插件 |
+| `SystemProgram.transfer(...)`          | 来自 `@solana-program/system` 的 `getTransferSolInstruction(...)`       |
+| `LAMPORTS_PER_SOL` 运算                | 来自 `@solana/kit` 的 `lamports(...)`                                   |
+| `Transaction` / `VersionedTransaction` | 由交易规划器（transaction planner）构建并打包的交易消息     |
+| `sendAndConfirmTransaction(...)`       | `client.sendTransaction([...])`（由规划器完成签名、发送和确认） |
+| `@solana/wallet-adapter-*`             | `@solana/kit-plugin-wallet` + Wallet Standard 发现机制              |
 
-## 替换 import（无需其他代码更改）
+web3.js v3 保留了上述基于类的名称 — `Connection`、`Keypair`、
+`Transaction`、`PublicKey` — 作为 Kit 内部实现之上的轻量封装，因此 Kit
+一列同时也说明了这些类在 v3 底层的实际工作方式。
 
-大多数项目只需切换 import 源即可逐文件迁移。命名导入和命名空间导入都与旧包保持一致。
+## 从 web3.js 迁移？
 
-```ts title="Before"
-import { Connection, PublicKey } from "@solana/web3.js";
-```
+如果你维护着一个庞大的 `@solana/web3.js`（旧版）代码库，而完全重写为 Kit
+并不现实，那么 web3.js v3 就是一座桥梁。使用
+`@solana/web3.js` 即可安装。它在 `@solana/kit` 内部实现的基础上重建了经典的基于类的 API — `Connection`、
+`Keypair`、`Transaction`、`PublicKey`。
+由于它构建于 Kit 之上，互操作性非常紧密：`PublicKey` 是主要的地址
+类型，其 `.toBase58()` 返回 Kit 带品牌标记的 `Address` 字符串，并且 v3 的
+`Keypair` 实现了 Kit 的 `KeyPairSigner`，因此你可以将其直接传递给 Kit 的
+API、插件以及由 Codama 生成的客户端。
 
-```ts title="After"
-import { Connection, PublicKey } from "@solana/web3-compat";
-```
+<Warning>
+  **v1 交易与 web3.js（旧版）**
 
-CommonJS 也同样适用：
+  如果你使用 web3.js 发送 v1 交易，则必须使用 v3 及以上版本。
+</Warning>
 
-```js
-const solanaWeb3 = require("@solana/web3-compat");
-const connection = new solanaWeb3.Connection("https://api.devnet.solana.com");
-```
+关于迁移本身，请参阅官方的
+[web3.js v1 → v3 迁移指南](https://github.com/solana-foundation/solana-web3.js/blob/main/docs/web3js-v1-to-v3-migration.md)。
 
-在底层，`Connection` 会将读写操作转发到 `@solana/client`，因此像
-`sendAndConfirmTransaction`、`simulateTransaction` 和 `getProgramAccounts`
-这样的辅助工具也能在不影响业务逻辑的前提下，受益于新版运行时。
+## 钱包
 
-## 需要 Kit 类型时桥接辅助工具
+Kit 不使用 wallet-adapter。`@solana/kit-plugin-wallet` 会发现 Wallet
+Standard 钱包，并通过 `client.wallet` 和
+[React hooks](/developers/docs/frontend/react-hooks) 将其暴露出来。现代钱包（Phantom、Solflare、
+Backpack 等）都通过 Wallet Standard 来声明自身，因此无需
+为每个钱包单独安装适配器软件包。
 
-当你直接采用 Kit（比如在新组件中使用 `@solana/client` 或
-`@solana/react-hooks`）时，可以使用 compat 包中提供的桥接辅助工具，在两个生态之间进行类型转换：
+你也可以使用 [@solana/connector](https://www.npmjs.com/package/@solana/connector) 等预构建工具，
+它直接使用 Kit 原语来连接钱包。
 
-```ts
-import {
-  PublicKey,
-  toAddress,
-  toPublicKey,
-  toWeb3Instruction,
-  toKitSigner
-} from "@solana/web3-compat";
+<Info>
+  **仍在使用 wallet-adapter？**
 
-const legacyKey = new PublicKey("11111111111111111111111111111111");
-const kitAddress = toAddress(legacyKey);
-const backToWeb3 = toPublicKey(kitAddress);
-```
+  如果你维护的应用基于 `@solana/wallet-adapter-*` 构建，且尚未准备好
+  迁移，[wallet-adapter
+  仓库](https://github.com/anza-xyz/wallet-adapter)仍然是该技术栈的参考资料。
+  对于任何新项目，建议使用 Kit 钱包插件。
+</Info>
 
-混合运行时变得安全：新版 hooks 可以生成 Kit 指令，然后 `toWeb3Instruction`
-会将其包装，适配旧流程，直到整个项目全部迁移完成。
+## 后续内容
 
-## 渐进式迁移模式
-
-- **增量发布**：一次只更新一个功能文件夹。当某个模块不再需要 compat 时，直接指向
-  `@solana/client`/`@solana/react-hooks`，无需修改其他部分。
-- **共享 RPC 调优**：由于 compat 依赖 Kit 连接，承诺级别、优先级费用或 RPC
-  URL 的调整都通过一个配置对象统一管理。
-- **SPL + 交易助手**：目前可以保留旧版交易构建器，但准备好后可以使用
-  `client.helpers.transaction.prepare`。compat 依然可以提交相同的已签名负载。
-- **测试**：可以复用现有的 Web3
-  mock，因为公共接口保持不变，但在测试中你可以 stub
-  Kit 客户端，实现更丰富的模拟。
-
-## 第 0 阶段发布内容
-
-- `Connection` 及 `getLatestBlockhash`、`getBalance`、`getAccountInfo`、
-  `getProgramAccounts`、`getSignatureStatuses`、`sendRawTransaction`、
-  `confirmTransaction` 和 `simulateTransaction`。
-- 实用工具如 `LAMPORTS_PER_SOL`、`sendAndConfirmTransaction` 和
-  `compileFromCompat`。
-- `SystemProgram.transfer` 以及所有核心 Web3 基础组件（`Keypair`、
-  `Transaction`、`VersionedTransaction`、`TransactionInstruction`）。
-
-<Callout type="warn" title="覆盖范围仍在扩展">
-  上述列表之外的方法目前会回退到旧版 `@solana/web3.js`。 在你的其他接口迁移到
-  compat 之前，请保留旧依赖，并关注后续版本对订阅支持和更广泛 RPC 覆盖的更新。
-</Callout>
-
-在准备好基于同一 Kit 运行时构建新 UI 时，请结合本指南与
-[@solana/client 概览](/docs/frontend/client) 以及
-[@solana/react-hooks 指南](/docs/frontend/react-hooks) 一起使用。
+- [Kit 客户端](/developers/docs/frontend/client) — 使用插件组装客户端。
+- [React](/developers/docs/frontend/react-hooks) — `@solana/react` 绑定和钱包
+  hooks。
+- [Next.js 教程](/developers/docs/frontend/nextjs-solana) — 完整的端到端应用。

@@ -1,0 +1,1128 @@
+{
+  "breakpoint": {
+    "metadata": {
+      "title": "Breakpoint 2026: Solana Conferentie | Londen 15–17 nov",
+      "titleTemplate": "%s | Breakpoint 2026",
+      "siteName": "Breakpoint 2026",
+      "description": "Kom naar Breakpoint 2026 in Olympia London, 15–17 november — de Solana-conferentie over de Token Supercycle, stablecoins, getokeniseerde activa, betalingen en AI.",
+      "ogTitle": "Breakpoint 2026 — Solana's vlaggenschipconferentie in Londen",
+      "ogDescription": "Drie dagen voor 8.000+ deelnemers die de Token Supercycle vormgeven op het gebied van kapitaalmarkten, betalingen, technologie en beleid in Olympia London, 15–17 november 2026.",
+      "keywords": "Breakpoint 2026, Token Supercycle, Breakpoint-conferentie, Solana-conferentie, Solana London, Solana Foundation, Web3-conferentie London, Olympia London, Internet Capital Markets, stablecoins, getokeniseerde activa, blockchainconferentie 2026, Solana-evenement",
+      "socialImageAlt": "Bedankt, Londen. Volgende halte: San Francisco. Breakpoint boven een paarse skyline van Londen.",
+      "live": {
+        "title": "Breakpoint 2026 is live: stream van de Main Stage en de sessies van vandaag",
+        "description": "Breakpoint 2026 vindt plaats in Olympia London, 16–17 november. Bekijk de stream van de Main Stage, volg de sessies van vandaag in Londense tijd of uw eigen tijd en vind uw weg op de locatie.",
+        "ogTitle": "Breakpoint 2026 is live vanuit Londen",
+        "ogDescription": "Bekijk de stream van de Main Stage en volg de sessies van vandaag vanuit Olympia London, 16–17 november 2026."
+      },
+      "post": {
+        "title": "Breakpoint: volgende halte, San Francisco 2027",
+        "description": "Beleef Breakpoint 2026 in Londen opnieuw, bekijk de opname van de Main Stage en registreer u voor Breakpoint 2027 op Pier 48, San Francisco, 8–10 september.",
+        "ogTitle": "Bedankt, Londen. Tot ziens in San Francisco.",
+        "ogDescription": "Haal Breakpoint 2026 in en kom naar Pier 48 in San Francisco, 8–10 september 2027."
+      }
+    },
+    "hero": {
+      "headline": "De Token\nSupercycle Is Hier",
+      "cta": "Ontvang updates",
+      "date": "15–17 november 2026",
+      "venue": "Olympia Convention Centre",
+      "location": "Londen"
+    },
+    "nextEdition": {
+      "eyebrow": "Solana Breakpoint {year}",
+      "headline": "Solana {shortName} komt naar {city}",
+      "headlineNoCity": "Solana {shortName} komt eraan",
+      "videoTitle": "Aankondiging Breakpoint {year}",
+      "navCta": "Registreer {shortName}",
+      "navCtaShort": "Registreren",
+      "registerCta": "Registreer voor {shortName}",
+      "cta": {
+        "watchAndRegister": "Bekijk en ontvang updates",
+        "watch": "Bekijk de aankondiging",
+        "register": "Ontvang updates"
+      },
+      "signup": {
+        "body": "Ontvang nieuws en aankondigingen over Breakpoint {year} per e-mail.",
+        "emailLabel": "E-mail",
+        "emailPlaceholder": "u@domein.com",
+        "submit": "Ontvang updates",
+        "submitting": "Aanmelden…",
+        "success": "U staat op de lijst.",
+        "error": "Voer een geldig e-mailadres in en probeer het opnieuw."
+      }
+    },
+    "marquee": {
+      "text": "",
+      "highlight": "BP26",
+      "suffix": ""
+    },
+    "narrative": {
+      "eyebrow": "De Token Supercycle",
+      "body1": "Breakpoint 2026 staat in het teken van de Token Supercycle: een nieuw tijdperk waarin stablecoins, getokeniseerde activa, betalingen en door AI aangedreven economische activiteit steeds meer onchain plaatsvinden. Nu AI de vraag naar kapitaal, coördinatie en realtime afwikkeling versnelt, is Solana de beproefde, altijd beschikbare infrastructuur voor de volgende generatie van de mondiale economie.",
+      "body2": "<span class=\"text-purple\">Breakpoint 2026</span> brengt financiële instellingen, technologiebedrijven, investeerders en beleidsmakers samen die deze supercycle vormgeven en de volgende generatie kapitaalmarkten bouwen."
+    },
+    "tickets": {
+      "eyebrow": "",
+      "headline": "Tickets",
+      "priceIncreaseCountdown": "Prijzen stijgen over",
+      "categories": {
+        "general": {
+          "label": "Algemene Toegang",
+          "description": "",
+          "price": "$450",
+          "priceAfterIncrease": "$550",
+          "ctaLabel": "Koop tickets",
+          "href": "https://luma.com/breakpoint2026"
+        },
+        "developers": {
+          "label": "Ontwikkelaars",
+          "description": "Bouwersprijzen voor teams die op Solana bouwen.",
+          "price": "$250",
+          "ctaLabel": "Aanmelden",
+          "href": "https://solanafoundation.typeform.com/bp26-devapp"
+        },
+        "students": {
+          "label": "Studenten",
+          "description": "Gereduceerde toegang voor studenten en startende bouwers.",
+          "price": "$100",
+          "ctaLabel": "Aanmelden",
+          "href": "https://solanafoundation.typeform.com/bp26-studentapp?typeform-source=www.google.com"
+        }
+      },
+      "cta": "Koop tickets"
+    },
+    "participate": {
+      "eyebrow": "Doe mee",
+      "headline": "Manieren om deel te nemen",
+      "actions": {
+        "press": {
+          "label": "Pers",
+          "ctaLabel": "Aanmelden",
+          "href": "https://solanafoundation.typeform.com/bp26-press"
+        },
+        "creator": {
+          "label": "Content Creator",
+          "ctaLabel": "Aanmelden",
+          "href": "https://solanafoundation.typeform.com/bp26-creator"
+        }
+      }
+    },
+    "homeSpeakers": {
+      "eyebrow": "Sprekers",
+      "headline": "Innovators, ontdekkingsreizigers en ondernemers samenbrengen",
+      "cta": "Bekijk alle sprekers"
+    },
+    "gallery": {
+      "eyebrow": "Breakpoint 2025",
+      "headline": "Bekijk alle hoogtepunten uit Abu Dhabi",
+      "cta": "Bekijk de terugblik",
+      "videoTitle": "Breakpoint 2025 Terugblik"
+    },
+    "stats": {
+      "headline": "De supercycle, in cijfers",
+      "cta": "Verken de archieven van 2025",
+      "items": {
+        "transactions": {
+          "value": "50",
+          "suffix": "%+",
+          "label": "Van alle blockchaintransacties vindt plaats op Solana"
+        },
+        "stablecoinVolume": {
+          "value": "$4,7T",
+          "suffix": "",
+          "label": "Aan stablecoin-volume verwerkt op Solana in 2026"
+        },
+        "rwaValue": {
+          "value": "$4B",
+          "suffix": "+",
+          "label": "Aan waarde van real-world activa op Solana"
+        },
+        "tokenizedEquity": {
+          "value": "50",
+          "suffix": "%+",
+          "label": "Van het getokeniseerde aandelenvolume bevindt zich op Solana"
+        }
+      }
+    },
+    "events": {
+      "headline": "Ontdek evenementen binnen het Breakpoint-ecosysteem",
+      "scheduleCta": "Bekijk het volledige programma",
+      "communityCta": "Bekijk community-evenementen"
+    },
+    "highlights": {
+      "eyebrow": "Vanuit de community",
+      "headline": "Hoogtepunten van Solana-bouwers op Breakpoint",
+      "quote": {
+        "text": "\"Mijn belangrijkste inzicht van Breakpoint is dat Solana niet alleen een stuk financiële technologie is, maar een volledig functionerende economie.\"",
+        "author": "vibhu"
+      }
+    },
+    "announcements": {
+      "headline": "Laatste aankondigingen",
+      "article": "Artikel",
+      "items": {
+        "article1": {
+          "eyebrow": "Reizen",
+          "title": "Plan je reis naar Londen",
+          "href": "/breakpoint/travel"
+        },
+        "article2": {
+          "eyebrow": "Evenementen",
+          "title": "Dien je side-evenement in ↗",
+          "href": "https://luma.com/BP-SideEvents"
+        },
+        "article4": {
+          "eyebrow": "Terugblik",
+          "title": "Bekijk de hoogtepunten van Breakpoint 2025 ↗",
+          "href": "https://www.youtube.com/watch?v=394wb968J68"
+        }
+      }
+    },
+    "faq": {
+      "headline": "FAQ",
+      "items": {
+        "q1": {
+          "question": "Waar vindt Breakpoint dit jaar plaats?",
+          "answer": "Breakpoint 2026 vindt plaats in Olympia Convention Centre in Londen."
+        },
+        "q2": {
+          "question": "Wat is er inbegrepen bij mijn Breakpoint-ticket?",
+          "answer": "Je ticket geeft toegang tot het hoofdprogramma van de conferentie, netwerkruimtes en activiteiten ter plaatse. Er zijn eten en drinken beschikbaar op locatie, evenals Breakpoint-merchandise."
+        },
+        "q3": {
+          "question": "Zijn tickets terugbetaalbaar?",
+          "answer": "Tickets zijn niet terugbetaalbaar, maar wel overdraagbaar."
+        },
+        "q4": {
+          "question": "Hoe kan ik me aanmelden als spreker op Breakpoint?",
+          "answer": "Aanmeldingen voor sprekers zijn gesloten. We hebben een geweldige line-up voor Breakpoint vastgelegd."
+        }
+      }
+    },
+    "travel": {
+      "metadata": {
+        "title": "Reizen",
+        "description": "Plan uw reis naar Breakpoint 2026 in Londen met informatie over luchthavens, hotels, visa en ETA's, en lokale aanbevelingen."
+      },
+      "title": "Reizen",
+      "cta": "Tickets kopen",
+      "subnav": {
+        "label": "Reissecties",
+        "flights": "Luchthavens",
+        "hotels": "Hotels",
+        "visas": "Visa & ETA's"
+      },
+      "flights": {
+        "eyebrow": "Nabijgelegen luchthavens",
+        "headline": "Naar Londen reizen",
+        "airports": {
+          "lcy": {
+            "name": "London City Airport",
+            "distance": "11 km ten oosten van centraal Londen"
+          },
+          "lhr": {
+            "name": "Heathrow Airport",
+            "distance": "24 km ten westen van centraal Londen"
+          },
+          "lgw": {
+            "name": "London Gatwick Airport",
+            "distance": "48 km ten zuiden van centraal Londen"
+          }
+        }
+      },
+      "hotels": {
+        "headline": "Hotels",
+        "items": {
+          "ares": {
+            "name": "aRes Travel",
+            "description": "Bekijk hotelovernachtingen voor Breakpoint.",
+            "ctaLabel": "Boeken via aRes"
+          },
+          "nomadz": {
+            "name": "Nomadz",
+            "description": "Reisaggregator op Solana.",
+            "distance": "Bespaar tot 30% op verblijven",
+            "ctaLabel": "Boeken met Nomadz"
+          }
+        }
+      },
+      "londonPicks": {
+        "regionLabel": "Meer te zien in Londen",
+        "eyebrow": "Meer BP26-evenementen",
+        "headline": "Meer te zien in Londen",
+        "carouselLabel": "Tips voor Londen",
+        "recommendationLabel": "Reisaanbeveling voor {title}",
+        "learnMore": "MEER INFO",
+        "items": {
+          "scienceMuseum": {
+            "title": "Science Museum",
+            "location": "South Kensington",
+            "description": "Tentoonstellingen, ingenieursgeschiedenis en ruimteartifacten op korte afstand van de locatie."
+          },
+          "designMuseum": {
+            "title": "Design Museum",
+            "location": "Kensington",
+            "description": "Hedendaags design, producten, grafiek en architectuur nabij Holland Park."
+          },
+          "tateModern": {
+            "title": "Tate Modern",
+            "location": "Bankside",
+            "description": "Moderne en hedendaagse kunst in een markant voormalig energiecentrale aan de Theems."
+          },
+          "victoriaAndAlbert": {
+            "title": "Victoria and Albert Museum",
+            "location": "South Kensington",
+            "description": "Design, mode, architectuur en decoratieve kunst nabij Exhibition Road."
+          },
+          "hydePark": {
+            "title": "Hyde Park",
+            "location": "Westminster",
+            "description": "Groen park voor een wandeling tussen sessies of een rustiger ochtendbegin."
+          },
+          "boroughMarket": {
+            "title": "Borough Market",
+            "location": "London Bridge",
+            "description": "Historische voedselmarkt met kraampjes, restaurants, koffie en snacks."
+          },
+          "royalAlbertHall": {
+            "title": "Royal Albert Hall",
+            "location": "South Kensington",
+            "description": "Een iconische concertzaal vlakbij musea en de Kensington Gardens."
+          }
+        }
+      },
+      "visas": {
+        "headline": "Visa & ETA's voor Londen",
+        "summary": "Deelnemers zijn zelf verantwoordelijk voor het controleren van de inreisvoorwaarden en het regelen van hun eigen visa of ETA's.",
+        "checkRequirements": "Visa- of ETA-vereisten controleren",
+        "checkVisaOrEta": "Controleer of u een visum of ETA nodig heeft",
+        "officialRequirements": "Controleer de officiële Britse visumvereisten voor inreis.",
+        "supportHeading": "Als u ondersteuning nodig heeft bij uw visum- of ETA-aanvraag",
+        "supportOptions": {
+          "locus": {
+            "name": "Locus",
+            "description": "Deelnemers kunnen een visum of ETA aanvragen en betalen met crypto of kaart.",
+            "ctaLabel": "Aanvragen via Locus"
+          },
+          "ias": {
+            "name": "Immigration Advice Service (IAS)",
+            "description": "De Solana Foundation heeft IAS ingeschakeld om deelnemers te helpen bij het visumtaanvraagproces.",
+            "ctaLabel": "Visum aanvragen"
+          }
+        },
+        "fees": "Let op: de Solana Foundation vergoedt de kosten van visumondersteuning niet; het is de verantwoordelijkheid van de persoon zelf om deze diensten te betalen.",
+        "invitationHeading": "Heeft u een uitnodigingsbrief nodig?",
+        "invitationPrefix": "Stuur een e-mail naar",
+        "invitationLink": "breakpoint@solana.org",
+        "invitationSuffix": "."
+      },
+      "faq": {
+        "headline": "Veelgestelde vragen",
+        "cta": "Alles bekijken"
+      }
+    },
+    "pages": {
+      "comingSoon": {
+        "eyebrow": "Binnenkort beschikbaar",
+        "ticketsCta": "Tickets kopen",
+        "liveNow": "Nu live",
+        "releaseLinks": {
+          "travel": "Reis plannen",
+          "sideEvents": "Dien uw side-evenement in"
+        }
+      },
+      "schedule": {
+        "title": "Agenda",
+        "metadataDescription": "De agenda van Breakpoint 2026 voor 16 en 17 november in Londen: keynotes, fireside chats, debatten en panels op de Main Stage en in de Royal Exchange, georganiseerd per activaklasse.",
+        "communityEventsCta": "Ontdek community-evenementen",
+        "list": {
+          "sectionLabel": "Breakpoint-agenda",
+          "dayTabs": "Agendadag",
+          "stageTabs": "Podium",
+          "filters": "Agendafilters",
+          "search": "Zoeken",
+          "searchPlaceholder": "Zoek sprekers, sessies, onderwerpen",
+          "timezoneNote": "Alle tijden zijn Londense tijd (GMT).",
+          "moderator": "Moderator",
+          "expand": "{title} uitvouwen",
+          "collapse": "{title} samenvouwen",
+          "onX": "{name} op X",
+          "comingSoon": "De sessies van {day} op de {stage} volgen binnenkort.",
+          "comingSoonAnyStage": "De sessies van {day} volgen binnenkort.",
+          "searchResults": "{count, plural, one {# sessie komt overeen} other {# sessies komen overeen}} op alle dagen en podia.",
+          "noResults": "Geen sessies komen overeen met “{query}” op enige dag of podium.",
+          "clearSearch": "Zoekopdracht wissen",
+          "clear": "Wissen",
+          "searchAssetClass": "Zoek {assetClass}-sessies",
+          "trackPill": "{track}-track",
+          "watchSession": "Bekijk sessie",
+          "watchSessionLabel": "Bekijk {title} op YouTube (opent in een nieuw tabblad)",
+          "floors": {
+            "groundFloor": "Begane grond",
+            "firstFloor": "Eerste verdieping"
+          }
+        }
+      },
+      "speakers": {
+        "title": "Sprekers",
+        "metadataDescription": "Maak kennis met de sprekers op Breakpoint 2026 in Londen voor keynotes, fireside chats, debatten en productdemo's.",
+        "description": "Maak kennis met de builders, instellingen en beleidsmakers die deelnemen aan Breakpoint 2026 in Londen."
+      },
+      "registration": {
+        "title": "Registratie",
+        "next": {
+          "metadataDescription": "Registreer u voor Breakpoint {year}. Tickets in de flash sale kosten {price}.",
+          "eyebrow": "Breakpoint {year}",
+          "heroTitle": "Registreer u voor Breakpoint {year}",
+          "ticket": {
+            "title": "Flash sale",
+            "description": "Algemene toegang tot Breakpoint {year} tegen de flash-saleprijs."
+          },
+          "updates": {
+            "eyebrow": "Nog niet klaar om u te registreren?",
+            "headline": "Ontvang updates over Breakpoint {year}"
+          }
+        }
+      },
+      "faq": {
+        "title": "FAQ",
+        "metadataDescription": "Antwoorden op veelgestelde vragen over Breakpoint 2026: het evenement, tickets, reizen en deelname in Londen.",
+        "ticketsCta": "Tickets kopen",
+        "categoriesLabel": "FAQ-categorieën",
+        "sections": [
+          {
+            "id": "general",
+            "title": "Algemeen",
+            "items": [
+              {
+                "id": "general-location",
+                "question": "Waar vindt Breakpoint dit jaar plaats?",
+                "answer": "Breakpoint 2026 vindt plaats in het Olympia Convention Centre in Londen."
+              },
+              {
+                "id": "general-speaking",
+                "question": "Hoe kan ik me aanmelden als spreker op Breakpoint?",
+                "answer": "Aanmeldingen voor sprekers zijn gesloten. We hebben een geweldige line-up voor Breakpoint vastgelegd."
+              },
+              {
+                "id": "general-press",
+                "question": "Hoe kan ik toegang aanvragen als pers of contentcreator?",
+                "answer": "Mail naar breakpoint@solana.org over toegang voor pers of contentmakers."
+              },
+              {
+                "id": "general-contact",
+                "question": "Met wie kan ik contact opnemen voor vragen?",
+                "answer": "Stuur een e-mail naar breakpoint@solana.org en het team zorgt ervoor dat je vraag bij de juiste persoon terechtkomt."
+              }
+            ]
+          },
+          {
+            "id": "tickets",
+            "title": "Tickets",
+            "items": [
+              {
+                "id": "tickets-included",
+                "question": "Wat is inbegrepen bij mijn Breakpoint-ticket?",
+                "answer": "Uw ticket geeft toegang tot het hoofdconferentieprogramma, netwerk-areas en ervaringen ter plaatse. Eten en drinken zijn beschikbaar op locatie, samen met Breakpoint-merch."
+              },
+              {
+                "id": "tickets-refundable",
+                "question": "Zijn tickets terugbetaalbaar?",
+                "answer": "Tickets zijn niet terugbetaalbaar maar wel overdraagbaar."
+              },
+              {
+                "id": "tickets-developer-student",
+                "question": "Zijn er tickets voor ontwikkelaars en studenten beschikbaar?",
+                "answer": "Ja. Ontwikkelaars en studenten kunnen via de registratiepagina korting aanvragen op Breakpoint-tickets."
+              },
+              {
+                "id": "tickets-pricing",
+                "question": "Wanneer veranderen de ticketprijzen?",
+                "answer": "Ticketprijzen stijgen geleidelijk naarmate het evenement nadert. Wij raden aan vroeg te kopen voor de beste tarieven."
+              },
+              {
+                "id": "tickets-transfer",
+                "question": "Kan ik mijn ticket overdragen?",
+                "answer": "Ja. Als u via Lu.ma heeft gekocht, gebruik dan de overdrachtstools in uw ticketbevestiging om",
+                "answerHref": "https://luma.com/breakpoint2026/transfer",
+                "answerLinkLabel": "het ticket toe te wijzen aan een andere deelnemer"
+              },
+              {
+                "id": "tickets-side-events",
+                "question": "Heb ik een ticket nodig voor side-evenementen?",
+                "answer": "Sommige side-evenementen vereisen een aparte RSVP. Controleer de evenementvermelding voordat u deelneemt, ook als u al een Breakpoint-ticket heeft."
+              }
+            ]
+          },
+          {
+            "id": "children-minors",
+            "title": "Kinderen & Minderjarigen",
+            "items": [
+              {
+                "id": "children-minors-attendance",
+                "question": "Mogen kinderen Breakpoint bijwonen?",
+                "answer": "Kinderen van 16 jaar en jonger zijn welkom bij Breakpoint wanneer ze vergezeld worden door een geregistreerde ouder of wettelijke voogd. Bij registratie moet een volwassene voor elk kind een vrijwaring ondertekenen om de locatie te betreden. Ouders en voogden zijn te allen tijde verantwoordelijk voor het toezicht op hun kinderen. Breakpoint biedt geen kinderopvang en toegang tot bepaalde gebieden kan beperkt zijn."
+              }
+            ]
+          },
+          {
+            "id": "travel",
+            "title": "Reizen",
+            "items": [
+              {
+                "id": "travel-airport",
+                "question": "Op welke luchthaven kan ik het beste landen?",
+                "answer": "London City, Heathrow en Gatwick zijn alle verbonden met Olympia via openbaar vervoer, taxi of rideshare. Kies de route die het beste werkt vanuit uw vertrekstad."
+              },
+              {
+                "id": "travel-hotels",
+                "question": "Zijn er hotelaanbevelingen beschikbaar?",
+                "answer": "Ja. Op de reispagina staan hotelaanbevelingen met de geschatte reistijd naar het Olympia Convention Centre."
+              },
+              {
+                "id": "travel-visa",
+                "question": "Heb ik een visum of ETA nodig om deel te nemen?",
+                "answer": "",
+                "answerHref": "https://www.gov.uk/check-uk-visa",
+                "answerLinkLabel": "Controleer de officiële Britse visumvereisten voor inreis"
+              },
+              {
+                "id": "travel-invitation-letter",
+                "question": "Hoe vraag ik een uitnodigingsbrief aan?",
+                "answer": "Stuur een e-mail naar",
+                "answerHref": "mailto:breakpoint@solana.org",
+                "answerLinkLabel": "breakpoint@solana.org"
+              },
+              {
+                "id": "travel-venue",
+                "question": "Hoe kom ik bij het Olympia Convention Centre?",
+                "answer": "Olympia is bereikbaar via het openbaar vervoer van Londen en ook per taxi of rideshare vanuit het centrum van Londen."
+              },
+              {
+                "id": "travel-visa-support",
+                "question": "Hoe kan ik ondersteuning krijgen bij mijn visum- of ETA-aanvraag?",
+                "answer": "Locus kan deelnemers helpen bij het aanvragen van een visum of ETA en betalen met crypto of kaart. De Solana Foundation heeft ook Immigration Advice Service (IAS) ingeschakeld om te helpen bij visaumaanvragen. Deelnemers zijn zelf verantwoordelijk voor de kosten van deze diensten.",
+                "answerHref": "/travel#visas",
+                "answerLinkLabel": "Bekijk visum- en ETA-ondersteuningsopties"
+              }
+            ]
+          }
+        ]
+      },
+      "sponsors": {
+        "title": "Sponsors",
+        "metadataDescription": "Maak kennis met de teams die Breakpoint 2026 in Londen sponsoren — bereik 7.000+ gemotiveerde builders, investeerders en instellingen die Solana vormgeven.",
+        "intro": "<span class=\"text-purple\">7.000+</span> gemotiveerde <span class=\"text-purple\">builders</span>, <span class=\"text-green\">investeerders</span> en <span class=\"text-blue\">instellingen</span> in één ruimte. Directe toegang tot de beslissers van Solana in Londons financiële hart. Uw merk, hun aandacht. ROI vanaf dag één.",
+        "closeDetails": "Sponsordetails sluiten",
+        "viewDetails": "Sponsordetails van {name} bekijken",
+        "social": {
+          "website": "Website",
+          "linkedin": "LinkedIn",
+          "github": "GitHub",
+          "discord": "Discord",
+          "telegram": "Telegram",
+          "youtube": "YouTube"
+        },
+        "tiers": {
+          "diamond": "Diamant",
+          "platinum": "Platina",
+          "gold": "Goud"
+        }
+      }
+    },
+    "awards": {
+      "metadata": {
+        "title": "Community Awards",
+        "description": "Nomineer uitzonderlijke leden van de Solana-community voor erkenning."
+      },
+      "hero": {
+        "eyebrow": "Breakpoint 2026",
+        "title": "Community Awards",
+        "description": "Zet de mensen, projecten en communities die Solana vooruit helpen in de schijnwerpers.",
+        "cta": "Dien een nominatie in"
+      },
+      "marquee": {
+        "community": "COMMUNITY",
+        "culture": "CULTUUR",
+        "creators": "CREATORS",
+        "builders": "BUILDERS",
+        "awards": "BP26 AWARDS"
+      },
+      "nominations": {
+        "eyebrow": "Community-spotlights",
+        "headline": "Dankzij uw nominaties staat het beste werk van het ecosysteem in de schijnwerpers.",
+        "description": "Kies een categorie en voer een X-gebruikersnaam in. U kunt in elke categorie één nominatie indienen en deze op elk moment aanpassen.",
+        "presentedBy": "Gepresenteerd door",
+        "yourNominations": "Uw nominaties",
+        "nominatedCount": "{count} van {total} genomineerd",
+        "chooseCategory": "Kies een categorie",
+        "categoryNavigation": "Awardcategorieën",
+        "sections": {
+          "individual": "Individueel",
+          "community": "Ecosysteem"
+        },
+        "nominated": "Genomineerd",
+        "status": {
+          "closed": "Nomineren is nu gesloten. Bedankt voor uw deelname.",
+          "notStarted": "Nomineren is nog niet geopend. Kom binnenkort terug."
+        },
+        "submitted": "Nominatie ingediend",
+        "share": "Deel nominatie",
+        "change": "Nominatie wijzigen",
+        "nomineeUsername": "X-gebruikersnaam van de genomineerde",
+        "usernamePlaceholder": "gebruikersnaam",
+        "submit": "Nominatie indienen",
+        "submitting": "Bezig met indienen…",
+        "previous": "Vorige",
+        "next": "Volgende",
+        "shareText": "Ik heb {handle} genomineerd voor {category} bij {eventHandle}. 🏆",
+        "errors": {
+          "load": "Kan uw nominaties niet voorbereiden. Vernieuw de pagina.",
+          "invalidUsername": "Controleer de spelling en voer een geldige X-gebruikersnaam in (maximaal 15 letters, cijfers of underscores).",
+          "session": "Uw nominaties worden voorbereid. Probeer het opnieuw.",
+          "save": "Kan de nominatie niet opslaan. Probeer het opnieuw."
+        }
+      },
+      "categories": {
+        "solana-artist": {
+          "name": "Solana Artiest Award",
+          "description": "Voor een artiest wiens werk de Solana-cultuur mee heeft vormgegeven."
+        },
+        "solana-content-creator": {
+          "name": "Solana Contentmaker Award",
+          "description": "Voor een creator die uitzonderlijke Solana-content maakt."
+        },
+        "solana-trader": {
+          "name": "Solana Trader Award",
+          "description": "Voor een trader die een bepalende bijdrage aan het ecosysteem heeft geleverd."
+        },
+        "solana-streamer": {
+          "name": "Solana Streamer Award",
+          "description": "Voor een streamer die het Solana-ecosysteem tot leven brengt."
+        },
+        "solana-ambassador": {
+          "name": "Solana Ambassadeur Award",
+          "description": "Voor een persoon die het Solana-ecosysteem het best heeft vertegenwoordigd en versterkt."
+        },
+        "meme-lord": {
+          "name": "Memelord Award",
+          "description": "Voor de persoon achter de meest iconische Solana-memes."
+        },
+        "solana-nft-community": {
+          "name": "Solana NFT Community Award",
+          "description": "Voor een NFT-community die Solana creatiever, verbondener en leuker heeft gemaakt."
+        },
+        "solana-meme-community": {
+          "name": "Solana Meme Community Award",
+          "description": "Voor de memecommunity met de grootste impact op de Solana-cultuur."
+        },
+        "superteam": {
+          "name": "Superteam Award",
+          "description": "Voor een Superteam dat uitzonderlijke impact heeft gehad op het Solana-ecosysteem."
+        },
+        "seeker-dapp": {
+          "name": "Seeker dApp Award",
+          "description": "Voor een dApp die een uitstekende ervaring biedt aan Seeker-gebruikers."
+        },
+        "collab-of-the-year": {
+          "name": "Collab van het Jaar Award",
+          "description": "Voor de samenwerking die een buitengewone impact had op Solana."
+        },
+        "campaign-of-the-year": {
+          "name": "Campagne van het Jaar Award",
+          "description": "Voor de campagne die de aandacht van de Solana-community wist te trekken."
+        }
+      },
+      "voting": {
+        "metadataDescription": "Stem op de finalisten van de Breakpoint 2026 Community Awards, categorie voor categorie.",
+        "heroCta": "Stem op finalisten",
+        "viewAwards": "Awards bekijken",
+        "heroDescription": "Kies één finalist in elke Community Awards-categorie. Uw uitgebrachte stemmen zijn definitief.",
+        "eyebrow": "Stemmen voor de Community Awards",
+        "headline": "Stem op de finalisten.",
+        "description": "Kies één finalist per categorie. Na het indienen kan een stem niet meer worden gewijzigd.",
+        "status": {
+          "finalistsPending": "De finalisten worden beoordeeld. Stemmen opent nadat zij zijn bekendgemaakt.",
+          "notStarted": "Stemmen is nog niet geopend. Kom terug nadat het nomineren is gesloten.",
+          "open": "Stemmen is geopend.",
+          "closed": "Stemmen is gesloten. Bedankt voor uw deelname."
+        },
+        "progress": "In {count} van {total} categorieën gestemd",
+        "voted": "Gestemd",
+        "submitted": "Stem ingediend",
+        "finalVote": "Uw stem in deze categorie is definitief.",
+        "share": "Deel stem",
+        "chooseFinalist": "Kies een finalist",
+        "submit": "Stem indienen",
+        "submitting": "Bezig met indienen…",
+        "shareText": "Ik heb gestemd op {name} in de categorie {category} bij {eventHandle}. 🏆",
+        "errors": {
+          "load": "Kan uw stemmen niet laden. Vernieuw de pagina.",
+          "save": "Kan uw stem niet opslaan. Probeer het opnieuw.",
+          "alreadyVoted": "Uw eerdere stem is hersteld. Stemmen kunnen niet worden gewijzigd."
+        }
+      },
+      "closed": {
+        "metadataTitle": "Community Awards — Stemmen gesloten",
+        "metadataDescription": "Het stemmen voor de Breakpoint 2026 Community Awards is nu gesloten. Dank aan iedereen die heeft genomineerd en gestemd.",
+        "title": "De Solana-community heeft gesproken",
+        "description": "Het stemmen voor de Breakpoint 2026 Community Awards is nu gesloten.",
+        "navigationCta": "Awards",
+        "cta": "Stemmen is nu gesloten",
+        "eyebrow": "Breakpoint 2026 Community Awards",
+        "headline": "Bedankt voor uw deelname",
+        "thankYou": "Aan iedereen die heeft genomineerd, gestemd, campagne heeft gevoerd, gecreëerd en geshipt: bedankt voor het vieren van de mensen en communities die op Solana bouwen."
+      }
+    },
+    "accessibility": {
+      "close": "Sluiten",
+      "opensInNewTab": "(opent in een nieuw tabblad)",
+      "externalLink": "{name} (opent in een nieuw tabblad)",
+      "previous": "Vorige {label}",
+      "next": "Volgende {label}",
+      "previousItem": "Vorig item",
+      "nextItem": "Volgend item",
+      "skipToContent": "Naar inhoud gaan",
+      "youtubeVideoPlayer": "YouTube-videospeler"
+    },
+    "subscribe": {
+      "title": "Volg BP26",
+      "description": "Ontvang nieuws, evenementupdates en onthullingen voor Breakpoint 2026.",
+      "success": "U bent aangemeld.",
+      "emailLabel": "E-mail",
+      "emailPlaceholder": "u@domein.com",
+      "error": "Voer een geldig e-mailadres in en probeer het opnieuw.",
+      "submit": "Abonneren",
+      "submitting": "Bezig met aanmelden…"
+    },
+    "navigation": {
+      "schedule": "Agenda",
+      "speakers": "Sprekers",
+      "travel": "Reizen",
+      "sponsors": "Sponsors",
+      "faq": "FAQ",
+      "primary": "Primair",
+      "siteLabel": "Breakpoint 2026",
+      "openMenu": "Menu openen",
+      "closeMenu": "Menu sluiten",
+      "agenda": "Agenda"
+    },
+    "menu": {
+      "dialogLabel": "Sitemenu",
+      "siteLabel": "Breakpoint 2026",
+      "closeMenu": "Menu sluiten",
+      "close": "Sluiten",
+      "label": "Menu",
+      "eventMeta": "Olympia London · 15–17 nov. 2026",
+      "siteNavLabel": "Site",
+      "opensInNewTab": "{name} (opent in een nieuw tabblad)",
+      "contact": "Neem contact op",
+      "codeOfConduct": "Gedragscode",
+      "copyright": "© Solana Foundation 2026",
+      "items": {
+        "home": "Home",
+        "schedule": "Agenda",
+        "travel": "Reizen",
+        "register": "Registreren",
+        "faq": "FAQ"
+      }
+    },
+    "whyAttend": {
+      "headline": "Waarom Breakpoint",
+      "items": {
+        "institutional": {
+          "title": "De institutionele wending",
+          "body": "Vorig jaar zetten J.P. Morgan, Goldman Sachs, BlackRock, State Street en Citigroup allemaal productiekapitaal in op Solana. Op Breakpoint delen de teams achter deze integraties wat er komen gaat — en wat zij van ontwikkelaars nodig hebben.",
+          "imageAlt": "Breakpoint-bezoekers die een presentatie op het hoofdpodium bekijken"
+        },
+        "infrastructure": {
+          "title": "De infrastructuursprong",
+          "body": "Alpenglow. Firedancer. P-Token. Constellation. Het Solana-netwerk brengt de meest ingrijpende upgrades in zijn geschiedenis uit. Hoor rechtstreeks van de ingenieurs die werken aan de consensus- en uitvoeringslagen die de wereldwijde financiën zullen aandrijven.",
+          "imageAlt": "Breakpoint-bezoekers in gesprek met een Solana-ecosysteemteam"
+        },
+        "builders": {
+          "title": "De bouwerseconomie",
+          "body": "75+ producten gelanceerd op Breakpoint 2025. Van agentische commerce, consumentenapplicaties en digitale verzamelobjecten tot getokeniseerde aandelen, AI-agents, stablecoin-salarisbetalingen en machine-to-machine-betalingen – Breakpoint is waar het Solana-ecosysteem zijn producten lanceert. Dit jaar gebeurt dat in Londen.",
+          "imageAlt": "Breakpoint-bezoekers die het algemene toegangsgebied betreden"
+        }
+      }
+    },
+    "homeSponsors": {
+      "eyebrow": "Sponsors",
+      "headline": "Maak kennis met de sponsors van Breakpoint 2026",
+      "sponsorsCta": "Onze sponsors voor 2026"
+    },
+    "footer": {
+      "copyright": "© Solana Foundation | 2026",
+      "contact": "Contact",
+      "codeOfConduct": "Gedragscode",
+      "countdown": {
+        "days": "Dagen",
+        "hours": "Uren",
+        "minutes": "Minuten",
+        "seconds": "Seconden"
+      }
+    },
+    "hereFor": {
+      "metadata": {
+        "title": "Vind uw BP26-mutuals",
+        "description": "Voeg maximaal tien mensen toe die u op Breakpoint 2026 wilt ontmoeten, zie waar de community samenkomt en vind de mensen die één stap van u verwijderd zijn.",
+        "personTitle": "Voor wie {handle} Londen zou doorkruisen",
+        "personDescription": "Zie wie {handle} heeft toegevoegd voor Breakpoint 2026, wie hen heeft toegevoegd en hoe u met hen verbonden bent."
+      },
+      "hero": {
+        "ticketsCta": "Haal uw ticket"
+      },
+      "nav": {
+        "add": "Voeg uw keuzes toe",
+        "back": "Terug naar de kaart",
+        "map": "Open de kaart"
+      },
+      "join": {
+        "eyebrow": "Breakpoint 2026 · Londen",
+        "title": "Voor wie komt u?",
+        "description": "Kies maximaal tien mensen die u in Londen wilt ontmoeten. Kiest een van hen u ook, dan zijn jullie mutuals.",
+        "signIn": "Inloggen met X",
+        "privacy": "We lezen uw @handle eenmalig. We kunnen niets plaatsen, niemand volgen en uw berichten niet zien.",
+        "people": "{count, plural, one {# persoon} other {# mensen}} op de kaart",
+        "isHereFor": "{handle} komt voor",
+        "signedInAs": "Ingelogd als {handle}",
+        "signedInHint": "In uw bericht worden alle gekozen mensen getagd.",
+        "pick": "Kies uw mensen"
+      },
+      "explorer": {
+        "eyebrow": "Verken de kaart",
+        "stats": {
+          "people": "{people} mensen",
+          "adds": "{adds} toevoegingen",
+          "mutuals": "{mutuals} mutuals"
+        },
+        "searchLabel": "Zoek iemand",
+        "searchPlaceholder": "handle",
+        "noResults": "Nog niemand met die handle op de kaart.",
+        "viewsLabel": "Weergave",
+        "views": {
+          "all": "Alles",
+          "mutuals": "Alleen mutuals",
+          "network": "Uw netwerk",
+          "most": "Meest toegevoegd",
+          "communities": "Communities"
+        },
+        "legend": {
+          "out": "Zij voegden toe",
+          "in": "Voegden hen toe",
+          "mutual": "Mutual",
+          "path": "Uw pad naar hen"
+        },
+        "findMutuals": "Vind mutuals",
+        "zoomControls": "Zoom",
+        "zoomIn": "Inzoomen",
+        "zoomOut": "Uitzoomen",
+        "fit": "Iedereen in beeld brengen",
+        "centreOnYou": "Centreer op uzelf",
+        "refresh": "Kaart vernieuwen",
+        "hint": "Sleep om te draaien · scroll of knijp om te zoomen · toetsen + / –",
+        "trail": "Pad",
+        "you": "U",
+        "around": "Rond {handle}",
+        "loading": "Kaart laden",
+        "error": "De kaart is niet geladen. Vernieuw de pagina en probeer het opnieuw.",
+        "empty": "Niemand heeft nog zijn of haar keuzes toegevoegd. Wees de eerste op de kaart.",
+        "mapLabel": "Verbindingskaart"
+      },
+      "panel": {
+        "label": "Geselecteerde persoon",
+        "yourNode": "Uw knooppunt",
+        "inYour3": "In uw keuzes",
+        "steps": "{count, plural, one {# stap} other {# stappen}} van u verwijderd",
+        "notConnected": "Nog niet met u verbonden",
+        "selectSomeone": "Selecteer iemand op de kaart",
+        "selectHint": "Klik op een knooppunt of zoek een handle om te zien wie ze hebben toegevoegd en hoe u met hen verbonden bent.",
+        "added": "Toegevoegd",
+        "addedBy": "Toegevoegd door",
+        "mutuals": "Mutuals",
+        "their3": "Hun keuzes",
+        "your3": "Uw keuzes",
+        "nobodyAdded": "Nog niemand. Tag hen op X.",
+        "notJoined": "Heeft de eigen keuzes nog niet toegevoegd.",
+        "more": "+{count} meer",
+        "howYouConnect": "Hoe u verbonden bent",
+        "noPath": "Nog geen pad. Voeg hen toe om verbinding te maken.",
+        "joinToConnect": "Voeg uw keuzes toe om te zien hoe u verbonden bent.",
+        "mutual": "Mutual",
+        "addToYour3": "Toevoegen aan uw keuzes",
+        "postYour3": "Plaats uw keuzes",
+        "share": "Delen",
+        "addMore": "{count, plural, one {Voeg er nog # toe} other {Voeg er nog # toe}}"
+      },
+      "add": {
+        "metadataTitle": "Voeg uw keuzes toe",
+        "metadataDescription": "Kies maximaal tien mensen die u op Breakpoint 2026 in Londen wilt zien, bevestig met X en plaats ze zodat ze worden getagd.",
+        "eyebrow": "Voeg uw keuzes toe",
+        "title": "Wie wilt u in Londen zien?",
+        "description": "Kies maximaal tien mensen. Begin met één: builders, creators of iemand die u alleen kent van de reacties.",
+        "signOut": "Uitloggen",
+        "picksLabel": "Uw keuzes",
+        "addLabel": "Zoek iemand",
+        "addPlaceholder": "Begin met typen of plak de X-link",
+        "remove": "{handle} verwijderen",
+        "empty": "Leeg",
+        "suggestionsNear": "In uw buurt op de kaart",
+        "suggestionsTop": "Meest toegevoegd op de kaart",
+        "addedYou": "Heeft u toegevoegd",
+        "addedCount": "{count, plural, one {Toegevoegd door # persoon} other {Toegevoegd door # mensen}}",
+        "postPreview": "Uw bericht",
+        "save": "{count, plural, one {Sla uw keuze op} other {Sla uw keuzes op}}",
+        "saving": "Opslaan",
+        "update": "Wijzigingen opslaan",
+        "closed": "Toevoegen is gesloten. De kaart blijft open.",
+        "saved": "U staat op de kaart",
+        "savedDescription": "{count, plural, one {Plaats het bericht zodat deze persoon wordt getagd. Die krijgt een link om de eigen 3 toe te voegen.} other {Plaats het bericht zodat ze worden getagd. Ieder van hen krijgt een link om de eigen 3 toe te voegen.}}",
+        "newMutualEyebrow": "Nieuwe mutual",
+        "newMutualTitle": "U en {handle} hebben elkaar toegevoegd",
+        "newMutualDescription": "Plaats het bericht zodat u elkaar kunt vinden in Olympia.",
+        "postMutual": "Plaats de mutual",
+        "postYour3": "{count, plural, one {Plaats uw keuze} other {Plaats uw keuzes}}",
+        "openMap": "Zie uzelf op de kaart",
+        "findMutuals": "Vind uw mutuals",
+        "savingAs": "Opslaan als",
+        "noMatch": "Blijf typen. Handles bestaan uit letters, cijfers en underscores.",
+        "notOnMap": "Nog niet op de kaart",
+        "onMapCount": "{count, plural, =0 {Op de kaart} one {Toegevoegd door # persoon} other {Toegevoegd door # mensen}}",
+        "loading": "Laden",
+        "signInFirst": "Log eerst in met X. Uw keuzes worden opgeslagen onder uw handle, zodat niemand anders voor u kan kiezen.",
+        "roomForMore": "{count, plural, one {Sla nu op of voeg er nog # toe.} other {Sla nu op of voeg er nog # toe.}}",
+        "addMore": "{count, plural, one {Voeg er nog # toe} other {Voeg er nog # toe}}"
+      },
+      "errors": {
+        "invalid_handle": "Voer een geldige X-handle in: letters, cijfers en underscores, maximaal 15 tekens.",
+        "auth_required": "Log in met X om uw keuzes op te slaan.",
+        "x_denied": "Inloggen met X is geannuleerd. Uw keuzes staan er nog.",
+        "x_error": "Inloggen met X is niet gelukt. Probeer het zo meteen opnieuw.",
+        "logout_error": "Uitloggen is niet gelukt. Probeer het zo meteen opnieuw.",
+        "invalid_adds": "Voeg minimaal één persoon toe.",
+        "self_add": "U kunt uzelf niet toevoegen.",
+        "handle_claimed": "Iemand heeft op hetzelfde moment onder die handle opgeslagen. Probeer het opnieuw.",
+        "rate_limited": "Te veel pogingen. Wacht een minuut en probeer het opnieuw.",
+        "closed": "Toevoegen is gesloten.",
+        "unavailable": "Opslaan is niet gelukt. Probeer het zo meteen opnieuw.",
+        "duplicate": "{handle} staat al in uw keuzes.",
+        "full": "U kunt maximaal tien mensen toevoegen. Verwijder eerst iemand."
+      },
+      "mutuals": {
+        "metadataTitle": "Vind uw mutuals",
+        "metadataDescription": "Zie uw Breakpoint 2026-mutuals en de mensen die één stap van u verwijderd zijn, gerangschikt op wie u en de mensen die u hebt gekozen hebben toegevoegd.",
+        "eyebrow": "Vind uw mutuals",
+        "title": "Mensen één stap van u verwijderd",
+        "description": "Gerangschikt op basis van wie u en de mensen om u heen hebben toegevoegd. Voeg iemand toe of zeg hallo op X. Voegt die persoon u ook toe, dan zijn jullie mutuals.",
+        "yourMutuals": "Uw mutuals · {count}",
+        "noMutuals": "Nog geen. Plaats uw keuzes zodat de mensen die u hebt toegevoegd het zien.",
+        "filtersLabel": "Waarom ze hier zijn",
+        "filters": {
+          "all": "Alle suggesties",
+          "addedYou": "Heeft u toegevoegd",
+          "sharedAdd": "Dezelfde toevoegingen",
+          "step": "Eén stap verder"
+        },
+        "count": "{from}–{to} van {total} suggesties",
+        "pagination": "Suggestiepagina's",
+        "previous": "Vorige",
+        "next": "Volgende",
+        "page": "Pagina {page} van {pages}",
+        "your3": "Uw keuzes: {handles}",
+        "scoring": "Scores worden opgeteld: heeft u toegevoegd (5), u hebt beiden dezelfde persoon toegevoegd (elk 2), iemand die u hebt gekozen heeft hen toegevoegd (elk 2), iemand die u heeft toegevoegd heeft hen ook toegevoegd (elk 1).",
+        "reasons": {
+          "addedYou": "Heeft u toegevoegd",
+          "sharedAdd": "Beiden hebben {handle} toegevoegd",
+          "yourAddAdded": "{handle} heeft hen toegevoegd",
+          "coAdded": "{handle} heeft jullie allebei toegevoegd"
+        },
+        "sayHi": "Zeg hallo",
+        "swapIn": "Toevoegen",
+        "inYour3": "In uw keuzes",
+        "viewOnMap": "{handle} op de kaart bekijken",
+        "postMutuals": "Plaats uw mutuals",
+        "needsHandle": "Voeg eerst uw keuzes toe. Daarna toont deze pagina de mensen die één stap van u verwijderd zijn.",
+        "empty": "Nog geen suggesties. Ze verschijnen naarmate meer mensen hun keuzes toevoegen.",
+        "loading": "Uw mutuals zoeken"
+      },
+      "how": {
+        "eyebrow": "Zo werkt het",
+        "step1Title": "Log in met X",
+        "step1Body": "We lezen uw @handle en geven de toegang daarna terug. Meer niet.",
+        "step2Title": "Kies uw mensen",
+        "step2Body": "Begin met één. Zoek op naam of handle, of plak een link naar hun X-profiel.",
+        "step3Title": "Vind uw mutuals",
+        "step3Body": "Plaats uw keuzes om hen te taggen. Kiest een van hen u ook, dan zijn jullie mutuals."
+      },
+      "share": {
+        "ask": "Wie wilt u ontmoeten?",
+        "your3": "{count, plural, one {De persoon voor wie ik Londen zou doorkruisen: {handles}.} other {De mensen voor wie ik Londen zou doorkruisen: {handles}.}} Tot ziens op Breakpoint.",
+        "mutual": "{handle} en ik hebben elkaar gekozen voor Breakpoint. Het is wederzijds. Tot in Londen.",
+        "mutuals": "Mijn Breakpoint-crew tot nu toe: {mutuals}. Ik hoop nog {next} te ontmoeten.",
+        "mutualsNone": "Ik bouw mijn Breakpoint-crew op. Ik hoop {next} te ontmoeten.",
+        "sayHi": "Hoi {handle}, de Breakpoint-kaart zegt dat we één stap van elkaar verwijderd zijn. Koffie in Londen?",
+        "person": "{handle} gespot op de Breakpoint-kaart."
+      },
+      "card": {
+        "isHereFor": "{handle} zou Londen doorkruisen voor",
+        "mutualEyebrow": "Mutual · hebben elkaar toegevoegd",
+        "mutualsEyebrow": "De Breakpoint-crew van {handle}",
+        "mutualsLabel": "Mutuals",
+        "nextLabel": "Nog te ontmoeten",
+        "footer": "Breakpoint 2026 · Londen · 15–17 nov",
+        "question": "Wie wilt u ontmoeten?",
+        "mutual": "Mutual",
+        "more": "en nog {count}"
+      },
+      "egg": {
+        "eyebrow": "Knooppunt gevonden // geen verbindingen",
+        "title": "Niemand heeft deze toegevoegd. U vond het toch.",
+        "description": "Krijg 25% korting op een Breakpoint 2026-pas zolang er codes beschikbaar zijn.",
+        "copy": "Code kopiëren",
+        "copied": "Gekopieerd",
+        "claim": "Verzilveren op Luma",
+        "close": "Sluiten"
+      },
+      "confirm": {
+        "metadataTitle": "Bevestig uw inlog met X",
+        "title": "Rond het inloggen af",
+        "description": "Deze browser heeft het inloggen niet gestart, dus bevestig dat u het bent voordat we verdergaan. Er wordt niets opgeslagen totdat u kiest.",
+        "continueAs": "Doorgaan als {handle}",
+        "cancel": "Bent u dit niet? Terug naar de kaart",
+        "expiredTitle": "Die inloglink is verlopen",
+        "expiredDescription": "Inloglinks werken maar een paar minuten. Begin opnieuw en u bent zo weer terug.",
+        "signInAgain": "Opnieuw inloggen met X"
+      }
+    },
+    "venue": {
+      "eyebrow": "Locatie",
+      "headline": "Vind uw weg in Olympia London",
+      "intro": "Twee verdiepingen: de Main Stage, sponsoractivaties en The Pitstop op de begane grond; de Royal Exchange, Builder Zone, Market Square en The Borough Block boven. Tik op een nummer of zoek naar een stand.",
+      "floors": {
+        "label": "Verdieping",
+        "ground": "Begane grond",
+        "first": "Eerste verdieping"
+      },
+      "marker": "{number}. {name}",
+      "search": {
+        "label": "Zoek op de locatie",
+        "placeholder": "Zoek podia, stands en voorzieningen",
+        "clear": "Zoekopdracht wissen",
+        "noResults": "Niets op de kaart komt overeen met “{query}”."
+      },
+      "list": {
+        "heading": "Locaties: {floor}"
+      },
+      "legend": {
+        "heading": "Voorzieningen op deze verdieping"
+      },
+      "details": {
+        "close": "Sluiten",
+        "back": "Alle locaties",
+        "inside": "Wat u hier vindt",
+        "services": "Voorzieningen",
+        "poweredBy": "Mogelijk gemaakt door",
+        "sponsoredBy": "gesponsord door",
+        "and": "en",
+        "sponsors": "Sponsoractivaties: {floor}",
+        "links": "Links van {name}",
+        "inZone": "{zone}",
+        "nowOnStage": "Nu op dit podium",
+        "nextOnStage": "Hierna op dit podium",
+        "todaySessions": "De sessies van vandaag op de {stage}"
+      },
+      "sponsorActivation": "Sponsoractivatie",
+      "zoom": {
+        "in": "Inzoomen",
+        "out": "Uitzoomen",
+        "reset": "Weergave resetten"
+      },
+      "amenities": {
+        "cloak-room": "Garderobe",
+        "coffee": "Koffie",
+        "drinks": "Drankjes",
+        "exit": "Uitgang",
+        "first-aid": "EHBO",
+        "food": "Eten",
+        "info": "Informatiebalie",
+        "lockers": "Kluisjes",
+        "lost-found": "Gevonden voorwerpen",
+        "market": "Marktkramen",
+        "merch": "Merch",
+        "nursing-room": "Borstvoedingsruimte",
+        "prayer-room": "Gebedsruimte",
+        "restroom": "Toiletten",
+        "smoking": "Rookplek",
+        "stairs": "Trappen"
+      }
+    },
+    "live": {
+      "eyebrow": "Live vanuit Olympia London",
+      "badge": "Live",
+      "headline": "Breakpoint 2026\nis live",
+      "dayTitle": "{day} · {date}",
+      "streamTitle": "Livestream {stage}",
+      "streamUnavailable": "De stream van de {stage} start met de eerste sessie van de dag.",
+      "streamStartsAt": "De stream van de {stage} start om {time}.",
+      "streamStalled": "Speelt de stream niet af?",
+      "streamStalledCta": "Kijk op YouTube",
+      "streamEnded": "De sessies van vandaag op de {stage} zijn afgelopen. Opnames volgen op YouTube.",
+      "noSessionsToday": "Er staan vandaag geen sessies op de agenda. De conferentie vindt plaats op 16–17 november.",
+      "status": {
+        "live": "Nu live",
+        "next": "Hierna",
+        "later": "Later vandaag",
+        "ended": "Afgelopen"
+      },
+      "endedCount": "{count, plural, one {# sessie is} other {# sessies zijn}} afgelopen op de {stage}.",
+      "agenda": {
+        "eyebrow": "Vandaag op Breakpoint",
+        "headline": "Sessies van vandaag",
+        "stages": "Podium",
+        "timezoneNote": "Geplande tijden worden weergegeven in Londense tijd (GMT). Sessies kunnen eerder of later beginnen dan gepland.",
+        "scheduled": "Gepland",
+        "fullAgenda": "Bekijk de volledige agenda",
+        "empty": "Vandaag staat er niets gepland op de {stage}.",
+        "mapLink": "Zoek de {stage} op de kaart"
+      },
+      "mapCta": "Zoek het op de kaart",
+      "agendaCta": "Volledige agenda",
+      "streamStartsAtLocal": "De stream van de {stage} start om {time} Londense tijd, dat is {localTime} {zone} bij u.",
+      "localRange": "{range} {zone}, uw tijd",
+      "viewer": {
+        "same": "U kijkt vanuit {place}, dat vandaag dezelfde tijd heeft als Londen.",
+        "offset": "U kijkt vanuit {place}, {difference} {direction, select, ahead {later} other {eerder}} dan in Londen. Elke sessie toont ook de tijd in {zone}."
+      }
+    },
+    "post": {
+      "eyebrow": "Londen 2026 → San Francisco {year}",
+      "headline": "Volgende halte.",
+      "thanks": "Bedankt, Londen.",
+      "intro": "De gesprekken gaan door. Kom naar de volgende Breakpoint van de Solana-community.",
+      "register": "Registreer voor {shortName}",
+      "recapCta": "Beleef Londen opnieuw",
+      "announcement": "Bekijk de aankondiging van {year}",
+      "recapEyebrow": "Breakpoint 2026 · Londen",
+      "recapHeadline": "Terug naar de Main Stage.",
+      "recapBody": "Haal de gesprekken van Olympia London in, van betalingen en stablecoins tot getokeniseerde activa en AI.",
+      "recording": "Bekijk opname",
+      "recordingTitle": "Opname van de Main Stage van Breakpoint 2026",
+      "sessionsHeadline": "Gesprekken om terug te kijken",
+      "sessionsBody": "Zes sessies van de Main Stage in Londen. Open een sessie voor de beschrijving, de sprekers en de opname.",
+      "scheduleCta": "Bekijk het volledige programma van 2026",
+      "eventsHeadline": "Voorbij het hoofdpodium",
+      "eventsBody": "De community-bijeenkomsten die de Breakpoint-week tot leven brachten.",
+      "eventsCta": "Bekijk de communitykalender",
+      "closingHeadline": "Tot ziens op de volgende Breakpoint.",
+      "closingBody": "Neem mee waar u aan bouwt naar San Francisco.",
+      "countdown": "Tot Breakpoint {year}",
+      "archive": "Sprekers, sponsors en aankondigingen van 2026",
+      "recordingHeadline": "De Main Stage in Londen",
+      "playlist": "Open YouTube-afspeellijst",
+      "navCta": "Registreer {year}",
+      "watchOnYouTube": "Kijk op YouTube"
+    }
+  }
+}

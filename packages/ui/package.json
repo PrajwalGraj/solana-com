@@ -29,19 +29,29 @@
     },
     "./utils": {
       "import": "./src/lib/utils.ts"
+    },
+    "./scrollbar.css": "./src/scrollbar.css",
+    "./landing": {
+      "import": "./src/landing.ts"
+    },
+    "./landing-newsletter": {
+      "import": "./src/components/landing-newsletter.tsx"
     }
   },
   "scripts": {
-    "lint": "pnpm exec eslint . --max-warnings 0 && pnpm -w exec prettier --ignore-path .prettierignore --check packages/ui",
-    "lint:fix": "pnpm exec eslint --fix . && pnpm -w exec prettier --ignore-path .prettierignore --write packages/ui",
-    "check-types": "tsc --noEmit"
+    "lint": "oxlint . --max-warnings 0 && oxfmt --check .",
+    "lint:fix": "oxlint --fix . && oxfmt .",
+    "check-types": "tsc --noEmit",
+    "clean": "node ../../scripts/clean.mjs ."
   },
   "devDependencies": {
-    "@workspace/config-eslint": "workspace:*",
-    "@workspace/config-typescript": "workspace:*",
-    "@types/node": "^22.7.9",
+    "@types/node": "^24.13.3",
+    "@types/prismjs": "1.26.5",
     "@types/react": "^19.0.14",
     "@types/react-dom": "^19.0.6",
+    "@types/sanitize-html": "^2.16.1",
+    "@workspace/config-oxlint": "workspace:*",
+    "@workspace/config-typescript": "workspace:*",
     "typescript": "5.8.3"
   },
   "peerDependencies": {
@@ -50,12 +60,16 @@
     "react-dom": "catalog:"
   },
   "dependencies": {
+    "@boxicons/react": "catalog:",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-dialog": "^1.1.15",
     "@radix-ui/react-slot": "^1.2.4",
     "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "lucide-react": "^0.528.0",
-    "tailwind-merge": "^3.3.1"
+    "clsx": "catalog:",
+    "html-react-parser": "5.2.6",
+    "prismjs": "1.30.0",
+    "sanitize-html": "^2.18.1",
+    "slugify": "1.6.6",
+    "tailwind-merge": "catalog:tailwind4"
   }
 }

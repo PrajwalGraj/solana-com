@@ -1,47 +1,33 @@
 ---
-title: 机密转账发行者指南
-description: 了解如何发行和操作使用机密转账扩展的代币，包括审批策略、审计员、费用以及机密铸造和销毁。
+title: Confidential Balances 发行方指南
+sidebarTitle: "Confidential Balances 发行方指南"
+description:
+  了解如何发行和运营使用 Confidential Balances 的代币,包括审批策略、审计方、手续费以及机密铸造与销毁。
 ---
 
-# 在 Solana 上发行机密转账代币
+本指南面向**发行方**:即创建并运营使用 Confidential Balances 的 Token-2022 mint 的团队。内容涵盖创建 mint 时需要做出的决策,以及 mint 整个生命周期内的各项运营操作。持有方流程(存入、应用、转账、提取)请参阅分步骤页面;如需在产品中支持这些代币,请参阅[集成指南](/developers/docs/tokens/extensions/confidential-transfer/integration-guide)。
 
-本指南面向**发行者**：负责创建和运营使用机密转账扩展的 Token-2022 铸币账户的团队。内容涵盖您在创建铸币账户时需要做出的决策，以及在铸币账户生命周期内需要执行的操作。有关持有者端流程（存入、应用、转账、提取），请参阅分步说明页面；有关在产品中支持这些代币，请参阅
-[集成指南](/docs/tokens/extensions/confidential-transfer/integration-guide)。
+Confidential Balances 会对转账金额和账户余额进行加密,同时保持账户地址、mint 和所有者公开。该扩展依赖 ZK ElGamal Proof Program 进行链上证明验证,因此该 mint 可在已启用该程序的集群上使用。
 
-机密转账在加密转账金额和账户余额的同时，保持账户地址、铸币账户和所有者公开可见。该功能依赖 ZK
-ElGamal 证明程序进行链上证明验证，因此铸币账户可在已启用该程序的集群上使用。
+## 创建时需要做出的决策
 
-<Callout type="warn" title="可用性">
-  机密转账需要 Token-2022
-  [`program@v11.0.0`](https://github.com/solana-program/token-2022/releases/tag/program%40v11.0.0)
-  或更高版本。目前已在开发网上可用，计划于 2026 年 6 月在主网上启用。Token
-  Extensions Program 分别独立部署到各个集群，请确认您目标集群上的部署情况。
-</Callout>
+Confidential Balances 扩展必须在 mint 初始化之前完成初始化,且之后无法再添加。在创建时,您需要决定:
 
-## 创建时需做出的决策
+- **审批策略**:账户是否可以无需许可自行启用 Confidential Balances(`auto`),还是必须经 mint 的 Confidential Balances 权限方批准(`manual`)。
+- **审计方**:是否设置全局审计方 ElGamal 公钥,以便指定方可以解密该 mint 的每一笔转账金额。此项为可选,且之后可以更改。
+- **可选的配套扩展**:机密转账手续费(与转账手续费扩展搭配使用)以及机密铸造/销毁,二者均在下文介绍。这些扩展同样必须在创建时初始化。
 
-机密转账扩展必须在铸币账户初始化之前完成初始化，且初始化后无法追加添加。在创建时，您需要决定：
+## 创建机密 mint
 
-- **审批策略**：账户是否可以无需许可地选择启用机密转账（`auto`），或必须由铸币账户的机密转账授权方审批（`manual`）。
-- **审计员**：是否设置全局审计员 ElGamal 公钥，以便指定方可解密该铸币账户的每笔转账金额。此项为可选配置，后续可更改。
-- **可选配套扩展**：机密转账费用（与转账费用扩展配合使用）和机密铸造/销毁，相关内容见下文。这些扩展也必须在创建时完成初始化。
+CLI 通过 `--enable-confidential-transfers auto` 或 `manual` 设置审批策略;`auto` 允许任何持有方自行配置其账户,而 `manual` 则要求先获得 Confidential Balances 权限方的批准(默认为 mint 权限方)。客户端路径通过 `ConfidentialTransferMint` 参数接收相同的设置:权限方、自动审批标志以及可选的审计方密钥。审批策略和审计方之后都可以更改(参见[配置审计方](#configure-an-auditor));只有扩展本身是否存在在创建时就已固定。
 
-## 创建机密铸币
+<CodeGroup>
 
-CLI 通过 `--enable-confidential-transfers auto` 或 `manual` 设置审批策略；`auto`
-允许任意持有者自行配置其账户，而 `manual`
-则要求获得机密转账权限机构的审批（该机构默认为铸币权限机构）。客户端路径通过
-`ConfidentialTransferMint`
-参数传入相同的设置：一个权限机构、自动审批标志以及可选的审计员密钥。审批策略和审计员均可在之后更改（参见
-[配置审计员](#configure-an-auditor)）；唯一固定的是扩展本身的存在，创建后不可更改。
-
-<CodeTabs>
-
-```terminal !! title="create-confidential-mint.sh"
-$ spl-token --program-id TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb create-token --enable-confidential-transfers auto
+```bash create-confidential-mint.sh
+spl-token --program-id TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb create-token --enable-confidential-transfers auto
 ```
 
-```rust !! title="create-confidential-mint.rs"
+```rust create-confidential-mint.rs
 use spl_token_client::token::ExtensionInitializationParams;
 
 let extensions = vec![ExtensionInitializationParams::ConfidentialTransferMint {
@@ -55,7 +41,7 @@ token
     .await?;
 ```
 
-```ts !! title="create-confidential-mint.ts"
+```ts create-confidential-mint.ts
 import { getCreateAccountInstruction } from "@solana-program/system";
 import {
   extension,
@@ -65,7 +51,7 @@ import {
   TOKEN_2022_PROGRAM_ADDRESS
 } from "@solana-program/token-2022";
 
-// Size the mint account to include the confidential transfer extension.
+// Size the mint account to include the Confidential Balances extension.
 const space = BigInt(
   getMintSize([
     extension("ConfidentialTransferMint", {
@@ -103,25 +89,23 @@ const instructions = [
 // Sign with the payer and mint keypair, then send.
 ```
 
-</CodeTabs>
+</CodeGroup>
 
-## 配置审计员
+## 配置审计方
 
-全局审计员是存储在铸币上的 ElGamal 公钥。设置后，每笔机密转账都会额外使用该密钥对转账金额进行加密，因此持有对应私钥的人可以解密该铸币的所有转账金额。这正是机密转账与审计及合规要求保持兼容的方式：公众一无所知，审计员洞悉一切。
+全局审计方是存储在 mint 上的一个 ElGamal 公钥。设置后,每笔机密转账还会使用该公钥额外加密其金额,因此持有对应私钥的一方可以解密该 mint 的所有转账金额。这就是 Confidential Balances 能够满足审计与合规要求的方式:公众什么都看不到,而审计方可以看到一切。
 
-机密转账权限机构可随时设置、轮换或清除审计员。同一操作也会更新审批策略。在 CLI 中，审计员密钥是 ElGamal 公钥的 base64 编码；传入
-`--auditor-pubkey none` 可将其移除，传入 `--approve-policy auto|manual`
-可更改策略。
+Confidential Balances 权限方可以随时设置、轮换或清除审计方,同一操作也会更新审批策略。在 CLI 中,审计方密钥是 ElGamal 公钥的 base64 编码;传入 `--auditor-pubkey none` 可将其移除,传入 `--approve-policy auto|manual` 可更改策略。
 
-轮换仅影响未来的转账。已上链交易中的金额仍以执行时生效的审计员密钥加密，因此如需解密历史活动，请妥善保留旧的审计员密钥。
+轮换只影响之后的转账。已在链上的交易中的金额,仍然使用其执行时生效的审计方密钥加密,因此如果需要解密历史活动,请保留旧的审计方密钥。
 
-<CodeTabs>
+<CodeGroup>
 
-```terminal !! title="update-confidential-settings.sh"
-$ spl-token update-confidential-transfer-settings <MINT_PUBKEY> --auditor-pubkey <AUDITOR_ELGAMAL_PUBKEY>
+```bash update-confidential-settings.sh
+spl-token update-confidential-transfer-settings <MINT_PUBKEY> --auditor-pubkey <AUDITOR_ELGAMAL_PUBKEY>
 ```
 
-```rust !! title="update-confidential-settings.rs"
+```rust update-confidential-settings.rs
 token
     .confidential_transfer_update_mint(
         &authority,
@@ -132,32 +116,35 @@ token
     .await?;
 ```
 
-```ts !! title="update-confidential-settings.ts"
+```ts update-confidential-settings.ts
 import { getUpdateConfidentialTransferMintInstruction } from "@solana-program/token-2022";
 
 const ix = getUpdateConfidentialTransferMintInstruction({
   mint,
-  authority, // confidential transfer authority (signer)
+  authority, // Confidential Balances authority (signer)
   autoApproveNewAccounts: true,
   auditorElgamalPubkey // an ElGamal pubkey Address, or null to clear
 });
 ```
 
-</CodeTabs>
+</CodeGroup>
 
-<Callout type="warn">
-  审计员私钥可解密该铸币的所有转账金额。请以与签名密钥
-  同等严格的标准保管，并制定轮换计划。将审计员设置为 `None`
-  将对除账户所有者本人之外的所有人禁用金额可见性。
-</Callout>
+<Warning>
+  审计方私钥可以解密该 mint 的每一笔转账金额。请以与签名密钥同等严格的标准进行保管,并制定轮换计划。将审计方设置为 `None` 后,除账户所有者本人外,其他任何人都将无法查看金额。
+</Warning>
 
-## 批准账户（手动策略）
+## 批准账户(manual 策略)
 
-在手动批准策略下，配置为机密转账的账户在机密转账授权机构批准之前，无法进行机密交易。这为发行方提供了一个针对白名单或已完成 KYC 验证参与者的访问控制门。CLI 未提供批准命令，因此批准操作须通过客户端完成。
+在 manual 审批策略下,已配置 Confidential Balances 的账户在 Confidential Balances 权限方批准之前,无法进行机密交易。这为发行方提供了一道关卡,可用于白名单或已通过 KYC 的参与者。spl-token-cli 5.7 及更高版本提供 `approve-confidential-transfer-account` 命令,由 Confidential Balances 权限方签名(除非传入 `--confidential-transfer-authority`,否则使用 CLI keypair)。更早的 CLI 版本没有批准命令,因此请通过客户端进行批准。
 
-<CodeTabs>
+<CodeGroup>
 
-```rust !! title="approve-account.rs"
+```bash approve-account.sh
+# Requires spl-token-cli 5.7 or later.
+spl-token approve-confidential-transfer-account --address <TOKEN_ACCOUNT_ADDRESS>
+```
+
+```rust approve-account.rs
 token
     .confidential_transfer_approve_account(
         &token_account,
@@ -167,33 +154,37 @@ token
     .await?;
 ```
 
-```ts !! title="approve-account.ts"
+```ts approve-account.ts
 import { getApproveConfidentialTransferAccountInstruction } from "@solana-program/token-2022";
 
 const ix = getApproveConfidentialTransferAccountInstruction({
   token, // the token account to approve
   mint,
-  authority // confidential transfer authority (signer)
+  authority // Confidential Balances authority (signer)
 });
 ```
 
-</CodeTabs>
+</CodeGroup>
 
 ## 机密转账手续费
 
-如果您的铸币账户收取[转账手续费](/docs/tokens/extensions/transfer-fees)且转账为机密转账，则手续费也必须以机密方式扣留。`ConfidentialTransferFeeConfig`
-扩展负责处理此功能，并在铸币创建时与转账手续费扩展和机密转账扩展一同初始化。
+如果您的 mint 收取[转账手续费](/developers/docs/tokens/extensions/transfer-fees),且转账是机密的,那么手续费也必须以机密方式扣留。`ConfidentialTransferFeeConfig` 扩展负责处理这一点,并在创建 mint 时与转账手续费扩展和 Confidential Balances 扩展一并初始化。
 
-扣留的手续费以加密形式累积在收款方账户中，随后被归集至铸币账户，再由提取扣留授权机构进行提取。整个过程中所有手续费金额始终保持加密状态。此流程不通过 CLI 暴露。提取扣留授权机构的 ElGamal 私钥可解密扣留的手续费金额，结合公开的手续费参数，可能揭示转账金额相关信息，因此请将该密钥视为敏感信息妥善保管。
+被扣留的手续费以加密形式累积在接收方账户上,随后被收割到 mint,再由提取扣留手续费权限方提取。整个过程中,每笔手续费金额都保持加密。在 CLI 中,`create-token` 会设置手续费配置,而 spl-token-cli 5.7 及更高版本还可以收割和提取机密手续费;更早的版本则不能。提取扣留手续费权限方的 ElGamal 私钥可以解密被扣留的手续费金额,结合公开的手续费参数,可能会泄露有关转账金额的信息,因此请将该密钥视为敏感信息。
 
 ### 初始化手续费配置
 
-请将此配置与 `ConfidentialTransferMint`
-及转账手续费配置一并包含在同一次铸币创建操作中。
+请在同一次 mint 创建中,将其与 `ConfidentialTransferMint` 和转账手续费配置一起包含进来。在 CLI 中,只要同时传入转账手续费和 `--enable-confidential-transfers`,`create-token` 就会添加 `ConfidentialTransferFeeConfig`,并从 CLI keypair 派生出提取扣留手续费所用的 ElGamal 密钥。
 
-<CodeTabs>
+<CodeGroup>
 
-```rust !! title="init-confidential-fee.rs"
+```bash init-confidential-fee.sh
+spl-token --program-id TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb create-token \
+  --transfer-fee-basis-points 100 --transfer-fee-maximum-fee 50 \
+  --enable-confidential-transfers auto
+```
+
+```rust init-confidential-fee.rs
 use spl_token_client::token::ExtensionInitializationParams;
 
 ExtensionInitializationParams::ConfidentialTransferFeeConfig {
@@ -202,7 +193,7 @@ ExtensionInitializationParams::ConfidentialTransferFeeConfig {
 };
 ```
 
-```ts !! title="init-confidential-fee.ts"
+```ts init-confidential-fee.ts
 import { getInitializeConfidentialTransferFeeInstruction } from "@solana-program/token-2022";
 
 const ix = getInitializeConfidentialTransferFeeInstruction({
@@ -212,22 +203,37 @@ const ix = getInitializeConfidentialTransferFeeInstruction({
 });
 ```
 
-</CodeTabs>
+</CodeGroup>
 
-### 归集与提取扣留手续费
+### 收割并提取扣留的手续费
 
-归集操作将账户中加密的扣留手续费转移至铸币账户；提取操作则将其从铸币账户转移至指定账户。此过程涉及两个授权机构，两者均可与铸币授权机构不同：
+收割是将加密的扣留手续费从各账户转入 mint;提取则是将其从 mint 转出到指定账户。这涉及两个权限方,且二者都可以与 mint 权限方不同:
 
-- **机密转账手续费授权机构**（在 `ConfidentialTransferFeeConfig` 上设置的
-  `authority`）负责启用或禁用归集功能。
-- **提取扣留授权机构**（来自转账手续费扩展的
-  `TransferFeeConfig`）负责将归集后的手续费从铸币账户中提取。
+- **机密转账手续费权限方**(在 `ConfidentialTransferFeeConfig` 上设置的 `authority`)负责启用或禁用收割。
+- **提取扣留手续费权限方**(来自转账手续费扩展的 `TransferFeeConfig`)负责将已收割的手续费从 mint 中提取出来。
 
-提款需要提供一个等式证明和一个范围证明，可以内联提供或验证到上下文状态账户中。
+提取操作需要一个相等性证明和一个范围证明,可以内联提供,也可以预先验证到上下文状态账户中。
 
-<CodeTabs>
+在 CLI 中,对带有转账手续费的 mint 进行机密转账时需要 `--expected-fee <AMOUNT>`。如果不提供,CLI 会发送普通的机密 `Transfer`,程序将以 `InvalidInstructionData` 拒绝该请求。
 
-```rust !! title="harvest-withdraw-fees.rs"
+<CodeGroup>
+
+```bash harvest-withdraw-fees.sh
+# Requires spl-token-cli 5.7 or later.
+
+# Confidential transfer fee authority: allow (or stop) harvesting to the mint.
+spl-token enable-confidential-fee-harvesting <MINT_ADDRESS>
+
+# Permissionless: move withheld fees from accounts into the mint.
+spl-token harvest-withheld-confidential-tokens <MINT_ADDRESS> <TOKEN_ACCOUNT_ADDRESS>
+
+# Withdraw withheld authority: move the harvested fees into a token account
+# configured for Confidential Balances (--owner signs for that account if it
+# isn't the CLI keypair).
+spl-token withdraw-withheld-tokens <RECIPIENT_TOKEN_ACCOUNT> --include-mint --confidential
+```
+
+```rust harvest-withdraw-fees.rs
 // Permissionless: move withheld fees from accounts into the mint.
 token
     .confidential_transfer_harvest_withheld_tokens_to_mint(&[&source_account])
@@ -248,7 +254,7 @@ token
     .await?;
 ```
 
-```ts !! title="harvest-withdraw-fees.ts"
+```ts harvest-withdraw-fees.ts
 import {
   getEnableHarvestToMintInstruction,
   getHarvestWithheldTokensToMintForConfidentialTransferFeeInstruction
@@ -266,29 +272,44 @@ const harvestIx =
   });
 ```
 
-</CodeTabs>
+</CodeGroup>
 
-在 JS 客户端中，从铸币账户（`getWithdrawWithheldTokensFromMintForConfidentialTransferFeeInstruction`）中提取已收取的费用，同样需要将等式证明和范围证明验证到上下文状态账户中，因此它遵循与机密转账相同的证明账户模式。
+在 JS 客户端中,将已收割的手续费从 mint 中提取出来(`getWithdrawWithheldTokensFromMintForConfidentialTransferFeeInstruction`)还需要将一个相等性证明和一个范围证明验证到上下文状态账户中,因此其遵循与机密转账相同的证明账户模式。
 
 ## 机密铸造与销毁
 
-`ConfidentialMintBurn`
-扩展允许铸币权限方直接针对机密余额发行和销毁供应量，同时保持总供应量加密。启用此扩展的铸币账户将禁用公开存款和提款路径，因为代币始终以机密形式存在。完整模型请参阅[协议文档](https://www.solana-program.com/docs/confidential-balances)。
+`ConfidentialMintBurn` 扩展允许 mint 权限方直接针对机密余额发行和销毁供应量,并使总供应量保持加密。启用此扩展的 mint 会禁用公开的存入和提取路径,因为代币始终只以机密形式存在。完整模型请参阅[协议文档](https://www.solana-program.com/docs/confidential-balances)。
 
-<Callout type="info">
-  机密铸造/销毁通过 Rust `spl-token-client`
-  最为便捷，它会自动生成所需证明并为您编排交易序列。`@solana-program/token-2022`
-  JS
-  客户端提供了底层指令构建器（`getConfidentialMintInstruction`、`getConfidentialBurnInstruction`
-  等），但不包含用于构建证明的高级辅助函数，也没有 CLI
-  命令，因此以下示例仅适用于 Rust。
-</Callout>
+<Info>
+  机密铸造/销毁最简单的方式是使用 Rust 的 `spl-token-client` 或 spl-token-cli 5.7 及更高版本,它们会为您生成所需的证明并安排交易顺序。`@solana-program/token-2022` JS 客户端提供底层指令构建器(`getConfidentialMintInstruction`、`getConfidentialBurnInstruction` 等),但没有可构建证明的高级辅助工具,因此下面的示例仅涉及 CLI 和 Rust。
+</Info>
 
-在铸币账户创建时初始化扩展，然后随时间推移进行铸造、销毁和供应量对账。铸造会将加密金额发行到接收方的机密余额中；销毁会将加密金额移入待销毁池，随后折算入总供应量。两者均会像机密转账一样生成证明。
+在创建 mint 时初始化该扩展,之后再进行铸造、销毁,并随时间对供应量进行核对。铸造会将加密金额发放到接收方的机密余额中;销毁则会将加密金额移入待处理销毁,之后再并入供应量。两者都会像机密转账一样生成证明。
 
-<CodeTabs>
+<CodeGroup>
 
-```rust !! title="confidential-mint-burn.rs"
+```bash confidential-mint-burn.sh
+# Requires spl-token-cli 5.7 or later. The CLI derives the supply encryption
+# keys from the CLI keypair, so create the mint, mint, and apply the pending
+# burn with the same keypair (here it is also the holder).
+spl-token --program-id TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb create-token \
+  --enable-confidential-transfers auto --enable-confidential-mint-burn
+
+# The holder configures an account, as for any confidential mint.
+spl-token create-account <MINT_ADDRESS>
+spl-token configure-confidential-transfer-account <MINT_ADDRESS>
+
+# Mint into the account's pending balance, then apply it.
+spl-token mint <MINT_ADDRESS> 100
+spl-token apply-pending-balance <MINT_ADDRESS>
+
+# Burn from the available balance into the mint's pending burn, then fold the
+# pending burn into the confidential supply.
+spl-token burn <TOKEN_ACCOUNT_ADDRESS> 10
+spl-token apply-pending-burn <MINT_ADDRESS>
+```
+
+```rust confidential-mint-burn.rs
 use spl_token_client::token::ExtensionInitializationParams;
 
 // 1. Initialize at creation (alongside ConfidentialTransferMint).
@@ -340,20 +361,13 @@ token
     .await?;
 ```
 
-</CodeTabs>
+</CodeGroup>
 
-使用 `confidential_transfer_rotate_supply_elgamal_pubkey`
-轮换供应量加密密钥（待销毁金额必须首先清零），并使用
-`confidential_transfer_update_decrypt_supply` 刷新可读的供应量密文。
+使用 `confidential_transfer_rotate_supply_elgamal_pubkey` 轮换供应量加密密钥(此前待处理销毁必须为零),并使用 `confidential_transfer_update_decrypt_supply` 刷新可读取的供应量密文。
 
 ## 运营与合规注意事项
 
-- **审计员密钥保管。**
-  如果您设置了审计员，审计员私钥是一个高价值的解密密钥。请妥善存储和轮换，并明确由组织内哪个人员（或哪个监管机构）持有。
-- **合规立场。**
-  地址筛查和交易对手图谱分析仍可正常运作，因为地址保持公开。基于金额的监控依赖于审计员密钥或账户所有者的选择性披露。请在上线前确定您的处理方式。
-- **用户引导。**
-  配置机密账户需要所有者签名。为顺畅地为用户配置账户，请让他们注册一次 ElGamal 密钥并使用注册表路径，详情请参阅[集成指南](/docs/tokens/extensions/confidential-transfer/integration-guide#creating-and-configuring-accounts)。
-- **交易数量。**
-  由于证明超出了当前交易大小限制，一笔机密转账目前需要跨越数笔相关交易。交易格式 v1（随 Agave
-  v4.2 上线）将提高该限制，预计可支持单笔链上交易完成。
+- **审计方密钥保管**。如果您设置了审计方,那么审计方私钥就是一把高价值的解密密钥。请谨慎存储和轮换,并确定由贵组织内的哪些人员(或哪家监管机构)持有。
+- **合规态势**。由于地址保持公开,地址筛查和交易对手图谱分析仍可正常进行。基于金额的监控则取决于审计方密钥或账户所有者的选择性披露。请在上线前确定您的方案。
+- **持有方引导**。配置机密账户需要所有者签名。若要为用户顺畅地开通账户,请让他们一次性注册 ElGamal 密钥并使用注册表路径,详见[集成指南](/developers/docs/tokens/extensions/confidential-transfer/integration-guide#creating-and-configuring-accounts)。
+- **交易数量**。由于证明超出了旧版交易大小限制,目前一笔机密转账需要拆分为几笔相互依赖的交易。交易 v1 格式提高了该限制,使其可以在单笔链上交易中完成。

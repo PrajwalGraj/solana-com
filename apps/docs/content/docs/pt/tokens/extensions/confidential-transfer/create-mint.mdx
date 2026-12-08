@@ -1,42 +1,48 @@
 ---
-title: Criar um token mint
+title: Criar um mint de token
+sidebarTitle: "Criar um mint de token"
 description:
-  Aprenda como criar um token mint com a extensão de Transferência Confidencial.
+  Saiba como criar um mint de token com Confidential Balances ativado.
 ---
 
-<Callout type="warn">
-  O ZK ElGamal Program está temporariamente desativado na mainnet e devnet
-  enquanto passa por uma auditoria de segurança. Isso significa que a extensão
-  de transferências confidenciais está atualmente indisponível. Embora os
-  conceitos ainda sejam válidos, os exemplos de código não serão executados.
-</Callout>
+## Como criar um mint com Confidential Balances
 
-## Como criar um mint com a extensão de Transferência Confidencial
+O Confidential Balances permite transferências privadas de tokens ao adicionar estado extra ao
+mint account. Esta seção explica como criar um mint de token com a
+extensão necessária ativada.
 
-A extensão de Transferência Confidencial permite transferências privadas de
-tokens ao adicionar estado extra à conta do mint. Esta secção explica como criar
-um token mint com esta extensão ativada.
+O diagrama a seguir mostra as etapas envolvidas na criação de um mint com a
+extensão Confidential Balances:
 
-O diagrama seguinte mostra os passos envolvidos na criação de um mint com a
-extensão de Transferência Confidencial:
-
-```mermaid title="Create Mint with Confidential Transfer Extension"
+```mermaid
 sequenceDiagram
     participant Payer as Wallet
     participant Token22 as Token Extensions Program
     participant Mint as Mint Account
 
-    Payer->>Token22: create_mint <br>(with Confidential Transfer Extension)
+    Payer->>Token22: create_mint <br>(with Confidential Balances)
     activate Token22
     Token22-->>Mint: Initialize mint with extension data
     deactivate Token22
 ```
 
-### Estado do mint de Transferência Confidencial
+<div className="sol-mermaid" data-fallback="mermaid" data-mermaid="1cd56a809675">
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/mermaid/1cd56a809675-light.svg" alt="Create Mint with Confidential Balances" />
+
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/mermaid/1cd56a809675.svg" alt="Create Mint with Confidential Balances" />
+
+  <img className="block dark:hidden" src="/docs-assets/assets/docs/mermaid/1cd56a809675-sm-light.svg" alt="Create Mint with Confidential Balances" />
+
+  <img className="hidden dark:block" src="/docs-assets/assets/docs/mermaid/1cd56a809675-sm.svg" alt="Create Mint with Confidential Balances" />
+</div>
+
+<p className="sol-caption">Criar um mint com Confidential Balances</p>
+
+### Estado do mint com Confidential Balances
 
 A extensão adiciona o estado
 [ConfidentialTransferMint](https://github.com/solana-program/token-2022/blob/efd0c957fefbd79882d77df5fb2dac88c001249c/program/src/extension/confidential_transfer/mod.rs#L48-L69)
-à conta do mint:
+ao mint account:
 
 ```rust title="Confidential Mint State"
 #[repr(C)]
@@ -62,184 +68,280 @@ pub struct ConfidentialTransferMint {
 }
 ```
 
-O _rs`ConfidentialTransferMint`_ contém três campos de configuração:
+O `ConfidentialTransferMint` contém três campos de configuração:
 
-- **authority**: A conta que tem permissão para alterar as configurações de
-  transferência confidencial para o mint e aprovar novas contas confidenciais se
-  a aprovação automática estiver desativada.
+- **authority**: A conta com permissão para alterar as configurações do Confidential Balances
+  do mint e aprovar novas contas confidenciais caso a aprovação automática
+  esteja desativada.
 
-- **auto_approve_new_accounts**: Quando definido como verdadeiro, os
-  utilizadores podem criar token accounts com transferências confidenciais
-  ativadas por padrão. Quando falso, a autoridade deve aprovar cada nova token
-  account antes que possa ser usada para transferências confidenciais.
+- **auto_approve_new_accounts**: Quando definido como true, os usuários podem criar
+  token accounts com Confidential Balances ativado por padrão. Quando false, a
+  authority deve aprovar cada nova token account antes que ela possa ser usada para
+  transferências confidenciais.
 
-- **auditor_elgamal_pubkey**: Um auditor opcional que pode desencriptar valores
-  de transferência em transações confidenciais, fornecendo um mecanismo de
-  conformidade enquanto mantém a privacidade do público em geral.
+- **auditor_elgamal_pubkey**: Um auditor opcional que pode descriptografar os valores
+  de transferência em transações confidenciais, oferecendo um mecanismo de conformidade e
+  mantendo a privacidade em relação ao público em geral.
 
 ### Instruções necessárias
 
-Criar um mint com Transferência Confidencial ativada requer três instruções numa
-única transação:
+Criar um mint com Confidential Balances ativado exige três instruções
+em uma única transação:
 
-1. **Criar a conta do mint**: Invocar a instrução _rs`CreateAccount`_ do System
-   Program para criar a conta do mint.
+1. **Criar o Mint Account**: Invoque a instrução `CreateAccount` do System Program
+   para criar o mint account.
 
-2. **Inicializar a extensão de Transferência Confidencial**: Invocar a instrução
+2. **Inicializar o Confidential Balances**: Invoque a instrução
    [ConfidentialTransferInstruction::InitializeMint](https://github.com/solana-program/token-2022/blob/efd0c957fefbd79882d77df5fb2dac88c001249c/program/src/extension/confidential_transfer/processor.rs#L48)
-   do Token Extension Program para configurar o estado
-   _rs`ConfidentialTransferMint`_ para o mint.
+   do Token Extension Program para configurar o estado `ConfidentialTransferMint` do
+   mint.
 
-3. **Inicializar o Mint**: Invocar a instrução _rs`Instruction::InitializeMint`_
-   do Token Extension Program para inicializar o estado padrão do mint.
+3. **Inicializar o mint**: Invoque a instrução
+   `Instruction::InitializeMint` do Token Extension Program para inicializar o estado
+   padrão do mint.
 
-Embora você possa escrever estas instruções manualmente, o crate
-`spl_token_client` fornece um método `create_mint` que constrói e envia uma
-transação com todas as três instruções numa única chamada de função, conforme
-demonstrado no exemplo abaixo.
+O método `create_mint` do crate `spl_token_client` pode montar e enviar as
+três instruções em uma única chamada. Os exemplos abaixo montam as três instruções diretamente, para
+que você possa ver cada uma delas.
 
-### Código de exemplo
+## Código de exemplo
 
-O código a seguir demonstra como criar um mint com a extensão de Transferência
-Confidencial.
+O código a seguir demonstra como criar um mint com Confidential Balances
+ativado.
 
-Para executar o exemplo, inicie um validador local com o Token Extension Program
-clonado da mainnet usando o seguinte comando. Você deve ter a Solana CLI
-instalada para iniciar o validador local.
+O Confidential Balances depende do programa ZK ElGamal Proof, que está ativado
+na mainnet e na devnet. O programa Token-2022 incluído no
+`solana-test-validator` é compilado sem suporte a transferências confidenciais, portanto
+o Deposit e as etapas seguintes falham com `InvalidInstructionData`. Execute os
+exemplos na devnet (o padrão do código; obtenha SOL da devnet no
+[faucet da Solana](https://faucet.solana.com)) ou em um validator local que faça fork da mainnet,
+como o [Surfpool](https://surfpool.run). O pagador é a carteira em
+`~/.config/solana/id.json`, e o exemplo cria o próprio mint, então não há
+endereços para substituir.
 
-```terminal
-$ solana-test-validator --clone-upgradeable-program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb --url https://api.mainnet.solana.com -r
+A chave de auditor do mint vem de uma segunda carteira. Crie-a antes de executar o
+exemplo:
+
+```bash Terminal
+solana-keygen new -o ~/.config/solana/auditor.json
 ```
 
-<Callout type="info">
-  No momento da escrita, as Transferências Confidenciais não estão ativadas no
-  validador local padrão. Você deve clonar o Token Extension Program da mainnet
-  para executar o código de exemplo.
-</Callout>
+### Rust
 
-<CodeTabs>
+<CodeGroup>
 
-```rust !! title="main.rs"
+```rust main.rs expandable
+// Imports: dependencies used by this example.
 use anyhow::{Context, Result};
-use solana_client::nonblocking::rpc_client::RpcClient;
-use solana_sdk::{
-    commitment_config::CommitmentConfig,
-    signature::{Keypair, Signer},
+use solana_client::rpc_client::RpcClient;
+use solana_commitment_config::CommitmentConfig;
+use solana_keypair::Keypair;
+use solana_signer::Signer;
+use solana_system_interface::instruction as system_instruction;
+use solana_transaction::Transaction;
+use solana_zk_sdk::encryption::derivation::derive_confidential_keys;
+use solana_zk_sdk_pod::encryption::elgamal::PodElGamalPubkey;
+use spl_token_2022::{
+    extension::{
+        confidential_transfer::instruction::initialize_mint as initialize_confidential_transfer_mint,
+        ExtensionType,
+    },
+    instruction::initialize_mint as initialize_mint_base,
+    state::Mint,
 };
-use spl_token_client::{
-    client::{ProgramRpcClient, ProgramRpcClientSendTransaction},
-    spl_token_2022::id as token_2022_program_id,
-    token::{ExtensionInitializationParams, Token},
-};
-use std::sync::Arc;
 
-#[tokio::main]
-async fn main() -> Result<()> {
-    // Create connection to local test validator
+fn main() -> Result<()> {
     let rpc_client = RpcClient::new_with_commitment(
-        String::from("http://localhost:8899"),
+        String::from("https://api.devnet.solana.com"),
         CommitmentConfig::confirmed(),
     );
 
-    // Load the default Solana CLI keypair to use as the fee payer
-    // This will be the wallet paying for the transaction fees
-    // Use Arc to prevent multiple clones of the keypair
-    let payer = Arc::new(load_keypair()?);
-    println!("Using payer: {}", payer.pubkey());
-
-    // Generate a new keypair to use as the address of the token mint
+    let payer = load_keypair(".config/solana/id.json")?;
     let mint = Keypair::new();
-    println!("Mint keypair generated: {}", mint.pubkey());
+    let decimals: u8 = 2;
 
-    // Set up program client for Token client
-    let program_client =
-        ProgramRpcClient::new(Arc::new(rpc_client), ProgramRpcClientSendTransaction);
+    // Allocate space for a mint that carries the ConfidentialTransferMint
+    // extension, then fund it for rent exemption.
+    let space =
+        ExtensionType::try_calculate_account_len::<Mint>(&[ExtensionType::ConfidentialTransferMint])?;
+    let rent = rpc_client.get_minimum_balance_for_rent_exemption(space)?;
 
-    // Number of decimals for the mint
-    let decimals = 9;
+    // The auditor ElGamal key lets the issuer decrypt transfer amounts for
+    // compliance. Pass `None` to create a mint with no auditor. Derive it from
+    // the auditor's own wallet (`solana-keygen new -o
+    // ~/.config/solana/auditor.json`); in production the auditor sends the
+    // public key alone.
+    let auditor_wallet = load_keypair(".config/solana/auditor.json")?;
+    let (auditor, _auditor_aes_key) = derive_confidential_keys(&auditor_wallet, &[])
+        .map_err(|e| anyhow::anyhow!("derive auditor keys: {e}"))?;
+    let auditor_pubkey: PodElGamalPubkey = (*auditor.pubkey()).into();
 
-    // Create a token client for the Token-2022 program
-    // This provides high-level methods for token operations
-    let token = Token::new(
-        Arc::new(program_client),
-        &token_2022_program_id(), // Use the Token-2022 program (newer version with extensions)
-        &mint.pubkey(),           // Address of the new token mint
-        Some(decimals),           // Number of decimal places
-        payer.clone(),            // Fee payer for transactions (cloning Arc, not keypair)
+    let create_account_ix = system_instruction::create_account(
+        &payer.pubkey(),
+        &mint.pubkey(),
+        rent,
+        space as u64,
+        &spl_token_2022::id(),
     );
 
-    // Create extension initialization parameters
-    // The ConfidentialTransferMint extension enables confidential (private) transfers of tokens
-    let extension_initialization_params =
-        vec![ExtensionInitializationParams::ConfidentialTransferMint {
-            authority: Some(payer.pubkey()), // Authority that can modify confidential transfer settings
-            auto_approve_new_accounts: true, // Automatically approve new confidential accounts
-            auditor_elgamal_pubkey: None,    // Optional auditor ElGamal public key
-        }];
+    // The confidential-transfer extension must be initialized before the base
+    // mint and cannot be added later.
+    let init_confidential_ix = initialize_confidential_transfer_mint(
+        &spl_token_2022::id(),
+        &mint.pubkey(),
+        Some(payer.pubkey()), // authority that can update confidential settings
+        true,                 // auto-approve new accounts
+        Some(auditor_pubkey),
+    )?;
 
-    // Create and initialize the mint with the ConfidentialTransferMint extension
-    // This sends a transaction to create the new token mint
-    let transaction_signature = token
-        .create_mint(
-            &payer.pubkey(),                 // Mint authority - can mint new tokens
-            Some(&payer.pubkey()),           // Freeze authority - can freeze token accounts
-            extension_initialization_params, // Add the ConfidentialTransferMint extension
-            &[&mint],                        // Mint keypair needed as signer
-        )
-        .await?;
+    let init_mint_ix = initialize_mint_base(
+        &spl_token_2022::id(),
+        &mint.pubkey(),
+        &payer.pubkey(), // mint authority
+        None,            // freeze authority
+        decimals,
+    )?;
 
-    // Print results for user verification
-    println!("Mint Address: {}", mint.pubkey());
-    println!("Transaction Signature: {}", transaction_signature);
-
+    let blockhash = rpc_client.get_latest_blockhash()?;
+    let transaction = Transaction::new_signed_with_payer(
+        &[create_account_ix, init_confidential_ix, init_mint_ix],
+        Some(&payer.pubkey()),
+        &[&payer, &mint],
+        blockhash,
+    );
+    let signature = rpc_client.send_and_confirm_transaction(&transaction)?;
+    println!("Created confidential mint {}: {signature}", mint.pubkey());
     Ok(())
 }
 
-// Load the keypair from the default Solana CLI keypair path (~/.config/solana/id.json)
-// This enables using the same wallet as the Solana CLI tools
-fn load_keypair() -> Result<Keypair> {
-    // Get the default keypair path
+fn load_keypair(relative_path: &str) -> Result<Keypair> {
     let keypair_path = dirs::home_dir()
-        .context("Could not find home directory")?
-        .join(".config/solana/id.json");
-
-    // Read the keypair file directly into bytes using serde_json
-    // The keypair file is a JSON array of bytes
-    let file = std::fs::File::open(&keypair_path)?;
-    let keypair_bytes: Vec<u8> = serde_json::from_reader(file)?;
-
-    // Create keypair from the loaded bytes
-    // This converts the byte array into a keypair
-    let keypair = Keypair::from_bytes(&keypair_bytes)?;
-
-    Ok(keypair)
+        .context("could not find home directory")?
+        .join(relative_path);
+    let bytes: Vec<u8> = serde_json::from_reader(std::fs::File::open(keypair_path)?)?;
+    let mut secret = [0u8; 32];
+    secret.copy_from_slice(&bytes[0..32]);
+    Ok(Keypair::new_from_array(secret))
 }
 ```
 
-```toml !! title="Cargo.toml"
+```toml Cargo.toml
 [package]
-name = "confidential-transfer"
+name = "confidential-mint"
 version = "0.1.0"
 edition = "2021"
 
+# spl-token-2022 11 requires solana-system-interface 3.2 (which needs
+# solana-instruction >= 3.4), so this example uses the granular solana-* crates
+# instead of the solana-sdk umbrella. Keep solana-client on the 4.3 line (rustc
+# 1.97.1 or later): 4.4 moved to solana-transaction 5, so it no longer matches
+# the solana-transaction 4 that this example builds transactions with.
 [dependencies]
-[package]
-name = "confidential-transfer"
-version = "0.1.0"
-edition = "2021"
+solana-client = "~4.3"
+solana-pubkey = "4.2"
+solana-keypair = "3.1"
+solana-signer = "3.0"
+solana-transaction = "4"
+solana-commitment-config = "3.1.1"
+solana-system-interface = { version = "3.2.0", features = ["bincode"] }
+solana-zk-sdk = "7.0.1"
+solana-zk-sdk-pod = "0.1.2"
+spl-token-2022 = { version = "11.0.0", features = ["zk-ops"] }
 
-[dependencies]
-solana-client = "2.2.2"
-solana-sdk = "2.2.2"
-spl-associated-token-account = "6.0.0"
-spl-token-client = "0.14.0"
-spl-token-confidential-transfer-proof-extraction = "0.2.1"
-spl-token-confidential-transfer-proof-generation = "0.3.0"
-
-anyhow = "1.0.95"
+anyhow = "1.0"
 dirs = "6.0.0"
-serde_json = "1.0.135"
-tokio = { version = "1.44.2", features = ["full"] }
+serde_json = "1.0"
 ```
 
-</CodeTabs>
+</CodeGroup>
+
+### Typescript
+
+<CodeGroup>
+
+```ts index.ts expandable
+// Imports: dependencies used by this example.
+import { getCreateMintInstructionPlan } from "@solana-program/token-2022";
+import { deriveConfidentialKeys } from "@solana-program/token-2022/confidential";
+import {
+  createClient,
+  createKeyPairSignerFromBytes,
+  generateKeyPairSigner,
+  some
+} from "@solana/kit";
+import { solanaRpc } from "@solana/kit-plugin-rpc";
+import { signerFromFile } from "@solana/kit-plugin-signer";
+import { readFile } from "node:fs/promises";
+import { homedir } from "node:os";
+import { join } from "node:path";
+
+const client = await createClient()
+  .use(signerFromFile(join(homedir(), ".config/solana/id.json")))
+  .use(
+    solanaRpc({
+      rpcUrl: "https://api.devnet.solana.com"
+    })
+  );
+const payer = client.payer;
+
+const mint = await generateKeyPairSigner();
+
+// The auditor ElGamal key lets the issuer decrypt transfer amounts for
+// compliance. Omit `auditorElgamalPubkey` to create a mint with no auditor.
+// Derive it from the auditor's own wallet (`solana-keygen new -o
+// ~/.config/solana/auditor.json`); in production the auditor sends the
+// public key alone.
+const auditorSigner = await createKeyPairSignerFromBytes(
+  new Uint8Array(
+    JSON.parse(
+      await readFile(join(homedir(), ".config/solana/auditor.json"), "utf8")
+    )
+  )
+);
+const { elgamalKeypair: auditor } = await deriveConfidentialKeys({
+  signer: auditorSigner
+});
+
+const plan = await getCreateMintInstructionPlan(client, {
+  payer,
+  newMint: mint,
+  decimals: 2,
+  mintAuthority: payer,
+  extensions: [
+    {
+      __kind: "ConfidentialTransferMint",
+      authority: some(payer.address),
+      autoApproveNewAccounts: true,
+      auditorElgamalPubkey: some(auditor.elgamalPubkey)
+    }
+  ]
+});
+
+const result = await client.sendTransaction(plan);
+
+console.log(
+  `Created confidential mint ${mint.address}: ${result.context.signature}`
+);
+```
+
+```json package.json
+{
+  "name": "confidential-mint",
+  "version": "0.1.0",
+  "type": "module",
+  "dependencies": {
+    "@solana-program/system": "^0.15.0",
+    "@solana-program/token-2022": "^0.19.0",
+    "@solana/kit": "^8.4.0",
+    "@solana/kit-plugin-rpc": "^0.19.0",
+    "@solana/kit-plugin-signer": "^0.19.0",
+    "@solana/zk-sdk": "^0.5.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "typescript": "^5.8.3"
+  }
+}
+```
+
+</CodeGroup>

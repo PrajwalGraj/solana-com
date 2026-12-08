@@ -1,11 +1,10 @@
 import { config } from "@@/src/config";
-import { getUrlWithoutLocale } from "@@/src/app/sources/utils";
 import { getAlternates } from "@workspace/i18n/routing";
 import { getTranslations } from "next-intl/server";
 import faviconPng from "@solana-com/ui-chrome/assets/favicon.png";
 import faviconSvg from "@solana-com/ui-chrome/assets/favicon.svg";
 import appleTouchIcon from "@solana-com/ui-chrome/assets/apple-touch-icon.png";
-import { Page } from "fumadocs-core/source";
+import { createDefaultSocialImage } from "@solana-com/ui-chrome/social-image";
 
 export function getBaseMetadata(locale: string) {
   const { siteMetadata, publicUrl } = config;
@@ -20,12 +19,13 @@ export function getBaseMetadata(locale: string) {
     description: siteMetadata.description,
     openGraph: {
       type: "website",
-      images: [siteMetadata.socialShare],
+      images: [createDefaultSocialImage(siteMetadata.title)],
       locale,
     },
     twitter: {
       card: "summary_large_image",
       creator: siteMetadata.author,
+      images: [createDefaultSocialImage(siteMetadata.title)],
     },
     robots: "index, follow",
     manifest: "/site.webmanifest",
@@ -50,6 +50,19 @@ export function getBaseMetadata(locale: string) {
   };
 }
 
+/**
+ * The docs root layout's metadata (the /developers landing, the docs and
+ * their 404): the site's, plus the Is Agentic site type
+ * (https://is-agentic.com/docs#declare-site-type), a documentation site.
+ */
+export function getDocsBaseMetadata(locale: string) {
+  const base = getBaseMetadata(locale);
+  return {
+    ...base,
+    other: { ...base.other, "is-agentic-site-type": "content" },
+  };
+}
+
 export async function getIndexMetadata({
   titleKey,
   descriptionKey,
@@ -66,35 +79,5 @@ export async function getIndexMetadata({
     title: t(titleKey),
     description: t(descriptionKey),
     alternates: getAlternates(path, locale),
-  };
-}
-
-type DocPage = Page<{
-  title: string;
-  seoTitle?: string;
-  h1?: string;
-  description?: string;
-}>;
-
-export function getMdxMetadata(page: DocPage) {
-  const url = getUrlWithoutLocale(page);
-  const title = page.data.seoTitle || page.data.h1 || page.data.title;
-  const description = page.data.description;
-  const { openGraph } = getBaseMetadata(page.locale ?? "en");
-
-  const imagePrefix = url?.startsWith("/docs")
-    ? "/opengraph/developers"
-    : "/opengraph";
-
-  return {
-    title,
-    description,
-    alternates: getAlternates(url, page.locale ?? "en"),
-    openGraph: {
-      ...openGraph,
-      images: [imagePrefix + url],
-      title,
-      description,
-    },
   };
 }
